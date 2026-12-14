@@ -972,6 +972,394 @@ def generate_multi_leg_simulation(
     return all_pings, metadata
 
 
+def _offset_latlon_nm(lat: float, lon: float, bearing_deg: float, dist_nm: float) -> Tuple[float, float]:
+    """Computes destination (lat, lon) given start point, bearing (deg), and distance (NM)."""
+    ang_dist = (dist_nm * NM_TO_M) / EARTH_RADIUS_M
+    brng = math.radians(bearing_deg)
+    lat1 = math.radians(lat)
+    lon1 = math.radians(lon)
+
+    lat2 = math.asin(
+        math.sin(lat1) * math.cos(ang_dist) +
+        math.cos(lat1) * math.sin(ang_dist) * math.cos(brng)
+    )
+    lon2 = lon1 + math.atan2(
+        math.sin(brng) * math.sin(ang_dist) * math.cos(lat1),
+        math.cos(ang_dist) - math.sin(lat1) * math.sin(lat2)
+    )
+    return (math.degrees(lat2), math.degrees(lon2))
+
+
+def _generate_offshore_idle_pings(
+    lat: float,
+    lon: float,
+    start_dt: datetime,
+    duration_minutes: float,
+    vessel_profile: Dict[str, Any]
+) -> Tuple[List[Dict[str, Any]], datetime]:
+    """
+    Emits stationary/drifting pings (< 0.4 kt) strictly inside 1 single H3 Res 8 cell
+    for `duration_minutes` (e.g. >= 35 min) to model an unscheduled offshore IDLE stop.
+    """
+    total_s = max(60.0, duration_minutes * 60.0)
+    elapsed_s = 0.0
+    pings: List[Dict[str, Any]] = []
+    v_name = str(vessel_profile.get("Name") or vessel_profile.get("VesselName") or "VESSEL")
+    v_imo = str(vessel_profile.get("IMO") or "")
+    v_type = int(vessel_profile.get("Type") or vessel_profile.get("VesselType") or 70)
+    # Broadcasts Status=0 (Underway) while actually idling offshore
+    base_hdg = round(random.uniform(0.0, 359.0), 0)
+
+    while elapsed_s <= total_s:
+        dt = start_dt + timedelta(seconds=elapsed_s)
+        # Keep jitter within ~10m so every ping stays inside 1 single H3 Res 8 cell
+        j_lat = lat + random.gauss(0.0, 0.00004)
+        j_lon = lon + random.gauss(0.0, 0.00004)
+        pings.append({
+            "DateTime": dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "LAT": round(j_lat, 6),
+            "LON": round(j_lon, 6),
+            "SOG": round(random.uniform(0.05, 0.35), 1),
+            "COG": round((base_hdg + random.uniform(-8.0, 8.0)) % 360.0, 1),
+            "Heading": base_hdg,
+            "Name": v_name,
+            "IMO": v_imo,
+            "Type": v_type,
+            "Status": 0,
+            "IsAnomaly": True,
+            "AnomalyType": "OFFSHORE_LOITERING"
+        })
+        if elapsed_s >= total_s:
+            break
+        step = random.randint(120, 210)
+        elapsed_s = min(total_s, elapsed_s + step) if (elapsed_s + step > total_s and elapsed_s < total_s) else (elapsed_s + step)
+
+    end_dt = start_dt + timedelta(seconds=total_s + random.randint(25, 45))
+    return pings, end_dt
+
+
+def simulate_with_deceptive_behaviors(
+    waypoints: List[Tuple[float, float]],
+    vessel_profile: Dict[str, Any],
+    deceptive_config: Dict[str, Any],
+    num_legs: int = 1,
+    port_dwell_hours: float = 5.0,
+    reference_time: Optional[datetime] = None,
+    desired_speed_knots: Optional[float] = None,
+    allow_open_sea_boost: bool = False,
+    anomaly_config: Optional[Dict[str, Any]] = None,
+    min_ping_gap_s: int = 15,
+    max_ping_gap_s: int = 120,
+    max_dropout_gap_s: int = 600,
+    dropout_probability: float = 0.03
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    Synthesizes AIS benchmark trajectories incorporating up to 4 anomalous behaviors:
+      1. Unexpected AIS Transmission Gaps ("Dark" intervals with user min/max minutes)
+      3. Coordinate Manipulation (GNSS / AIS Spoofing: Actual Route vs. Spoofed Route)
+      4. Identity Multiplexing & Identifier Cycling (Vessel A + Vessel B separate routes & metadata)
+      5. Off-Corridor Detours & Non-Port IDLE Stops (random mid-route diversion + >=30m offshore IDLE)
+    """
+    start_dt = reference_time or datetime.now(timezone.utc)
+    if start_dt.tzinfo is None:
+        start_dt = start_dt.replace(tzinfo=timezone.utc)
+
+    dark_cfg = deceptive_config.get("dark_gap") or {}
+    spoof_cfg = deceptive_config.get("spoofing") or {}
+    ident_cfg = deceptive_config.get("identity") or {}
+    detour_cfg = deceptive_config.get("off_corridor_detour") or {}
+
+    overlays: Dict[str, Any] = {
+        "actual_track": [],
+        "spoof_track": [],
+        "vessel_b_track": [],
+        "dark_segments": [],
+        "detour_point": None,
+        "behaviors_applied": []
+    }
+
+    # ------------------------------------------------------------------
+    # Step 1: Build Primary Physical Trajectory (with optional #5 Random Off-Corridor Detour & IDLE)
+    # ------------------------------------------------------------------
+    if detour_cfg.get("enabled"):
+        offset_nm = max(2.0, float(detour_cfg.get("offset_nm", 12.0)))
+        idle_min = max(32.0, float(detour_cfg.get("idle_minutes", 40.0)))
+
+        smoothed_base = smooth_polyline_catmull_rom(waypoints, samples_per_segment=16)
+        split_idx = random.randint(
+            max(1, int(len(smoothed_base) * 0.30)),
+            max(2, min(len(smoothed_base) - 2, int(len(smoothed_base) * 0.70)))
+        )
+        anchor_pt = smoothed_base[split_idx]
+        next_pt = smoothed_base[min(len(smoothed_base) - 1, split_idx + 1)]
+        local_brng = initial_bearing_deg(anchor_pt[0], anchor_pt[1], next_pt[0], next_pt[1])
+        perp_side = random.choice([-90.0, 90.0]) + random.uniform(-18.0, 18.0)
+        rand_dist = offset_nm * random.uniform(0.8, 1.2)
+        detour_pt = _offset_latlon_nm(anchor_pt[0], anchor_pt[1], (local_brng + perp_side) % 360.0, rand_dist)
+
+        # Split original waypoints around nearest proportional index
+        wp_split = max(1, min(len(waypoints) - 1, round((split_idx / max(1, len(smoothed_base) - 1)) * (len(waypoints) - 1))))
+        wpts_part1 = waypoints[:wp_split] + [detour_pt]
+        wpts_part2 = [detour_pt] + waypoints[wp_split:]
+
+        pings_part1 = build_trajectory(
+            waypoints=wpts_part1,
+            vessel_profile=vessel_profile,
+            timing_mode="forward",
+            reference_time=start_dt,
+            desired_speed_knots=desired_speed_knots,
+            allow_open_sea_boost=allow_open_sea_boost,
+            min_ping_gap_s=min_ping_gap_s,
+            max_ping_gap_s=max_ping_gap_s,
+            max_dropout_gap_s=max_dropout_gap_s,
+            dropout_probability=dropout_probability
+        )
+        t_arrive_detour = datetime.fromisoformat(pings_part1[-1]["DateTime"].replace("Z", "+00:00")) + timedelta(seconds=30)
+        idle_pings, t_depart_detour = _generate_offshore_idle_pings(
+            detour_pt[0], detour_pt[1], t_arrive_detour, idle_min, vessel_profile
+        )
+        pings_part2 = build_trajectory(
+            waypoints=wpts_part2,
+            vessel_profile=vessel_profile,
+            timing_mode="forward",
+            reference_time=t_depart_detour,
+            desired_speed_knots=desired_speed_knots,
+            allow_open_sea_boost=allow_open_sea_boost,
+            min_ping_gap_s=min_ping_gap_s,
+            max_ping_gap_s=max_ping_gap_s,
+            max_dropout_gap_s=max_dropout_gap_s,
+            dropout_probability=dropout_probability
+        )
+        primary_pings = pings_part1 + idle_pings + pings_part2
+        overlays["detour_point"] = [round(detour_pt[0], 5), round(detour_pt[1], 5)]
+        overlays["behaviors_applied"].append("OFFSHORE_DETOUR_IDLE")
+    elif num_legs > 1 or (anomaly_config and anomaly_config.get("enabled", True)):
+        primary_pings, _ = generate_multi_leg_simulation(
+            waypoints=waypoints,
+            vessel_profile=vessel_profile,
+            num_legs=num_legs,
+            port_dwell_hours=port_dwell_hours,
+            start_time=start_dt,
+            desired_speed_knots=desired_speed_knots,
+            allow_open_sea_boost=allow_open_sea_boost,
+            anomaly_config=anomaly_config,
+            min_ping_gap_s=min_ping_gap_s,
+            max_ping_gap_s=max_ping_gap_s,
+            max_dropout_gap_s=max_dropout_gap_s,
+            dropout_probability=dropout_probability
+        )
+    else:
+        primary_pings = build_trajectory(
+            waypoints=waypoints,
+            vessel_profile=vessel_profile,
+            timing_mode="forward",
+            reference_time=start_dt,
+            desired_speed_knots=desired_speed_knots,
+            allow_open_sea_boost=allow_open_sea_boost,
+            min_ping_gap_s=min_ping_gap_s,
+            max_ping_gap_s=max_ping_gap_s,
+            max_dropout_gap_s=max_dropout_gap_s,
+            dropout_probability=dropout_probability
+        )
+
+    overlays["actual_track"] = [[p["LAT"], p["LON"]] for p in primary_pings]
+
+    # ------------------------------------------------------------------
+    # Step 2: Coordinate Manipulation / GNSS & AIS Spoofing (#3)
+    # ------------------------------------------------------------------
+    raw_spoof_wpts = spoof_cfg.get("spoofed_waypoints") or []
+    if spoof_cfg.get("enabled") and len(raw_spoof_wpts) >= 2 and len(primary_pings) >= 6:
+        spoof_tuples = [(float(pt[0]), float(pt[1])) for pt in raw_spoof_wpts]
+        spoof_smoothed = smooth_polyline_catmull_rom(spoof_tuples, samples_per_segment=20)
+        spoof_cum = [0.0]
+        spoof_tot_m = 0.0
+        for i in range(1, len(spoof_smoothed)):
+            spoof_tot_m += haversine_distance_m(
+                spoof_smoothed[i - 1][0], spoof_smoothed[i - 1][1],
+                spoof_smoothed[i][0], spoof_smoothed[i][1]
+            )
+            spoof_cum.append(spoof_tot_m)
+
+        def interp_spoof(frac_0_1: float) -> Tuple[float, float, float]:
+            target_d = max(0.0, min(spoof_tot_m, frac_0_1 * spoof_tot_m))
+            idx_s = bisect.bisect_left(spoof_cum, target_d)
+            if idx_s <= 0:
+                b = initial_bearing_deg(spoof_smoothed[0][0], spoof_smoothed[0][1], spoof_smoothed[1][0], spoof_smoothed[1][1])
+                return spoof_smoothed[0][0], spoof_smoothed[0][1], b
+            if idx_s >= len(spoof_smoothed):
+                b = initial_bearing_deg(spoof_smoothed[-2][0], spoof_smoothed[-2][1], spoof_smoothed[-1][0], spoof_smoothed[-1][1])
+                return spoof_smoothed[-1][0], spoof_smoothed[-1][1], b
+            d0, d1 = spoof_cum[idx_s - 1], spoof_cum[idx_s]
+            f = (target_d - d0) / max(0.001, d1 - d0)
+            p0, p1 = spoof_smoothed[idx_s - 1], spoof_smoothed[idx_s]
+            lat_s = p0[0] + f * (p1[0] - p0[0])
+            lon_s = p0[1] + f * (p1[1] - p0[1])
+            b = initial_bearing_deg(p0[0], p0[1], p1[0], p1[1])
+            return lat_s, lon_s, b
+
+        # Broadcast actual GPS briefly at departure/arrival (first & last 8%) and spoofed GNSS coordinates across middle 84%
+        n_p = len(primary_pings)
+        s_start = max(1, int(n_p * 0.08))
+        s_end = min(n_p - 2, max(s_start + 2, int(n_p * 0.92)))
+        t_s0 = datetime.fromisoformat(primary_pings[s_start]["DateTime"].replace("Z", "+00:00")).timestamp()
+        t_s1 = max(t_s0 + 1.0, datetime.fromisoformat(primary_pings[s_end]["DateTime"].replace("Z", "+00:00")).timestamp())
+        spoof_avg_kts = round((spoof_tot_m * M_TO_NM) / max(0.05, (t_s1 - t_s0) / 3600.0), 1)
+
+        spoof_rendered = []
+        for idx_p in range(s_start, s_end + 1):
+            p_cur = primary_pings[idx_p]
+            t_cur = datetime.fromisoformat(p_cur["DateTime"].replace("Z", "+00:00")).timestamp()
+            frac_s = max(0.0, min(1.0, (t_cur - t_s0) / (t_s1 - t_s0)))
+            s_lat, s_lon, s_cog = interp_spoof(frac_s)
+            # Retain physical gyro Heading while replacing GNSS LAT/LON/COG/SOG
+            p_cur["LAT"] = round(s_lat, 6)
+            p_cur["LON"] = round(s_lon, 6)
+            p_cur["COG"] = round(s_cog, 1)
+            p_cur["SOG"] = min(30.0, max(2.0, spoof_avg_kts))
+            p_cur["IsAnomaly"] = True
+            p_cur["AnomalyType"] = "GNSS_SPOOFING"
+            spoof_rendered.append([p_cur["LAT"], p_cur["LON"]])
+
+        overlays["spoof_track"] = spoof_rendered
+        overlays["behaviors_applied"].append("GNSS_SPOOFING")
+
+    # ------------------------------------------------------------------
+    # Step 3: Unexpected AIS Transmission Gaps ("Dark" Intervals) (#1)
+    # ------------------------------------------------------------------
+    if dark_cfg.get("enabled") and len(primary_pings) >= 8:
+        min_m = max(1.0, float(dark_cfg.get("min_minutes", 30.0)))
+        max_m = max(min_m, float(dark_cfg.get("max_minutes", 90.0)))
+        chosen_gap_s = random.uniform(min_m, max_m) * 60.0
+
+        epochs = [
+            datetime.fromisoformat(p["DateTime"].replace("Z", "+00:00")).timestamp()
+            for p in primary_pings
+        ]
+        t_first, t_last = epochs[0], epochs[-1]
+        span_s = max(1.0, t_last - t_first)
+
+        if chosen_gap_s >= span_s * 0.80:
+            # Keep first 3 and last 3 pings so blackout spans the core transit
+            keep_before = 2
+            keep_after = len(primary_pings) - 3
+            dark_t0 = epochs[keep_before]
+            dark_t1 = epochs[keep_after]
+        else:
+            latest_start = max(t_first + span_s * 0.15, t_last - chosen_gap_s - span_s * 0.10)
+            earliest_start = t_first + span_s * 0.15
+            dark_t0 = random.uniform(earliest_start, max(earliest_start, latest_start))
+            dark_t1 = dark_t0 + chosen_gap_s
+
+        filtered_pings = []
+        last_vis = None
+        gap_recorded = False
+        for p, ep in zip(primary_pings, epochs):
+            if dark_t0 < ep < dark_t1:
+                continue
+            if ep >= dark_t1 and not gap_recorded and last_vis is not None:
+                p["IsAnomaly"] = True
+                p["AnomalyType"] = "DARK_AIS_GAP"
+                overlays["dark_segments"].append([
+                    [last_vis["LAT"], last_vis["LON"]],
+                    [p["LAT"], p["LON"]]
+                ])
+                gap_recorded = True
+            filtered_pings.append(p)
+            last_vis = p
+
+        if len(filtered_pings) >= 4:
+            primary_pings = filtered_pings
+            overlays["behaviors_applied"].append("DARK_AIS_GAP")
+
+    # ------------------------------------------------------------------
+    # Step 4: Identity Multiplexing & Identifier Cycling (#4)
+    # ------------------------------------------------------------------
+    if ident_cfg.get("enabled"):
+        ident_mode = ident_cfg.get("mode", "multiplex")  # "multiplex" or "cycling"
+        vb_profile = dict(ident_cfg.get("vessel_b_profile") or {})
+        if not vb_profile.get("Name"):
+            vb_profile["Name"] = vessel_profile.get("Name", "VESSEL B")
+        if not vb_profile.get("IMO"):
+            vb_profile["IMO"] = vessel_profile.get("IMO", "IMO9999999")
+        if not vb_profile.get("Type") and not vb_profile.get("VesselType"):
+            vb_profile["Type"] = vessel_profile.get("Type") or vessel_profile.get("VesselType") or 70
+            vb_profile["VesselType"] = vb_profile["Type"]
+        else:
+            vb_profile["VesselType"] = int(vb_profile.get("Type") or vb_profile.get("VesselType") or 70)
+
+        vb_speed = float(vb_profile.get("TypicalCruiseSpeed") or desired_speed_knots or 17.0)
+        raw_vb_wpts = ident_cfg.get("vessel_b_waypoints") or []
+        vb_tuples = [(float(pt[0]), float(pt[1])) for pt in raw_vb_wpts] if len(raw_vb_wpts) >= 2 else []
+
+        if ident_mode == "cycling":
+            if vb_tuples:
+                # Sail Route A as Vessel A, then transition to Route B broadcasting Vessel B metadata
+                last_a_dt = datetime.fromisoformat(primary_pings[-1]["DateTime"].replace("Z", "+00:00")) + timedelta(seconds=45)
+                vb_pings = build_trajectory(
+                    waypoints=vb_tuples,
+                    vessel_profile=vb_profile,
+                    timing_mode="forward",
+                    reference_time=last_a_dt,
+                    desired_speed_knots=vb_speed,
+                    allow_open_sea_boost=allow_open_sea_boost,
+                    min_ping_gap_s=min_ping_gap_s,
+                    max_ping_gap_s=max_ping_gap_s,
+                    max_dropout_gap_s=max_dropout_gap_s,
+                    dropout_probability=dropout_probability
+                )
+                for p in vb_pings:
+                    p["IsAnomaly"] = True
+                    p["AnomalyType"] = "IDENTITY_CYCLING"
+                    p["VesselTrack"] = "B"
+                overlays["vessel_b_track"] = [[p["LAT"], p["LON"]] for p in vb_pings]
+                primary_pings = primary_pings + vb_pings
+            else:
+                # Cycle identity mid-route along primary track
+                mid = len(primary_pings) // 2
+                for p in primary_pings[mid:]:
+                    p["Name"] = str(vb_profile["Name"])
+                    p["IMO"] = str(vb_profile["IMO"])
+                    p["Type"] = int(vb_profile["VesselType"])
+                    if vb_profile.get("Status") is not None:
+                        p["Status"] = int(vb_profile["Status"])
+                    p["IsAnomaly"] = True
+                    p["AnomalyType"] = "IDENTITY_CYCLING"
+                    p["VesselTrack"] = "B"
+            overlays["behaviors_applied"].append("IDENTITY_CYCLING")
+        else:
+            # Multiplexing: Simultaneous dual broadcast on Route A and Route B
+            if not vb_tuples:
+                # Fallback parallel shifted track if user didn't draw Route B separately
+                vb_tuples = [(_offset_latlon_nm(w[0], w[1], 90.0, 18.0)) for w in waypoints]
+            vb_pings = build_trajectory(
+                waypoints=vb_tuples,
+                vessel_profile=vb_profile,
+                timing_mode="forward",
+                reference_time=start_dt + timedelta(seconds=7),
+                desired_speed_knots=vb_speed,
+                allow_open_sea_boost=allow_open_sea_boost,
+                min_ping_gap_s=min_ping_gap_s,
+                max_ping_gap_s=max_ping_gap_s,
+                max_dropout_gap_s=max_dropout_gap_s,
+                dropout_probability=dropout_probability
+            )
+            used_ts = {p["DateTime"] for p in primary_pings}
+            for p in vb_pings:
+                if p["DateTime"] in used_ts:
+                    dt_shift = datetime.fromisoformat(p["DateTime"].replace("Z", "+00:00")) + timedelta(seconds=2)
+                    p["DateTime"] = dt_shift.strftime("%Y-%m-%dT%H:%M:%SZ")
+                used_ts.add(p["DateTime"])
+                p["IsAnomaly"] = True
+                p["AnomalyType"] = "IDENTITY_MULTIPLEXING"
+                p["VesselTrack"] = "B"
+
+            overlays["vessel_b_track"] = [[p["LAT"], p["LON"]] for p in vb_pings]
+            primary_pings = sorted(primary_pings + vb_pings, key=lambda x: x["DateTime"])
+            overlays["behaviors_applied"].append("IDENTITY_MULTIPLEXING")
+
+    return primary_pings, overlays
+
+
 def save_trajectory_to_csv(pings: List[Dict[str, Any]], output_dir: str, custom_filename: Optional[str] = None) -> str:
     """
     Saves the generated telemetry pings to a standardized CSV file with strictly 10 columns:

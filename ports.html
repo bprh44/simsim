@@ -3,53 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NGA Asian Ports &amp; H3 Spatial Grid Explorer • Palantir Foundry</title>
+  <title>Ports &amp; H3 — AIS Telemetry</title>
 
-  <!-- Google Fonts: Urbanist, JetBrains Mono, Space Grotesk, Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <!-- Uber H3 JS (v4 UMD) -->
   <script src="https://unpkg.com/h3-js@4.1.0/dist/h3-js.umd.js"></script>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 
-  <!-- Asian Ports Dataset & Centralized Map Config -->
   <script src="static/js/asia_ports.js"></script>
   <script src="static/js/map_config.js"></script>
-
-  <!-- Unified Shell Stylesheet (Global Rule 2: Solid Sidebar) -->
-  <link rel="stylesheet" href="static/css/shell.css" />
+  <link rel="stylesheet" href="static/css/shell.css?v=3" />
 
   <style>
-    :root {
-      --bg-dark: #090B10;
-      --panel-bg: rgba(13, 20, 36, 0.90);
-      --panel-border: rgba(255, 255, 255, 0.08);
-      --accent-cyan: #38bdf8;
-      --text-main: #f0f4fc;
-      --text-muted: #8ea0be;
-    }
-
     #map {
       height: 100%;
       width: 100%;
       z-index: 10;
       background: #070a12;
     }
-
     .port-item {
-      padding: 8px 10px;
+      padding: 7px 10px;
       margin-bottom: 6px;
       background: rgba(255, 255, 255, 0.03);
-      border-left: 3px solid #38bdf8;
+      border-left: 2px solid #38bdf8;
       border-radius: 4px;
       font-size: 11px;
       font-family: 'JetBrains Mono', monospace;
@@ -58,282 +39,120 @@
 </head>
 <body class="bg-[#090B10] text-[#E2E8F0] antialiased select-none font-sans min-h-screen">
 
-  <!-- =========================================================================
-       Palantir Foundry Top Navigation / Global Shell Header (IDENTICAL PIXELS)
-       ========================================================================= -->
-  <header class="fixed top-0 left-0 right-0 h-14 bg-[#090B10]/95 backdrop-blur-md z-50 flex items-center justify-between px-5 border-b border-white/[0.07]">
-    <!-- Left Workspace Title & Breadcrumbs -->
-    <div class="flex items-center gap-4">
-      <div class="flex items-center gap-2 py-1 px-2.5 bg-white/[0.04] border border-white/10 rounded-xl">
-        <span class="material-symbols-outlined text-[#38bdf8] text-[18px]">hub</span>
-        <span class="font-mono text-xs uppercase tracking-wider text-white font-bold">Palantir Foundry</span>
-      </div>
-      <div class="h-4 w-px bg-white/10"></div>
-      <div class="flex items-center gap-1.5 text-xs">
-        <span class="font-mono px-2 py-0.5 rounded-md bg-white/[0.04] text-slate-400 text-[11px]">ROOT</span>
-        <span class="material-symbols-outlined text-slate-500 text-[13px]">chevron_right</span>
-        <span class="font-mono text-slate-400 text-[11px]">MARITIME_OPS</span>
-        <span class="material-symbols-outlined text-slate-500 text-[13px]">chevron_right</span>
-        <span class="text-white font-semibold text-xs tracking-wide">AsianPorts_H3_Spatial</span>
-      </div>
-      <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="font-mono text-[10px] uppercase font-bold tracking-wider">SYNCED: LIVE</span>
-      </div>
-    </div>
+  <!-- Shared Left Navigation Sidebar -->
+  <aside class="sidebar-solid-container"></aside>
 
-    <!-- Center Cross-Tool Navigation (Identical Dimensions) -->
-    <div class="hidden lg:flex items-center gap-1 bg-white/[0.02] border border-white/[0.06] p-1 rounded-xl">
-      <a href="viewer.html" class="px-3 py-1 text-xs text-slate-400 hover:text-white rounded-lg hover:bg-white/[0.04] transition flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[15px]">radar</span> Voyages
-      </a>
-      <a href="viewer.html#fleet" class="px-3 py-1 text-xs text-slate-400 hover:text-white rounded-lg hover:bg-white/[0.04] transition flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[15px]">directions_boat</span> Fleet Overview
-      </a>
-      <a href="ports.html" class="px-3 py-1 text-xs font-semibold text-[#38bdf8] bg-white/[0.06] rounded-lg border border-white/10 flex items-center gap-1.5 shadow-sm">
-        <span class="material-symbols-outlined text-[15px]">anchor</span> Ports
-      </a>
-      <a href="index.html" class="px-3 py-1 text-xs text-slate-400 hover:text-white rounded-lg hover:bg-white/[0.04] transition flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[15px]">sensors</span> Studio
-      </a>
-      <a href="spatA/index.html" class="px-3 py-1 text-xs text-slate-400 hover:text-white rounded-lg hover:bg-white/[0.04] transition flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[15px]">analytics</span> spatA Workbench
-      </a>
-    </div>
+  <!-- Main Content Viewport (Full 100vh Height) -->
+  <div class="app-shell-main">
+    <main class="w-full h-screen relative bg-[#090B10] flex flex-col">
 
-    <!-- Right Controls: Omnibox & Operator Profile -->
-    <div class="flex items-center gap-3">
-      <div class="flex items-center bg-white/[0.03] border border-white/10 px-3 py-1.5 rounded-xl gap-2 text-slate-400 hover:border-white/20 transition">
-        <span class="material-symbols-outlined text-[16px]">search</span>
-        <input type="text" id="filter-search" placeholder="FIND PORT [UN/LOCODE / NAME]" class="bg-transparent border-none outline-none text-xs font-mono text-slate-200 placeholder-slate-500 w-52" />
-        <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-300 ml-1">⌘K</kbd>
-      </div>
-      <div class="flex items-center gap-2">
-        <div class="h-4 w-px bg-white/10"></div>
-        <div class="flex items-center gap-2.5 pl-1">
-          <div class="text-right leading-tight">
-            <div class="font-mono text-[11px] font-semibold text-slate-200">User 007</div>
-            <div class="font-mono text-[9px] text-slate-500 tracking-wider">Team Blue</div>
-          </div>
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#1164AF] to-[#38bdf8] flex items-center justify-center shadow-lg shadow-[#1164AF]/20 border border-white/20">
-            <span class="material-symbols-outlined text-white text-[17px]">person</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- =========================================================================
-       Left Sidebar: Ontology Bindings & Solid Tactile Navigation (IDENTICAL PIXELS)
-       ========================================================================= -->
-  <aside class="fixed left-0 top-14 bottom-0 w-64 sidebar-solid-container z-40 flex flex-col justify-between backdrop-blur-md select-none">
-    <div class="flex flex-col p-3">
-      <div class="px-3 py-2 mb-2 flex items-center justify-between border-b border-white/[0.06]">
-        <span class="font-mono text-[10px] tracking-widest uppercase text-slate-500 font-semibold">ONTOLOGY BINDINGS</span>
-        <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[#1164AF]/20 text-[#38bdf8] font-semibold border border-[#1164AF]/30">v4.18</span>
-      </div>
-
-      <nav class="space-y-1">
-        <a href="viewer.html#fleet" class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">directions_boat</span>
-            <span>Fleet Overview</span>
-          </span>
-          <span class="font-mono text-[11px] text-slate-500">40</span>
-        </a>
-
-        <a href="viewer.html" class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">radar</span>
-            <span>Voyage Telemetry</span>
-          </span>
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        </a>
-
-        <div class="sidebar-nav-item active flex items-center justify-between px-3 py-2 rounded-xl text-white border border-white/10 transition group shadow-sm">
-          <span class="flex items-center gap-2.5 text-sm font-semibold">
-            <span class="material-symbols-outlined text-[18px] text-[#38bdf8] item-icon-box transition-transform">anchor</span>
-            <span>Ports &amp; H3 Geofences</span>
-          </span>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#1164AF]/20 text-[#38bdf8] font-bold">NGA</span>
-        </div>
-
-        <a href="viewer.html#anomalies" class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">warning</span>
-            <span>Anomaly Queue</span>
-          </span>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold">12</span>
-        </a>
-
-        <a href="index.html" class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">schema</span>
-            <span>Simulation Studio</span>
-          </span>
-        </a>
-
-        <a href="spatA/index.html" class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">analytics</span>
-            <span>spatA Workbench</span>
-          </span>
-        </a>
-      </nav>
-    </div>
-
-    <!-- Sidebar Bottom Status Widget -->
-    <div class="p-3 border-t border-white/[0.06] space-y-2">
-      <div class="flex items-center justify-between text-[11px] font-mono">
-        <span class="text-slate-500 uppercase tracking-wider">WORKSHOP ENGINE</span>
-        <span class="text-emerald-400 font-medium flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> CONNECTED
-        </span>
-      </div>
-      <div class="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-1.5 text-[11px] font-mono">
-        <div class="flex justify-between text-slate-400">
-          <span>CATALOG PORTS</span>
-          <span class="text-slate-200" id="total-ports-indicator">65 Loaded</span>
-        </div>
-        <div class="flex justify-between text-slate-400">
-          <span>H3 RESOLUTION</span>
-          <span class="text-[#38bdf8]" id="res-display">Res 8</span>
-        </div>
-        <div class="w-full bg-white/10 h-1 rounded-full overflow-hidden mt-1.5">
-          <div class="bg-gradient-to-r from-[#1164AF] to-[#38bdf8] h-full w-3/4 rounded-full"></div>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- =========================================================================
-       Main Content Viewport Canvas (IDENTICAL PL-64 PT-14 LAYOUT)
-       ========================================================================= -->
-  <div class="pl-64">
-    <main class="pt-14 w-full h-screen relative bg-[#090B10] flex flex-col">
-
-      <!-- Map Top Bar: Quick Filter Controls Strip -->
-      <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 bg-[#090B10]/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs font-mono shadow-xl">
-        <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">travel_explore</span>
-        <span>Country:</span>
-        <select id="filter-country" class="bg-slate-900 border border-white/10 rounded px-2 py-0.5 text-xs text-white">
-          <option value="ALL">All Countries (65)</option>
-          <option value="Japan">Japan (JP)</option>
-          <option value="South Korea">South Korea (KR)</option>
-          <option value="China">China (CN)</option>
-          <option value="Taiwan">Taiwan (TW)</option>
-          <option value="Singapore">Singapore (SG)</option>
-          <option value="Philippines">Philippines (PH)</option>
-          <option value="Russia">Russia (RU)</option>
+      <!-- Top-Left Filter Bar -->
+      <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 bg-[#0D1117]/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs font-mono shadow-xl">
+        <input type="text" id="filter-search" placeholder="Search port or LOCODE..." class="w-44 text-xs font-mono" />
+        <select id="filter-country" class="text-xs">
+          <option value="ALL">All Countries</option>
         </select>
-        <div class="h-3 w-px bg-white/20"></div>
-        <span>Visible: <strong class="text-white" id="stat-count">0</strong></span>
-        <span>Occupied Hexes: <strong class="text-[#38bdf8]" id="stat-hex-count">0</strong></span>
+        <div class="h-3 w-px bg-white/15"></div>
+        <span class="text-slate-400">Ports: <strong class="text-white" id="stat-ports-count">0</strong></span>
+        <span class="text-slate-400">Hexes: <strong class="text-[#38bdf8]" id="stat-hex-count">0</strong></span>
       </div>
 
-      <!-- Tactical Bracket Badge in Top-Left (Matching Reference) -->
-      <div class="absolute top-14 left-3 z-20 pointer-events-none select-none">
-        <div class="h3-tactical-bracket font-mono text-[11px] font-bold tracking-wider text-[#38bdf8] flex items-center gap-1.5 shadow-lg">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse"></span>
-          <span>NGA PORTS & H3</span>
+      <!-- Top-Right Layer & Basemap Controls (Zero-UI Key Exposure) -->
+      <div class="absolute top-3 right-3 z-20 flex items-center gap-2.5 bg-[#0D1117]/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs font-mono shadow-xl">
+        <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white">
+          <input type="checkbox" id="toggle-hex" checked class="rounded bg-slate-800 text-[#38bdf8] focus:ring-0 w-3.5 h-3.5" />
+          <span class="text-[11px]">H3 Grid</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white">
+          <input type="checkbox" id="toggle-points" checked class="rounded bg-slate-800 text-amber-400 focus:ring-0 w-3.5 h-3.5" />
+          <span class="text-[11px]">Markers</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white">
+          <input type="checkbox" id="toggle-labels" class="rounded bg-slate-800 text-emerald-400 focus:ring-0 w-3.5 h-3.5" />
+          <span class="text-[11px]">Counts</span>
+        </label>
+        <div class="h-3.5 w-px bg-white/15"></div>
+        <div class="flex items-center gap-1 bg-white/[0.04] border border-white/10 rounded-lg p-0.5">
+          <button type="button" class="px-2 py-0.5 rounded text-[11px] font-mono basemap-btn active bg-white/10 text-white" data-theme="dark">Dark</button>
+          <button type="button" class="px-2 py-0.5 rounded text-[11px] font-mono basemap-btn text-slate-400 hover:text-white" data-theme="light">Light</button>
+          <button type="button" class="px-2 py-0.5 rounded text-[11px] font-mono basemap-btn text-slate-400 hover:text-white" data-theme="voyager">Voyager</button>
         </div>
       </div>
 
-      <!-- Map Top Bar Right: Tactical Layer Controls -->
-      <div class="absolute top-3 right-3 z-20 flex items-center gap-2 bg-[#090B10]/90 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/10 text-xs font-mono shadow-xl">
-        <label class="flex items-center gap-1 cursor-pointer text-slate-300 hover:text-white">
-          <input type="checkbox" id="toggle-hex" checked class="rounded bg-slate-800 text-[#38bdf8] focus:ring-0 w-3 h-3" />
-          <span class="text-[11px]">H3 Polygons</span>
-        </label>
-        <div class="h-3 w-px bg-white/20"></div>
-        <label class="flex items-center gap-1 cursor-pointer text-slate-300 hover:text-white">
-          <input type="checkbox" id="toggle-points" checked class="rounded bg-slate-800 text-amber-400 focus:ring-0 w-3 h-3" />
-          <span class="text-[11px]">Port Markers</span>
-        </label>
-        <div class="h-3 w-px bg-white/20"></div>
-        <label class="flex items-center gap-1 cursor-pointer text-slate-300 hover:text-white">
-          <input type="checkbox" id="toggle-labels" class="rounded bg-slate-800 text-emerald-400 focus:ring-0 w-3 h-3" />
-          <span class="text-[11px]">Port Names</span>
-        </label>
-      </div>
-
-      <!-- Right Floating Control Deck: Details & Resolution Slider -->
-      <div class="absolute top-16 right-3 z-20 w-80 tactical-glass-card rounded-xl p-4 flex flex-col gap-3 max-h-[calc(100vh-140px)] overflow-y-auto">
-        <div class="text-xs font-mono font-bold text-white uppercase flex items-center justify-between border-b border-white/10 pb-2">
-          <span>H3 Spatial Indexing</span>
-          <span class="text-[#38bdf8] font-bold" id="res-edge-len">Edge: ~461m</span>
+      <!-- Right H3 Resolution & Inspection Panel -->
+      <div class="absolute top-16 right-3 z-20 w-72 tactical-glass-card rounded-xl p-3.5 flex flex-col gap-3 max-h-[calc(100vh-90px)] overflow-y-auto">
+        <div class="text-xs font-mono font-bold text-white flex items-center justify-between border-b border-white/10 pb-2">
+          <span>H3 Resolution: <span class="text-[#38bdf8]" id="res-display">Res 5</span></span>
+          <span class="text-slate-400 font-normal text-[11px]" id="res-edge-len">~8.5 km</span>
         </div>
 
-        <div class="flex flex-col gap-1 font-mono text-xs">
+        <div class="flex flex-col gap-1.5 font-mono text-xs">
           <div class="flex justify-between text-slate-400 text-[11px]">
-            <span>Resolution:</span>
-            <span class="text-white font-bold" id="res-area">Area: 0.737 km²</span>
+            <span>Cell Area</span>
+            <span class="text-white" id="res-area">~252 km²</span>
           </div>
-          <input type="range" id="h3-res-slider" min="4" max="9" value="8" step="1" class="w-full cursor-pointer h-1.5 bg-slate-800 rounded-lg accent-[#38bdf8]" />
+          <input type="range" id="h3-res-slider" min="3" max="9" value="5" step="1" class="w-full cursor-pointer h-1.5 bg-slate-800 rounded-lg accent-[#38bdf8]" />
           <div class="flex justify-between text-[10px] text-slate-500">
-            <span>Res 4</span>
-            <span>Res 6</span>
-            <span>Res 8 (Nominal)</span>
-            <span>Res 9</span>
+            <span>3</span>
+            <span>5</span>
+            <span>7</span>
+            <span>9</span>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400 pt-1">
+            <span>Max / Hex: <strong class="text-white" id="stat-max-density">0</strong></span>
+            <span>Avg / Hex: <strong class="text-white" id="stat-avg-density">0.0</strong></span>
           </div>
         </div>
 
-        <div class="border-t border-white/10 pt-2 flex flex-col gap-2">
-          <div class="text-xs font-mono font-bold text-slate-300 uppercase">Selected Port / Cell Details</div>
-          <div id="hex-details-content" class="text-xs font-mono text-slate-400 max-h-60 overflow-y-auto space-y-1.5">
-            <div class="text-slate-500 text-[11px]">Click any port pin or H3 hexagonal boundary on the map to inspect geofence metrics.</div>
+        <div class="border-t border-white/10 pt-2 flex flex-col gap-1.5">
+          <div class="text-[11px] font-mono font-semibold text-slate-300">Selection</div>
+          <div id="hex-details-content" class="text-xs font-mono text-slate-400 max-h-60 overflow-y-auto space-y-1">
+            <div class="text-slate-500 text-[11px]">Click a port or H3 cell.</div>
           </div>
         </div>
       </div>
 
-      <!-- Leaflet Map Container -->
       <div id="map" class="w-full h-full flex-1"></div>
-
     </main>
   </div>
 
-<script>
-    // Source data loaded from static/js/asia_ports.js (window.RAW_PORTS)
+  <script>
     const PORTS_DATA = window.RAW_PORTS || [];
 
-    // H3 Resolution Metadata (Approximations)
     const H3_META = {
-      3: { area: "~11,000 km²", edge: "~60 km edge" },
-      4: { area: "~1,570 km²", edge: "~22 km edge" },
-      5: { area: "~224 km²", edge: "~8.5 km edge" },
-      6: { area: "~32 km²", edge: "~3.2 km edge" },
-      7: { area: "~4.6 km²", edge: "~1.2 km edge" },
-      8: { area: "~0.65 km²", edge: "~460 m edge" }
+      3: { area: "~12,393 km²", edge: "~60 km" },
+      4: { area: "~1,770 km²", edge: "~22.6 km" },
+      5: { area: "~252 km²", edge: "~8.5 km" },
+      6: { area: "~36.1 km²", edge: "~3.2 km" },
+      7: { area: "~5.16 km²", edge: "~1.22 km" },
+      8: { area: "~0.74 km²", edge: "~461 m" },
+      9: { area: "~0.105 km²", edge: "~174 m" }
     };
 
-    // Centralized Map Config & Basemaps
     let activeBasemapType = 'dark';
     let BASEMAPS = MapConfig.createSingleLayers();
 
-    // Initialize Map centered on Asian Maritime Corridor via MapConfig
-    const region = MapConfig.REGIONS.ASIA_MARITIME;
+    const region = MapConfig.REGIONS.ASIA_MARITIME || { center: [31.5, 126.0], zoom: 5 };
     const map = L.map('map', {
       center: region.center,
       zoom: region.zoom,
       zoomControl: false,
+      attributionControl: false,
       layers: [BASEMAPS[activeBasemapType]]
     });
 
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
-    // Layer Groups
     const hexLayerGroup = L.layerGroup().addTo(map);
     const pointLayerGroup = L.layerGroup().addTo(map);
     const labelLayerGroup = L.layerGroup().addTo(map);
 
-    // State
-    let currentRes = 4;
+    let currentRes = 5;
     let filteredPorts = [...PORTS_DATA];
 
-    // Populate Country Filter Dropdown
     const countrySelect = document.getElementById('filter-country');
     const allOpt = countrySelect.querySelector('option[value="ALL"]');
-    if (allOpt) allOpt.textContent = `-- All Asian Countries (${PORTS_DATA.length} Ports) --`;
+    if (allOpt) allOpt.textContent = `All Countries (${PORTS_DATA.length})`;
     const countries = [...new Set(PORTS_DATA.map(p => p.country))].sort();
     countries.forEach(c => {
       const count = PORTS_DATA.filter(p => p.country === c).length;
@@ -343,17 +162,15 @@
       countrySelect.appendChild(opt);
     });
 
-    // Color ramp based on port density
     function getHexColor(count, max) {
-      if (max <= 1) return '#00f0ff';
+      if (max <= 1) return '#38bdf8';
       const ratio = count / max;
-      if (ratio < 0.25) return '#00f0ff';   // Cyan
-      if (ratio < 0.50) return '#00ffaa';   // Emerald
-      if (ratio < 0.75) return '#ffd700';   // Yellow
-      return '#ff5252';                     // Coral Red
+      if (ratio < 0.25) return '#38bdf8';
+      if (ratio < 0.50) return '#10b981';
+      if (ratio < 0.75) return '#f59e0b';
+      return '#ef4444';
     }
 
-    // Render spatial H3 grid and port markers
     function renderMap() {
       hexLayerGroup.clearLayers();
       pointLayerGroup.clearLayers();
@@ -363,7 +180,6 @@
       const showPoints = document.getElementById('toggle-points').checked;
       const showLabels = document.getElementById('toggle-labels').checked;
 
-      // Group ports by H3 Index at current resolution
       const hexMap = new Map();
 
       filteredPorts.forEach(port => {
@@ -374,15 +190,9 @@
           } else if (typeof h3.geoToH3 === 'function') {
             cell = h3.geoToH3(port.lat, port.lon, currentRes);
           }
-        } catch(e) {
-          console.warn("H3 cell computation error", e);
-        }
-
+        } catch (e) {}
         if (!cell) return;
-
-        if (!hexMap.has(cell)) {
-          hexMap.set(cell, []);
-        }
+        if (!hexMap.has(cell)) hexMap.set(cell, []);
         hexMap.get(cell).push(port);
       });
 
@@ -392,28 +202,19 @@
         if (ports.length > maxDensity) maxDensity = ports.length;
       });
 
-      // Update Statistics HUD
       document.getElementById('stat-ports-count').textContent = filteredPorts.length;
       document.getElementById('stat-hex-count').textContent = totalHex;
       document.getElementById('stat-max-density').textContent = maxDensity;
-      const avg = totalHex > 0 ? (filteredPorts.length / totalHex).toFixed(1) : '0.0';
-      document.getElementById('stat-avg-density').textContent = avg;
-      document.getElementById('legend-max').textContent = maxDensity + ' ports';
+      document.getElementById('stat-avg-density').textContent = totalHex > 0 ? (filteredPorts.length / totalHex).toFixed(1) : '0.0';
 
-      // Render Hexagons
       hexMap.forEach((ports, cell) => {
         let boundary;
         try {
-          if (typeof h3.cellToBoundary === 'function') {
-            boundary = h3.cellToBoundary(cell);
-          } else if (typeof h3.h3ToGeoBoundary === 'function') {
-            boundary = h3.h3ToGeoBoundary(cell);
-          }
-        } catch(e) {
+          boundary = typeof h3.cellToBoundary === 'function' ? h3.cellToBoundary(cell) : h3.h3ToGeoBoundary(cell);
+        } catch (e) {
           boundary = [];
         }
-
-        if (!boundary || boundary.length === 0) return;
+        if (!boundary || !boundary.length) return;
 
         const count = ports.length;
         const color = getHexColor(count, maxDensity);
@@ -421,177 +222,135 @@
         if (showHex) {
           const polygon = L.polygon(boundary, {
             color: color,
-            weight: 1.5,
+            weight: 1.4,
             opacity: 0.85,
             fillColor: color,
-            fillOpacity: 0.35 + (count / (maxDensity || 1)) * 0.4
+            fillOpacity: 0.25 + (count / (maxDensity || 1)) * 0.4
           });
 
-          // Hexagon Tooltip & Interaction
-          const portListHtml = ports.slice(0, 5).map(p => `• ${p.name} (${p.country})`).join('<br>');
-          const more = ports.length > 5 ? `<br><i>+${ports.length - 5} more...</i>` : '';
-          
+          const portListHtml = ports.slice(0, 5).map(p => `${p.name} (${p.country})`).join('<br>');
+          const more = ports.length > 5 ? `<br>+${ports.length - 5} more` : '';
           polygon.bindTooltip(`
             <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">
-              <strong style="color: ${color}">H3 Cell: ${cell}</strong><br>
-              <strong>Ports Count:</strong> ${count}<br>
-              <div style="margin-top: 4px; font-size: 10px;">${portListHtml}${more}</div>
+              <strong style="color: ${color}">${cell}</strong> (${count})<br>
+              <div style="margin-top: 3px; font-size: 10px;">${portListHtml}${more}</div>
             </div>
-          `, { sticky: true });
+          `, { sticky: true, className: 'tactical-tooltip' });
 
-          polygon.on('click', () => {
-            displayHexDetails(cell, ports);
-          });
-
+          polygon.on('click', () => displayHexDetails(cell, ports));
           hexLayerGroup.addLayer(polygon);
         }
 
-        // Hex Label
         if (showLabels && count > 1) {
-          let center;
           try {
-            if (typeof h3.cellToLatLng === 'function') {
-              center = h3.cellToLatLng(cell);
-            } else if (typeof h3.h3ToGeo === 'function') {
-              center = h3.h3ToGeo(cell);
+            const center = typeof h3.cellToLatLng === 'function' ? h3.cellToLatLng(cell) : h3.h3ToGeo(cell);
+            if (center) {
+              labelLayerGroup.addLayer(L.marker(center, {
+                icon: L.divIcon({
+                  className: 'h3-hex-label',
+                  html: `<span style="color: ${color}; font-size: 11px;">${count}</span>`,
+                  iconSize: [20, 20],
+                  iconAnchor: [10, 10]
+                }),
+                interactive: false
+              }));
             }
-          } catch(e) {
-            center = null;
-          }
-          if (center) {
-            const countMarker = L.marker(center, {
-              icon: L.divIcon({
-                className: 'h3-label',
-                html: `<span style="color: ${color}">${count}</span>`,
-                iconSize: [20, 20],
-                iconAnchor: [10, 10]
-              }),
-              interactive: false
-            });
-            labelLayerGroup.addLayer(countMarker);
-          }
+          } catch (e) {}
         }
       });
 
-      // Render Individual Port Points
       if (showPoints) {
         filteredPorts.forEach(port => {
           const circle = L.circleMarker([port.lat, port.lon], {
-            radius: 4,
+            radius: 3.5,
             fillColor: '#ffffff',
-            color: '#00f0ff',
+            color: '#38bdf8',
             weight: 1.5,
             opacity: 0.9,
             fillOpacity: 0.9
           });
-
-          circle.bindPopup(`
-            <div style="font-family: 'Outfit', sans-serif; font-size: 12px;">
-              <h3 style="color: #00f0ff; margin-bottom: 4px;">⚓ ${port.name}</h3>
-              ${port.alt && port.alt !== ' ' ? `<div style="color: #8ea0be; font-size: 11px;">Alt: ${port.alt}</div>` : ''}
-              <div><strong>Country:</strong> ${port.country}</div>
-              <div><strong>WPI Index:</strong> ${port.id}</div>
-              ${port.unlocode && port.unlocode !== ' ' ? `<div><strong>UN/LOCODE:</strong> ${port.unlocode}</div>` : ''}
-              <div><strong>Coords:</strong> ${port.lat.toFixed(4)}, ${port.lon.toFixed(4)}</div>
-              ${port.water ? `<div><strong>Body:</strong> ${port.water}</div>` : ''}
-            </div>
-          `);
-
-          circle.on('click', () => {
-            displayPortDirect(port);
-          });
-
+          circle.bindTooltip(`${port.name} (${port.country})`, { className: 'tactical-tooltip' });
+          circle.on('click', () => displayPortDirect(port));
           pointLayerGroup.addLayer(circle);
         });
       }
     }
 
-    // Display Hex Details Drawer
     function displayHexDetails(cell, ports) {
       const container = document.getElementById('hex-details-content');
-      let html = `<div style="margin-bottom: 6px; font-weight: 700; color: #00f0ff;">Cell: ${cell} (${ports.length} ports)</div>`;
+      let html = `<div class="text-[#38bdf8] font-bold mb-1">${cell} (${ports.length})</div>`;
       html += ports.map(p => `
         <div class="port-item">
-          <strong>${p.name}</strong> (${p.country})<br>
-          <span style="color: #8ea0be;">WPI: ${p.id} | Coords: ${p.lat}, ${p.lon}</span>
+          <strong class="text-white">${p.name}</strong> <span class="text-slate-400">(${p.country})</span><br>
+          <span class="text-slate-400">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}${p.unlocode && p.unlocode.trim() ? ' · ' + p.unlocode : ''}</span>
         </div>
       `).join('');
       container.innerHTML = html;
-      container.classList.add('active');
     }
 
     function displayPortDirect(port) {
       const container = document.getElementById('hex-details-content');
       container.innerHTML = `
         <div class="port-item">
-          <strong style="font-size: 13px;">⚓ ${port.name}</strong> (${port.country})<br>
-          <span style="color: #8ea0be;">WPI Number: ${port.id}</span><br>
-          <span style="color: #8ea0be;">Coords: ${port.lat}, ${port.lon}</span><br>
-          ${port.unlocode ? `<span style="color: #8ea0be;">UN/LOCODE: ${port.unlocode}</span><br>` : ''}
-          ${port.water ? `<span style="color: #8ea0be;">Water: ${port.water}</span>` : ''}
+          <strong class="text-white text-xs">${port.name}</strong> <span class="text-slate-400">(${port.country})</span><br>
+          <span class="text-slate-400">WPI: ${port.id}</span><br>
+          <span class="text-slate-400">${port.lat.toFixed(4)}, ${port.lon.toFixed(4)}</span>
+          ${port.unlocode && port.unlocode.trim() ? `<br><span class="text-slate-400">LOCODE: ${port.unlocode}</span>` : ''}
         </div>
       `;
-      container.classList.add('active');
     }
 
-    // Event Listeners
-    // H3 Slider
-    const slider = document.getElementById('h3-res-slider');
-    slider.addEventListener('input', (e) => {
-      currentRes = parseInt(e.target.value);
+    document.getElementById('h3-res-slider').addEventListener('input', (e) => {
+      currentRes = parseInt(e.target.value, 10);
+      const meta = H3_META[currentRes] || H3_META[5];
       document.getElementById('res-display').textContent = `Res ${currentRes}`;
-      document.getElementById('res-area').textContent = `Area: ${H3_META[currentRes].area}`;
-      document.getElementById('res-edge-len').textContent = H3_META[currentRes].edge;
+      document.getElementById('res-area').textContent = meta.area;
+      document.getElementById('res-edge-len').textContent = meta.edge;
       renderMap();
     });
 
-    // Filters
     function applyFilters() {
       const countryVal = document.getElementById('filter-country').value;
       const searchVal = document.getElementById('filter-search').value.trim().toLowerCase();
-
       filteredPorts = PORTS_DATA.filter(p => {
         if (countryVal !== 'ALL' && p.country !== countryVal) return false;
         if (searchVal) {
           const matchName = p.name.toLowerCase().includes(searchVal);
           const matchAlt = p.alt && p.alt.toLowerCase().includes(searchVal);
-          const matchId = p.id.toLowerCase().includes(searchVal);
+          const matchId = String(p.id).toLowerCase().includes(searchVal);
           const matchLocode = p.unlocode && p.unlocode.toLowerCase().includes(searchVal);
           if (!matchName && !matchAlt && !matchId && !matchLocode) return false;
         }
         return true;
       });
-
       renderMap();
     }
 
     document.getElementById('filter-country').addEventListener('change', applyFilters);
     document.getElementById('filter-search').addEventListener('input', applyFilters);
-
-    // Layer Toggles
     document.getElementById('toggle-hex').addEventListener('change', renderMap);
     document.getElementById('toggle-points').addEventListener('change', renderMap);
     document.getElementById('toggle-labels').addEventListener('change', renderMap);
 
-    // Basemap switch
-    document.getElementById('select-basemap').addEventListener('change', (e) => {
-      activeBasemapType = e.target.value;
-      Object.values(BASEMAPS).forEach(l => map.removeLayer(l));
-      BASEMAPS[activeBasemapType].addTo(map);
+    document.querySelectorAll('.basemap-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.theme;
+        if (!theme || !BASEMAPS[theme]) return;
+        Object.values(BASEMAPS).forEach(l => map.removeLayer(l));
+        BASEMAPS[theme].addTo(map);
+        activeBasemapType = theme;
+        document.querySelectorAll('.basemap-btn').forEach(b => {
+          b.classList.toggle('active', b === btn);
+          b.classList.toggle('bg-white/10', b === btn);
+          b.classList.toggle('text-white', b === btn);
+          b.classList.toggle('text-slate-400', b !== btn);
+        });
+      });
     });
 
-    // MapConfig Basemap Layer Updates
-    MapConfig.onKeyChange((newKey) => {
-      Object.values(BASEMAPS).forEach(l => map.removeLayer(l));
-      BASEMAPS = MapConfig.createSingleLayers(newKey);
-      BASEMAPS[activeBasemapType].addTo(map);
-    });
-
-    // Initial Render
+    window.addEventListener('resize', () => map.invalidateSize());
     renderMap();
-
   </script>
-  <!-- Universal Palantir App Shell -->
-  <script src="static/js/app_shell.js"></script>
+  <script src="static/js/app_shell.js?v=3"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>ohD • Mission Control & Telemetry Operations</title>
+  <title>Voyages — AIS Telemetry</title>
 
   <!-- Google Fonts: Urbanist, JetBrains Mono, Space Grotesk, Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -343,206 +343,48 @@
     }
 
   </style>
-  <link rel="stylesheet" href="static/css/shell.css" />
+  <link rel="stylesheet" href="static/css/shell.css?v=3" />
 </head>
 <body class="bg-[#090B10] text-[#E2E8F0] antialiased select-none font-sans min-h-screen">
 
-  <!-- =========================================================================
-       Palantir Foundry Top Navigation / Global Shell Header (STANDARD)
-       ========================================================================= -->
-  <header class="fixed top-0 left-0 right-0 h-14 bg-[#090B10]/95 backdrop-blur-md z-50 flex items-center justify-between px-5 border-b border-white/[0.07]">
-    <!-- Left Workspace Title & Breadcrumbs -->
-    <div class="flex items-center gap-4">
-      <div class="flex items-center gap-2 py-1 px-2.5 bg-white/[0.04] border border-white/10 rounded-xl">
-        <span class="material-symbols-outlined text-[#38bdf8] text-[18px]">hub</span>
-        <span class="font-mono text-xs uppercase tracking-wider text-white font-bold">Palantir Foundry</span>
-      </div>
-      <div class="h-4 w-px bg-white/10"></div>
-      <div class="flex items-center gap-1.5 text-xs">
-        <span class="font-mono px-2 py-0.5 rounded-md bg-white/[0.04] text-slate-400 text-[11px]">ROOT</span>
-        <span class="material-symbols-outlined text-slate-500 text-[13px]">chevron_right</span>
-        <span class="font-mono text-slate-400 text-[11px]">MARITIME_OPS</span>
-        <span class="material-symbols-outlined text-slate-500 text-[13px]">chevron_right</span>
-        <span class="text-white font-semibold text-xs tracking-wide">VesselTelemetryCore_v2</span>
-      </div>
-      <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="font-mono text-[10px] uppercase font-bold tracking-wider">SYNCED: LIVE</span>
-      </div>
-    </div>
+  <!-- Shared Left Navigation Sidebar -->
+  <aside class="sidebar-solid-container"></aside>
 
-    <!-- Center Cross-Tool Navigation -->
-    <div class="hidden lg:flex items-center gap-1 bg-white/[0.02] border border-white/[0.06] p-1 rounded-xl">
-      <a href="index.html" class="px-3 py-1 text-xs text-slate-400 hover:text-white rounded-lg hover:bg-white/[0.04] transition flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[15px]">sensors</span> Studio
-      </a>
-      <a href="viewer.html" class="px-3 py-1 text-xs font-semibold text-[#38bdf8] bg-white/[0.06] rounded-lg border border-white/10 flex items-center gap-1.5 shadow-sm">
-        <span class="material-symbols-outlined text-[15px]">radar</span> Telemetry Viewer
-      </a>
-      <a href="ports.html" class="px-3 py-1 text-xs text-slate-400 hover:text-white rounded-lg hover:bg-white/[0.04] transition flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[15px]">anchor</span> Ports & H3
-      </a>
-      <a href="spatA/index.html" class="px-3 py-1 text-xs text-slate-400 hover:text-white rounded-lg hover:bg-white/[0.04] transition flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[15px]">analytics</span> spatA Workbench
-      </a>
-    </div>
-
-    <!-- Right Controls: Omnibox & Operator Profile -->
-    <div class="flex items-center gap-3">
-      <div class="flex items-center bg-white/[0.03] border border-white/10 px-3 py-1.5 rounded-xl gap-2 text-slate-400 hover:border-white/20 transition cursor-pointer" onclick="document.getElementById('input-search-vessel').focus()">
-        <span class="material-symbols-outlined text-[16px]">search</span>
-        <input type="text" id="input-search-vessel" placeholder="FIND OBJECT [IMO / CALLSIGN / UUID]" class="bg-transparent border-none outline-none text-xs font-mono text-slate-200 placeholder-slate-500 w-52" />
-        <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-300 ml-1">⌘K</kbd>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <!-- Direct File Load Trigger -->
-        <label class="flex items-center justify-center p-2 rounded-xl bg-white/[0.03] border border-white/10 hover:bg-white/[0.08] text-slate-300 transition cursor-pointer" title="Open CSV File directly from output/ or disk">
-          <span class="material-symbols-outlined text-[18px]">folder_open</span>
-          <input type="file" id="file-picker-input" accept=".csv" class="hidden" />
-        </label>
-        <button class="flex items-center justify-center p-2 rounded-xl bg-white/[0.03] border border-white/10 hover:bg-white/[0.08] text-slate-300 transition" title="Export Current Telemetry CSV" id="btn-export-csv">
-          <span class="material-symbols-outlined text-[18px]">download</span>
-        </button>
-
-        <div class="h-4 w-px bg-white/10"></div>
-        <div class="flex items-center gap-2.5 pl-1">
-          <div class="text-right leading-tight">
-            <div class="font-mono text-[11px] font-semibold text-slate-200">User 007</div>
-            <div class="font-mono text-[9px] text-slate-500 tracking-wider">Team Blue</div>
-          </div>
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#1164AF] to-[#38bdf8] flex items-center justify-center shadow-lg shadow-[#1164AF]/20 border border-white/20">
-            <span class="material-symbols-outlined text-white text-[17px]">person</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- =========================================================================
-       Left Sidebar: Ontology Bindings & Solid Tactile Navigation (STANDARD)
-       ========================================================================= -->
-  <aside class="fixed left-0 top-14 bottom-0 w-64 sidebar-solid-container z-40 flex flex-col justify-between backdrop-blur-md select-none">
-    <div class="flex flex-col p-3">
-      <div class="px-3 py-2 mb-2 flex items-center justify-between border-b border-white/[0.06]">
-        <span class="font-mono text-[10px] tracking-widest uppercase text-slate-500 font-semibold">ONTOLOGY BINDINGS</span>
-        <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[#1164AF]/20 text-[#38bdf8] font-semibold border border-[#1164AF]/30">v4.18</span>
-      </div>
-
-      <nav class="space-y-1" id="sidebar-nav">
-        <!-- 1. Fleet Overview -->
-        <div class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group" data-view="fleet-overview">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">directions_boat</span>
-            <span>Fleet Overview</span>
-          </span>
-          <span class="font-mono text-[11px] text-slate-500">1,402</span>
-        </div>
-
-        <!-- 2. Voyage Telemetry (Default Active) -->
-        <div class="sidebar-nav-item active flex items-center justify-between px-3 py-2 rounded-xl text-white border border-white/10 transition group shadow-sm" data-view="voyage-telemetry">
-          <span class="flex items-center gap-2.5 text-sm font-semibold">
-            <span class="material-symbols-outlined text-[18px] text-[#38bdf8] item-icon-box transition-transform">radar</span>
-            <span>Voyage Telemetry</span>
-          </span>
-          <span class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400 animate-pulse"></span>
-          </span>
-        </div>
-
-        <!-- 3. Geospatial Radar -->
-        <div class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group" data-view="geospatial-radar">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">explore</span>
-            <span>Geospatial Radar</span>
-          </span>
-        </div>
-
-        <!-- 4. Anomaly Queue -->
-        <div class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group" data-view="anomaly-queue">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">warning</span>
-            <span>Anomaly Queue</span>
-          </span>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold">12</span>
-        </div>
-
-        <!-- 5. Compliance Audit -->
-        <div class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group" data-view="compliance-audit">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">verified</span>
-            <span>Compliance Audit</span>
-          </span>
-          <span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span>
-        </div>
-
-        <!-- 6. Simulation Deck -->
-        <div class="sidebar-nav-item flex items-center justify-between px-3 py-2 rounded-xl text-slate-400 border border-transparent transition group" data-view="simulation-deck">
-          <span class="flex items-center gap-2.5 text-sm font-medium">
-            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-white item-icon-box transition-transform">schema</span>
-            <span>Simulation Deck</span>
-          </span>
-        </div>
-      </nav>
-    </div>
-
-    <!-- Sidebar Bottom Status Widget -->
-    <div class="p-3 border-t border-white/[0.06] space-y-2">
-      <div class="flex items-center justify-between text-[11px] font-mono">
-        <span class="text-slate-500 uppercase tracking-wider">WORKSHOP ENGINE</span>
-        <span class="text-emerald-400 font-medium flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> CONNECTED
-        </span>
-      </div>
-      <div class="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-1.5 text-[11px] font-mono">
-        <div class="flex justify-between text-slate-400">
-          <span>OUTPUT FILES</span>
-          <span class="text-slate-200" id="sidebar-output-count">4 Available</span>
-        </div>
-        <div class="flex justify-between text-slate-400">
-          <span>H3 GRID LEVEL</span>
-          <span class="text-[#38bdf8]">Res 8 (~0.74km²)</span>
-        </div>
-        <div class="w-full bg-white/10 h-1 rounded-full overflow-hidden mt-1.5">
-          <div class="bg-gradient-to-r from-[#1164AF] to-[#38bdf8] h-full w-3/4 rounded-full"></div>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- =========================================================================
-       Main Content Viewport Canvas (DYNAMIC ROUTING VIA SIDEBAR)
-       ========================================================================= -->
-  <div class="pl-64">
-    <main class="pt-14 w-full min-h-screen bg-[#090B10] text-[#E2E8F0]">
+  <!-- Main Content Viewport (Full 100vh Height) -->
+  <div class="app-shell-main">
+    <main class="w-full min-h-screen bg-[#090B10] text-[#E2E8F0]">
 
       <!-- =====================================================================
-           VIEW 1: VOYAGE TELEMETRY (HERO OPERATIONAL RUN VIEWER)
+           VIEW 1: VOYAGES & TELEMETRY COCKPIT
            ===================================================================== -->
       <section id="view-voyage-telemetry" class="view-panel flex flex-col w-full">
 
-        <!-- Top Telemetry Subheader Strip (Stitch v2 Standard - Always Connected to Silver Dataset) -->
-        <div class="bg-[#0D1117] border-b border-white/[0.06] px-5 py-3 flex flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
-            <div class="flex items-center gap-3">
+        <!-- Top Telemetry Subheader Strip -->
+        <div class="bg-[#0D1117] border-b border-white/[0.06] px-5 py-2.5 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-2.5">
+            <div class="flex items-center gap-2">
               <div class="flex items-center gap-1 bg-white/[0.04] border border-white/10 p-0.5 rounded-lg">
                 <button type="button" class="px-3 py-1 rounded text-xs font-mono font-medium transition text-slate-400 hover:text-white flex items-center gap-1.5" id="btn-mode-directory">
-                  <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">list_alt</span> All Voyages (<span id="voyages-count-pill">3</span>)
+                  <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">list_alt</span> All Voyages (<span id="voyages-count-pill">0</span>)
                 </button>
                 <button type="button" class="px-3 py-1 rounded text-xs font-mono font-medium transition bg-white/10 text-white flex items-center gap-1.5" id="btn-mode-cockpit">
-                  <span class="material-symbols-outlined text-[15px] text-emerald-400">radar</span> Telemetry Cockpit
+                  <span class="material-symbols-outlined text-[15px] text-emerald-400">radar</span> Cockpit
                 </button>
-              </div>
-
-              <div class="h-3.5 w-px bg-white/10"></div>
-              <div class="flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="font-mono text-[10px] text-emerald-400 font-bold tracking-wide" id="telemetry-status-badge">SILVER DATASET • IDLE (&lt;2KT · 1 H3 RES 8 · &ge;30M)</span>
               </div>
             </div>
 
-            <!-- Basemap Switcher (ZERO-UI EXPOSURE FOR KEY) -->
-            <div class="flex items-center gap-3">
+            <!-- CSV Actions & Basemap Switcher (Zero-UI API Key Exposure) -->
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 hover:bg-white/[0.08] text-slate-300 hover:text-white text-[11px] font-mono transition cursor-pointer" title="Load CSV from disk">
+                <span class="material-symbols-outlined text-[14px]">folder_open</span>
+                <span>Open CSV</span>
+                <input type="file" id="file-picker-input" accept=".csv" class="hidden" />
+              </label>
+              <button type="button" id="btn-export-csv" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 hover:bg-white/[0.08] text-slate-300 hover:text-white text-[11px] font-mono transition cursor-pointer" title="Export active pings as CSV">
+                <span class="material-symbols-outlined text-[14px]">download</span>
+                <span>Export</span>
+              </button>
+              <div class="h-3.5 w-px bg-white/10"></div>
               <div class="flex items-center gap-1 bg-white/[0.04] border border-white/10 rounded-lg p-0.5">
                 <button type="button" class="px-2 py-0.5 rounded text-[11px] font-mono basemap-toggle active bg-white/10 text-white" data-theme="dark">Dark</button>
                 <button type="button" class="px-2 py-0.5 rounded text-[11px] font-mono basemap-toggle text-slate-400 hover:text-white" data-theme="light">Light</button>
@@ -551,83 +393,54 @@
             </div>
           </div>
 
-          <!-- Active Vessel Bar (Exact Stitch v2 Layout) -->
+          <!-- Active Vessel & Voyage Bar -->
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="w-full flex flex-col gap-2.5 pt-0.5">
-              <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/[0.06] border border-[#38bdf8]/40 shadow-sm shadow-[#1164AF]/20">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400"></span>
+            <div class="w-full flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/[0.06] border border-[#38bdf8]/40">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                     <span class="font-bold text-sm tracking-wide text-white font-sans" id="vessel-name-display">NEW CAMELLIA</span>
                     <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs font-bold font-mono border border-emerald-500/30" id="vessel-stat-pill">18.5 kts UNDERWAY</span>
                   </div>
                   <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/[0.03] border border-white/10 text-xs font-mono text-slate-300">
-                    <span class="text-slate-500 font-semibold">IMO</span>
+                    <span class="text-slate-500">IMO</span>
                     <span class="text-white font-bold" id="vessel-imo-display">9304497</span>
                   </div>
                   <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/[0.03] border border-white/10 text-xs font-mono text-slate-300">
-                    <span class="text-slate-500 font-semibold">MMSI</span>
+                    <span class="text-slate-500">MMSI</span>
                     <span class="text-white font-bold" id="vessel-mmsi-display">371304497</span>
                   </div>
                 </div>
                 <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/[0.03] border border-white/10 text-xs font-mono">
-                  <span class="material-symbols-outlined text-[15px] text-amber-400">event_upcoming</span>
-                  <span class="text-slate-400">ETA:</span>
-                  <span class="text-white font-semibold" id="cockpit-arr-time">2026-10-27 06:00 UTC</span>
-                  <span class="text-amber-300 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-400/30 text-[11px]" id="cockpit-dur-tag">in 5h 45m</span>
+                  <span class="text-slate-400">Arrival:</span>
+                  <span class="text-white font-semibold" id="cockpit-arr-time">--</span>
+                  <span class="text-amber-300 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-400/30 text-[11px]" id="cockpit-dur-tag">--</span>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+              <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-mono pt-1 border-t border-white/[0.05]">
                 <div class="flex flex-wrap items-center gap-2 relative z-30" id="voyage-selector-container">
-                  <span class="px-2 py-0.5 rounded bg-[#1164AF]/20 text-[#38bdf8] border border-[#1164AF]/40 text-[10px] font-bold uppercase tracking-wider">VOYAGE RUN</span>
+                  <span class="text-slate-400 text-[11px]">Voyage:</span>
                   <div class="relative">
                     <button id="voyage-dropdown-btn" type="button" onclick="window.toggleVoyageMenu()" class="flex items-center gap-2 text-slate-200 bg-white/[0.04] hover:bg-white/[0.08] hover:border-[#38bdf8]/50 px-2.5 py-1 rounded-lg border border-white/10 transition cursor-pointer text-xs font-mono select-none">
-                      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                       <span id="active-voyage-tag" class="text-[#38bdf8] font-bold">VOY-01:</span>
                       <span id="active-voyage-title" class="text-white font-medium">BUSAN → FUKUOKA HAKATA</span>
-                      <span id="active-voyage-metric" class="text-slate-400 text-[11px] hidden md:inline">(112.4 NM • MC-3 CORRIDOR)</span>
+                      <span id="active-voyage-metric" class="text-slate-400 text-[11px] hidden md:inline">(112.4 NM)</span>
                       <span class="material-symbols-outlined text-[16px] text-slate-400 ml-1 transition-transform" id="voyage-dropdown-chevron">expand_more</span>
                     </button>
                     <div id="voyage-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 w-80 max-h-96 overflow-y-auto bg-[#090B10]/95 backdrop-blur-md border border-white/15 rounded-xl shadow-2xl z-50 p-1.5 flex flex-col gap-1 text-xs font-mono">
-                      <div class="px-2 py-1 text-[9px] uppercase tracking-wider text-slate-500 font-bold border-b border-white/[0.06] flex justify-between">
-                        <span>SELECT TELEMETRY RUN</span>
-                        <span class="text-[#38bdf8]" id="voyage-dropdown-count">3 RECORDED</span>
-                      </div>
-                      <button type="button" onclick="window.selectVoyage('VOY-01')" class="voyage-menu-item w-full flex items-center justify-between p-2 rounded-lg hover:bg-white/[0.08] text-left transition border border-transparent hover:border-[#38bdf8]/30 group active-voyage-item bg-white/[0.04]">
-                        <div class="flex flex-col">
-                          <div class="flex items-center gap-1.5"><span class="text-[#38bdf8] font-bold">VOY-01</span><span class="text-white font-medium">Busan → Fukuoka Hakata</span></div>
-                          <span class="text-[10px] text-slate-400">2026-10-26 • 112.4 NM • Active Underway</span>
-                        </div>
-                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold">LIVE</span>
-                      </button>
-                      <button type="button" onclick="window.selectVoyage('VOY-02')" class="voyage-menu-item w-full flex items-center justify-between p-2 rounded-lg hover:bg-white/[0.08] text-left transition border border-transparent hover:border-[#38bdf8]/30 group">
-                        <div class="flex flex-col">
-                          <div class="flex items-center gap-1.5"><span class="text-amber-400 font-bold">VOY-02</span><span class="text-slate-200 font-medium">Fukuoka Hakata → Busan</span></div>
-                          <span class="text-[10px] text-slate-400">2026-10-24 • 114.8 NM • Return Inbound</span>
-                        </div>
-                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-bold">ARCHIVED</span>
-                      </button>
-                      <button type="button" onclick="window.selectVoyage('VOY-03')" class="voyage-menu-item w-full flex items-center justify-between p-2 rounded-lg hover:bg-white/[0.08] text-left transition border border-transparent hover:border-[#38bdf8]/30 group">
-                        <div class="flex flex-col">
-                          <div class="flex items-center gap-1.5"><span class="text-slate-400 font-bold">VOY-03</span><span class="text-slate-200 font-medium">Busan → Fukuoka Hakata</span></div>
-                          <span class="text-[10px] text-slate-400">2026-10-22 • 113.1 NM • Silver Transit</span>
-                        </div>
-                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-slate-400 font-bold">SILVER</span>
-                      </button>
                     </div>
                   </div>
                 </div>
 
-                <div class="flex items-center gap-3 shrink-0">
+                <div class="flex items-center gap-2.5 shrink-0">
                   <div class="flex items-center gap-1.5 bg-white/[0.03] border border-white/10 px-2.5 py-1 rounded-lg text-slate-300">
-                    <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">schedule</span>
-                    <span class="text-slate-500 text-[10px] uppercase font-semibold">START DTG:</span>
-                    <span class="text-white font-medium" id="cockpit-dep-time">2026-10-26 14:30 UTC</span>
+                    <span class="text-slate-500 text-[11px]">Departure:</span>
+                    <span class="text-white font-medium" id="cockpit-dep-time">--</span>
                   </div>
-                  <div class="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg text-emerald-400">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400"></span>
-                    <span class="font-semibold" id="telemetry-record-count">1,240 Pings Loaded</span>
+                  <div class="flex items-center gap-1.5 bg-white/[0.03] border border-white/10 px-2.5 py-1 rounded-lg text-slate-300">
+                    <span class="font-semibold text-[#38bdf8]" id="telemetry-record-count">0 Pings</span>
                   </div>
                 </div>
               </div>
@@ -635,261 +448,169 @@
           </div>
         </div>
 
-        <!-- ===================================================================
-             SUB-VIEW A: ALL VOYAGES DIRECTORY (SILVER DATASET LEDGER)
-             =================================================================== -->
-        <div id="subview-voyages-directory" class="hidden p-5 flex-col gap-5">
-          <!-- Banner & Metrics Overview -->
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="tactical-glass-card p-4 rounded-xl">
-              <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">SILVER VOYAGES</div>
-              <div class="text-3xl font-bold font-mono text-white mt-1" id="stat-total-voyages">0</div>
-              <div class="text-[11px] text-slate-400 font-mono mt-1">Between IDLE Stops (&lt;2kt · 1 Res 8 · &ge;30m)</div>
+        <!-- SUB-VIEW A: ALL VOYAGES DIRECTORY -->
+        <div id="subview-voyages-directory" class="hidden p-5 flex-col gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div class="tactical-glass-card p-3.5 rounded-xl">
+              <div class="text-[11px] font-mono text-slate-400">Voyages</div>
+              <div class="text-2xl font-bold font-mono text-white mt-1" id="stat-total-voyages">0</div>
             </div>
-            <div class="tactical-glass-card p-4 rounded-xl">
-              <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">TOTAL TRANSIT DISTANCE</div>
-              <div class="text-3xl font-bold font-mono text-[#38bdf8] mt-1" id="stat-total-distance">0.0 NM</div>
-              <div class="text-[11px] text-slate-400 font-mono mt-1">Oceanic corridors navigated</div>
+            <div class="tactical-glass-card p-3.5 rounded-xl">
+              <div class="text-[11px] font-mono text-slate-400">Total Distance</div>
+              <div class="text-2xl font-bold font-mono text-[#38bdf8] mt-1" id="stat-total-distance">0.0 NM</div>
             </div>
-            <div class="tactical-glass-card p-4 rounded-xl">
-              <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">TOTAL TRANSIT HOURS</div>
-              <div class="text-3xl font-bold font-mono text-emerald-400 mt-1" id="stat-total-underway-hrs">0.0 hrs</div>
-              <div class="text-[11px] text-slate-400 font-mono mt-1">Latest IDLE End &rarr; First 30m IDLE Formed</div>
+            <div class="tactical-glass-card p-3.5 rounded-xl">
+              <div class="text-[11px] font-mono text-slate-400">Transit Hours</div>
+              <div class="text-2xl font-bold font-mono text-emerald-400 mt-1" id="stat-total-underway-hrs">0.0 hrs</div>
             </div>
-            <div class="tactical-glass-card p-4 rounded-xl">
-              <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">PORT DWELL / IDLE TIME</div>
-              <div class="text-3xl font-bold font-mono text-amber-400 mt-1" id="stat-total-idle-hrs">5.7 hrs</div>
-              <div class="text-[11px] text-slate-400 font-mono mt-1">&lt;2.0 kts within 1 H3 Res 8 Cell (&ge;30m)</div>
+            <div class="tactical-glass-card p-3.5 rounded-xl">
+              <div class="text-[11px] font-mono text-slate-400">Port Dwell</div>
+              <div class="text-2xl font-bold font-mono text-amber-400 mt-1" id="stat-total-idle-hrs">0.0 hrs</div>
             </div>
           </div>
 
-          <!-- Section Heading -->
-          <div class="flex items-center justify-between border-b border-white/[0.08] pb-2 mt-2">
-            <div>
-              <h3 class="font-display text-lg font-bold text-white tracking-tight">Silver Voyage History Ledger</h3>
-              <p class="text-xs text-slate-400 font-mono">Every voyage starts at the latest IDLE ping of departure and ends at the first moment a 30-minute IDLE forms at arrival.</p>
-            </div>
-            <span class="text-xs font-mono text-slate-400" id="voyages-filter-caption">Showing all Silver transits</span>
-          </div>
-
-          <!-- Voyage Cards Grid Container -->
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="voyages-cards-grid">
-            <!-- Dynamically populated with individual voyage cards -->
-          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="voyages-cards-grid"></div>
         </div>
 
-        <!-- ===================================================================
-             SUB-VIEW B: VOYAGE TELEMETRY COCKPIT WINDOW (DEFAULT ACTIVE)
-             =================================================================== -->
+        <!-- SUB-VIEW B: TELEMETRY COCKPIT -->
         <div id="subview-voyage-cockpit" class="flex flex-col w-full">
 
-          <!-- 4 Telemetry Tiles (Stitch v2 Specification: Distance, Avg Speed, Prior Dwell, Safety Index) -->
-          <div class="px-5 pt-4 pb-2 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-            <!-- 1. Distance Traveled -->
-            <div class="tactical-glass-card p-3.5 rounded-xl border border-white/[0.08] flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-mono text-[10px] uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">route</span>DISTANCE TRAVELED
-                </span>
-                <span id="kpi-badge-1" class="font-mono text-[10px] text-[#38bdf8] bg-[#1164AF]/20 border border-[#1164AF]/40 px-1.5 py-0.5 rounded font-bold">VOY-01 ACTIVE</span>
-              </div>
-              <div class="flex items-baseline gap-2 my-1">
-                <span id="kpi-val-dist" class="font-mono text-[24px] font-bold text-white leading-none">112.4</span>
+          <!-- 4 KPI Cards (Clean Data Only) -->
+          <div class="px-5 pt-3.5 pb-1.5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="tactical-glass-card p-3 rounded-xl border border-white/[0.08] flex flex-col justify-between">
+              <div class="font-mono text-[11px] text-slate-400 mb-1">Distance</div>
+              <div class="flex items-baseline gap-1.5 my-0.5">
+                <span id="kpi-val-dist" class="font-mono text-[22px] font-bold text-white leading-none">112.4</span>
                 <span class="font-mono text-xs text-slate-400">NM</span>
               </div>
               <div class="pt-1.5 border-t border-white/[0.06] text-[10px] font-mono text-slate-400 flex justify-between">
-                <span id="kpi-sub-dist-1">Leg Progress: 82%</span>
-                <span id="kpi-sub-dist-2" class="text-[#38bdf8]">Est. Remaining: 24.6 NM</span>
+                <span id="kpi-sub-dist-1">Progress: 0%</span>
+                <span id="kpi-sub-dist-2" class="text-[#38bdf8]">Remaining: 0.0 NM</span>
               </div>
             </div>
 
-            <!-- 2. Average Speed -->
-            <div class="tactical-glass-card p-3.5 rounded-xl border border-white/[0.08] flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-mono text-[10px] uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">speed</span>AVERAGE SPEED
-                </span>
-                <span id="kpi-badge-speed" class="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.5 rounded font-bold">NOMINAL</span>
-              </div>
-              <div class="flex items-baseline gap-2 my-1">
-                <span id="kpi-val-speed" class="font-mono text-[24px] font-bold text-[#38bdf8] leading-none">18.7</span>
-                <span class="font-mono text-xs text-white font-semibold" id="kpi-cog-val">kts / SOG</span>
+            <div class="tactical-glass-card p-3 rounded-xl border border-white/[0.08] flex flex-col justify-between">
+              <div class="font-mono text-[11px] text-slate-400 mb-1">Speed</div>
+              <div class="flex items-baseline gap-1.5 my-0.5">
+                <span id="kpi-val-speed" class="font-mono text-[22px] font-bold text-[#38bdf8] leading-none">18.7</span>
+                <span class="font-mono text-xs text-slate-300" id="kpi-cog-val">kts</span>
               </div>
               <div class="pt-1.5 border-t border-white/[0.06] text-[10px] font-mono text-slate-400 flex justify-between">
-                <span id="kpi-sub-speed-max">Max SOG: 19.8 kts</span>
-                <span id="kpi-sub-speed-tgt" class="text-slate-200">Target SOG: 18.5 kts</span>
+                <span id="kpi-sub-speed-max">Max: -- kts</span>
+                <span id="kpi-sub-speed-tgt" class="text-slate-200">Accel: 0.00 kts/m</span>
               </div>
             </div>
 
-            <!-- 3. Previous Dwell Time -->
-            <div class="tactical-glass-card p-3.5 rounded-xl border border-white/[0.08] flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-mono text-[10px] uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[15px] text-amber-400">timer</span>PREVIOUS DWELL TIME
-                </span>
-                <span id="kpi-badge-dwell" class="font-mono text-[10px] text-amber-300 bg-amber-500/20 border border-amber-400/80 px-1.5 py-0.5 rounded font-bold">BERTH CLEARED</span>
+            <div class="tactical-glass-card p-3 rounded-xl border border-white/[0.08] flex flex-col justify-between">
+              <div class="font-mono text-[11px] text-slate-400 mb-1">Prior Dwell</div>
+              <div class="flex items-baseline gap-1.5 my-0.5">
+                <span id="kpi-val-dwell" class="font-mono text-[22px] font-bold text-amber-300 leading-none">--</span>
               </div>
-              <div class="flex items-baseline gap-2 my-1">
-                <span id="kpi-val-dwell" class="font-mono text-[24px] font-bold text-amber-300 leading-none">5h 42m</span>
-                <span class="font-mono text-xs text-slate-400">PORT DWELL</span>
-              </div>
-              <div class="pt-1.5 border-t border-white/[0.06] text-[10px] font-mono text-slate-400 flex justify-between">
-                <span id="kpi-sub-dwell-term">Terminal: Busan North Pier 3</span>
-                <span id="kpi-sub-dwell-anchor" class="text-slate-300">Dwell Anchor: H3 Res 8</span>
+              <div class="pt-1.5 border-t border-white/[0.06] text-[10px] font-mono text-slate-400 flex justify-between gap-2">
+                <span id="kpi-sub-dwell-term" class="truncate">Origin: --</span>
+                <span id="kpi-sub-dwell-anchor" class="text-slate-300 shrink-0">--</span>
               </div>
             </div>
 
-            <!-- 4. Safety Index -->
-            <div class="tactical-glass-card p-3.5 rounded-xl border border-white/[0.08] flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-mono text-[10px] uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[15px] text-emerald-400" id="kpi-safety-icon">verified_user</span>SAFETY INDEX
-                </span>
-                <span id="kpi-badge-safety" class="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.5 rounded font-bold">LEVEL 1 OPT</span>
-              </div>
-              <div class="flex items-baseline gap-2 my-1">
-                <span id="kpi-val-safety" class="font-mono text-[24px] font-bold text-emerald-400 leading-none">98.4</span>
-                <span class="font-mono text-xs text-slate-400">/ 100 PTS</span>
+            <div class="tactical-glass-card p-3 rounded-xl border border-white/[0.08] flex flex-col justify-between">
+              <div class="font-mono text-[11px] text-slate-400 mb-1">Safety Score</div>
+              <div class="flex items-baseline gap-1.5 my-0.5">
+                <span id="kpi-val-safety" class="font-mono text-[22px] font-bold text-emerald-400 leading-none">98</span>
+                <span class="font-mono text-xs text-slate-400">/ 100</span>
               </div>
               <div class="pt-1.5 border-t border-white/[0.06] text-[10px] font-mono text-slate-400 flex justify-between">
-                <span id="kpi-sub-safety-ukc">UKC &amp; TSS: 100% Compliant</span>
-                <span id="kpi-sub-safety-risk" class="text-emerald-400">CPA/TCPA Risk: Negligible</span>
+                <span id="kpi-sub-safety-risk">ROT: 0.0°/m · Gap: 0s</span>
               </div>
             </div>
           </div>
 
-          <!-- Telemetry Main View: Map Deck + Real-time Table Grid -->
+          <!-- Map + Telemetry Stream Table -->
           <div class="px-5 py-3 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
-            <!-- Left: Tactical GIS Deck (7 cols) -->
+            <!-- Left: Map (7 cols) -->
             <div class="lg:col-span-7 flex flex-col tactical-glass-card rounded-2xl overflow-hidden border border-white/[0.08] relative min-h-[520px]">
-              <!-- Map Top Bar Left: Readouts (Exact Stitch v2) -->
               <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 bg-[#090B10]/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs font-mono shadow-xl">
-                <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">navigation</span>
-                <span>HDG: <strong id="map-hdg-indicator" class="text-white">140° T</strong></span>
+                <span>HDG: <strong id="map-hdg-indicator" class="text-white">0° T</strong></span>
                 <div class="h-3 w-px bg-white/20"></div>
-                <span>LAT: <strong id="map-lat-indicator" class="text-white">34.5000</strong></span>
-                <span>LON: <strong id="map-lon-indicator" class="text-white">129.8000</strong></span>
+                <span>LAT: <strong id="map-lat-indicator" class="text-white">0.0000</strong></span>
+                <span>LON: <strong id="map-lon-indicator" class="text-white">0.0000</strong></span>
                 <div class="h-3 w-px bg-white/20"></div>
-                <div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#1164AF]/20 border border-[#1164AF]/40">
-                  <span class="text-[10px] text-slate-400 font-bold">H3 RES 8:</span>
-                  <span id="map-active-h3-indicator" class="text-[#38bdf8] font-bold text-[11px]">883108c903fffff</span>
-                  <span class="text-[10px] text-slate-400" id="map-cell-step-indicator"></span>
-                </div>
-                <div class="h-3 w-px bg-white/20"></div>
-                <div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-400/40">
-                  <span class="text-[10px] text-amber-300 font-bold">PRED MODEL:</span>
-                  <span id="hud-model-val" class="text-amber-400 font-bold text-[11px]">MC-3 (Order 3)</span>
-                </div>
+                <span class="text-slate-400">H3: <strong id="map-active-h3-indicator" class="text-[#38bdf8]">--</strong> <span id="map-cell-step-indicator" class="text-[10px]"></span></span>
               </div>
 
-              <!-- Tactical HUD Corner Bracket Badges (Stitch v2) -->
-              <div class="absolute top-14 left-3 z-20 pointer-events-none select-none">
-                <div class="flex items-center gap-2">
-                  <div class="h3-tactical-bracket font-mono text-[11px] font-bold tracking-wider text-[#38bdf8] flex items-center gap-1.5 shadow-lg">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse"></span>
-                    <span>RES 8</span>
-                  </div>
-                  <div class="h3-tactical-bracket font-mono text-[11px] font-bold tracking-wider text-amber-400 flex items-center gap-1.5 shadow-lg border-amber-400/40 bg-[#090B10]/80">
-                    <span class="material-symbols-outlined text-[14px] text-amber-400">psychology</span>
-                    <span>MODEL: MC-3 [ORDER 3 MARKOV CHAIN]</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Map Top Bar Right: Tactical Layer & Display Controls -->
               <div class="absolute top-3 right-3 z-20 flex items-center gap-2 bg-[#090B10]/90 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/10 text-xs font-mono shadow-xl">
-                <label class="flex items-center gap-1 cursor-pointer text-slate-300 hover:text-white" title="Toggle Traversed H3 Res 8 Hexagons">
+                <label class="flex items-center gap-1 cursor-pointer text-slate-300 hover:text-white">
                   <input type="checkbox" id="toggle-h3-hex-layer" checked class="rounded bg-slate-800 text-[#38bdf8] focus:ring-0 w-3 h-3" />
-                  <span class="text-[11px]">H3 Grids</span>
+                  <span class="text-[11px]">H3 Grid</span>
                 </label>
                 <div class="h-3 w-px bg-white/20"></div>
-                <label class="flex items-center gap-1 cursor-pointer text-slate-300 hover:text-white" title="Toggle Departure & Arrival IDLE Mooring Zones">
+                <label class="flex items-center gap-1 cursor-pointer text-slate-300 hover:text-white">
                   <input type="checkbox" id="toggle-idle-disks" checked class="rounded bg-slate-800 text-amber-400 focus:ring-0 w-3 h-3" />
-                  <span class="text-[11px]">Idle Anchors</span>
+                  <span class="text-[11px]">Idle Stops</span>
                 </label>
                 <div class="h-3 w-px bg-white/20"></div>
-                <label class="flex items-center gap-1 cursor-pointer text-amber-300 hover:text-white" title="Toggle MC-3 3rd-Order Markov Predicted Cone">
+                <label class="flex items-center gap-1 cursor-pointer text-amber-300 hover:text-white">
                   <input type="checkbox" id="toggle-predictions" checked class="rounded bg-slate-800 text-amber-400 focus:ring-0 w-3 h-3" />
-                  <span class="text-[11px] text-amber-400 font-semibold">MC-3 Predicted Cone (3rd-Order Markov)</span>
+                  <span class="text-[11px] text-amber-400">MC-3 Cone</span>
                 </label>
                 <div class="h-3 w-px bg-white/20"></div>
-                <button type="button" id="btn-map-recenter" class="px-2 py-0.5 rounded bg-white/[0.05] hover:bg-white/10 text-slate-300 hover:text-white text-[11px] transition flex items-center gap-1" title="Fit map view to H3 path">
-                  <span class="material-symbols-outlined text-[13px]">fit_screen</span> Fit
+                <button type="button" id="btn-map-recenter" class="px-2 py-0.5 rounded bg-white/[0.05] hover:bg-white/10 text-slate-300 hover:text-white text-[11px] transition">
+                  Fit
                 </button>
               </div>
 
-              <!-- Map Bottom-Left Legend (Stitch v2 + Top-3 Spectrum) -->
-              <div class="absolute bottom-24 left-3 z-20 flex flex-col gap-1 bg-[#090B10]/90 backdrop-blur-md p-2 rounded-xl border border-white/10 text-[10px] font-mono shadow-xl pointer-events-none">
-                <div class="text-[9px] text-slate-400 font-bold uppercase tracking-wider pb-0.5 border-b border-white/10 flex items-center justify-between gap-2">
-                  <span>H3 RES 8 PATH DECK</span>
-                  <span class="text-amber-400 text-[8px] bg-amber-500/20 px-1 py-0.5 rounded border border-amber-400/40">MC-3 MODEL</span>
+              <div class="absolute bottom-20 left-3 z-20 flex flex-col gap-1 bg-[#090B10]/90 backdrop-blur-md p-2 rounded-xl border border-white/10 text-[10px] font-mono shadow-xl pointer-events-none">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-sm border border-amber-400/80 bg-amber-500/20 border-dashed"></span>
+                  <span class="text-slate-300">Departure IDLE</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-sm border border-amber-400/80 bg-amber-500/20 border-dashed"></span>
-                  <span class="text-slate-300">Departure IDLE (&lt;2kt · 1 Cell · &ge;30m)</span>
+                  <span class="w-2.5 h-2.5 rounded-sm border border-[#00f0ff] bg-[#0284c7]/30"></span>
+                  <span class="text-[#38bdf8]">H3 Transit</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-sm border border-[#00f0ff] bg-[#0284c7]/30"></span>
-                  <span class="text-[#38bdf8]">Connected H3 Res 8 Traversed Transit</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-sm border border-emerald-400/80 bg-emerald-500/20 border-dashed"></span>
-                  <span class="text-slate-300">Arrival IDLE Formed (30m Threshold)</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-sm border border-red-500 bg-red-500/40"></span>
-                  <span class="text-amber-400 font-semibold">MC-3 Predicted Cells: P(H<sub>t</sub> | H<sub>t-1</sub>, H<sub>t-2</sub>, H<sub>t-3</sub>)</span>
+                  <span class="w-2.5 h-2.5 rounded-sm border border-emerald-400/80 bg-emerald-500/20 border-dashed"></span>
+                  <span class="text-slate-300">Arrival IDLE</span>
                 </div>
                 <div class="pt-1 border-t border-white/[0.06] flex items-center gap-2 text-[9px]">
-                  <span class="flex items-center gap-1 text-red-400"><span class="w-2 h-2 rounded-sm bg-red-500"></span>Rank 1</span>
-                  <span class="flex items-center gap-1 text-orange-400"><span class="w-2 h-2 rounded-sm bg-orange-500"></span>Rank 2</span>
-                  <span class="flex items-center gap-1 text-yellow-400"><span class="w-2 h-2 rounded-sm bg-yellow-400"></span>Rank 3</span>
+                  <span class="flex items-center gap-1 text-red-400"><span class="w-2 h-2 rounded-sm bg-red-500"></span>MC Rank 1</span>
+                  <span class="flex items-center gap-1 text-orange-400"><span class="w-2 h-2 rounded-sm bg-orange-500"></span>2</span>
+                  <span class="flex items-center gap-1 text-yellow-400"><span class="w-2 h-2 rounded-sm bg-yellow-400"></span>3</span>
                 </div>
               </div>
 
-              <!-- Leaflet Map Container -->
               <div id="map" class="w-full flex-1 min-h-[480px]"></div>
 
-              <!-- Playback Scrubber Bar (Docked at bottom of map) -->
-              <div class="p-4 bg-[#090B10]/95 backdrop-blur-md border-t border-white/[0.08] flex flex-col gap-2.5 z-20">
+              <div class="p-3.5 bg-[#090B10]/95 backdrop-blur-md border-t border-white/[0.08] flex flex-col gap-2 z-20">
                 <div class="flex items-center justify-between text-xs font-mono">
                   <div class="flex items-center gap-2">
-                    <button type="button" class="w-8 h-8 rounded-lg bg-[#1164AF] hover:bg-[#1772c6] text-white flex items-center justify-center transition shadow-lg shadow-[#1164AF]/30" id="btn-play-pause">
+                    <button type="button" class="w-8 h-8 rounded-lg bg-[#1164AF] hover:bg-[#1772c6] text-white flex items-center justify-center transition" id="btn-play-pause">
                       <span class="material-symbols-outlined text-[18px]" id="play-icon">play_arrow</span>
                     </button>
                     <button type="button" class="px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-slate-300 text-[11px] font-mono transition" id="btn-speed-toggle">
                       Speed: 5x
                     </button>
-                    <span class="text-slate-400 pl-1" id="playback-step-info">Ping 1 / 263</span>
+                    <span class="text-slate-400 pl-1" id="playback-step-info">Ping 1 / 1</span>
                   </div>
                   <div class="flex items-center gap-3 text-slate-300">
-                    <span>Current SOG: <strong class="text-[#38bdf8]" id="playback-sog-display">18.5 kts</strong></span>
-                    <span>Time: <strong class="text-white" id="playback-time-stamp">14:30 UTC</strong></span>
-                    <span class="hidden md:inline text-amber-300/90 text-[11px] bg-amber-500/10 px-2 py-0.5 rounded border border-amber-400/30">MC-3 Forecast Active</span>
+                    <span>SOG: <strong class="text-[#38bdf8]" id="playback-sog-display">0.0 kts</strong></span>
+                    <span>Time: <strong class="text-white" id="playback-time-stamp">--</strong></span>
                   </div>
                 </div>
-
-                <!-- Slider -->
                 <input type="range" id="playback-slider" min="0" max="100" value="0" class="w-full range-progress cursor-pointer h-1.5 bg-slate-800 rounded-lg" />
               </div>
             </div>
 
-            <!-- Right: Canonical Telemetry Stream (5 cols) -->
+            <!-- Right: Telemetry Stream (5 cols) -->
             <div class="lg:col-span-5 flex flex-col tactical-glass-card rounded-2xl overflow-hidden border border-white/[0.08] max-h-[640px]">
               <div class="p-3 bg-white/[0.02] border-b border-white/[0.08] flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-[16px] text-[#38bdf8]">table_chart</span>
-                  <span class="font-mono text-xs font-bold uppercase text-white tracking-wider">CANONICAL TELEMETRY STREAM</span>
-                </div>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">10-COL CONTRACT</span>
+                <span class="font-mono text-xs font-bold text-white">Telemetry Stream</span>
               </div>
 
-              <!-- Table of Pings -->
               <div class="overflow-y-auto flex-1 font-mono text-[11px]" id="telemetry-table-container">
                 <table class="w-full text-left border-collapse">
                   <thead class="sticky top-0 bg-[#090B10] text-slate-400 text-[10px] uppercase border-b border-white/10 z-10">
                     <tr>
-                      <th class="py-2 px-2.5 w-24 min-w-[96px] text-slate-400 font-mono text-[10px] tracking-wider">TIME (ZULU)</th>
+                      <th class="py-2 px-2.5 w-24 min-w-[96px] text-slate-400 font-mono text-[10px]">Time (UTC)</th>
                       <th class="py-2 px-2">Lat</th>
                       <th class="py-2 px-2">Lon</th>
                       <th class="py-2 px-2 text-right">SOG</th>
@@ -898,16 +619,13 @@
                       <th class="py-2 px-2 text-right">JSD</th>
                     </tr>
                   </thead>
-                  <tbody id="telemetry-table-body" class="divide-y divide-white/[0.04] text-slate-300">
-                    <!-- Generated rows dynamically -->
-                  </tbody>
+                  <tbody id="telemetry-table-body" class="divide-y divide-white/[0.04] text-slate-300"></tbody>
                 </table>
               </div>
 
-              <!-- Table Footer: Coordinate Bounding Summary -->
               <div class="p-2.5 bg-[#090B10] border-t border-white/[0.08] text-[10px] font-mono text-slate-400 flex items-center justify-between">
-                <span>Bounding: <strong class="text-slate-300" id="stat-bbox">33.60°N - 35.12°N, 129.04°E - 130.40°E</strong></span>
-                <span>Avg Speed: <strong class="text-white" id="stat-avg-speed">18.7 kts</strong></span>
+                <span>Bounds: <strong class="text-slate-300" id="stat-bbox">--</strong></span>
+                <span>Avg SOG: <strong class="text-white" id="stat-avg-speed">--</strong></span>
               </div>
             </div>
           </div>
@@ -916,240 +634,81 @@
       </section>
 
       <!-- =====================================================================
-           VIEW 2: FLEET OVERVIEW (ALL UNIQUE VESSELS IN DATABASE)
+           VIEW 2: FLEET
            ===================================================================== -->
-      <section id="view-fleet-overview" class="view-panel hidden flex-col w-full p-5 gap-5">
-        <div class="flex flex-wrap items-center justify-between border-b border-white/[0.07] pb-4 gap-3">
-          <div>
-            <h2 class="font-display text-xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              <span class="material-symbols-outlined text-[#38bdf8] text-[22px]">directions_boat</span>
-              <span>Fleet Overview · Current Vessel Positions</span>
-            </h2>
-            <p class="text-xs text-slate-400 font-mono mt-0.5">
-              REAL-TIME KINEMATICS & H3 RES 8 TILES FOR ALL UNIQUE VESSELS IN DATABASE
-            </p>
+      <section id="view-fleet-overview" class="view-panel hidden flex-col w-full p-5 gap-4">
+        <div class="flex flex-wrap items-center justify-between border-b border-white/[0.07] pb-3 gap-3">
+          <h2 class="font-display text-lg font-bold text-white">Fleet (<span id="fleet-live-count">0</span>)</h2>
+          <button type="button" class="px-3 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-white text-xs font-mono transition flex items-center gap-1.5 cursor-pointer" id="btn-refresh-fleet">
+            <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">refresh</span>
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="tactical-glass-card p-3.5 rounded-xl">
+            <div class="text-[11px] font-mono text-slate-400">Vessels</div>
+            <div class="text-2xl font-bold font-mono text-white mt-1" id="kpi-total-vessels">0</div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span><span id="fleet-live-count">40</span> UNIQUE VESSELS ONLINE</span>
-            </span>
-            <button type="button" class="px-3 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-white text-xs font-mono transition flex items-center gap-1.5 cursor-pointer" id="btn-refresh-fleet" title="Refresh Live Positions">
-              <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">refresh</span>
-              <span>Refresh</span>
-            </button>
+          <div class="tactical-glass-card p-3.5 rounded-xl">
+            <div class="text-[11px] font-mono text-slate-400">Underway</div>
+            <div class="text-2xl font-bold font-mono text-emerald-400 mt-1" id="kpi-underway-vessels">0</div>
+          </div>
+          <div class="tactical-glass-card p-3.5 rounded-xl">
+            <div class="text-[11px] font-mono text-slate-400">Moored / Idle</div>
+            <div class="text-2xl font-bold font-mono text-amber-400 mt-1" id="kpi-moored-vessels">0</div>
+          </div>
+          <div class="tactical-glass-card p-3.5 rounded-xl">
+            <div class="text-[11px] font-mono text-slate-400">H3 Cells Occupied</div>
+            <div class="text-2xl font-bold font-mono text-[#38bdf8] mt-1" id="kpi-h3-tiles-occupied">0</div>
           </div>
         </div>
 
-        <!-- Metric Quad -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="tactical-glass-card p-4 rounded-xl">
-            <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">TOTAL UNIQUE VESSELS</div>
-            <div class="text-2xl font-bold font-mono text-white mt-1" id="kpi-total-vessels">40</div>
-            <div class="text-[11px] text-slate-400 font-mono mt-1">Commercial Ferries & Ro-Pax</div>
-          </div>
-          <div class="tactical-glass-card p-4 rounded-xl">
-            <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">UNDERWAY AT SEA</div>
-            <div class="text-2xl font-bold font-mono text-emerald-400 mt-1" id="kpi-underway-vessels">28</div>
-            <div class="text-[11px] text-slate-400 font-mono mt-1">SOG &gt; 0.5 kts (Active Transit)</div>
-          </div>
-          <div class="tactical-glass-card p-4 rounded-xl">
-            <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">MOORED IN PORT</div>
-            <div class="text-2xl font-bold font-mono text-amber-400 mt-1" id="kpi-moored-vessels">12</div>
-            <div class="text-[11px] text-slate-400 font-mono mt-1">Terminal Dwell / Berth Loading</div>
-          </div>
-          <div class="tactical-glass-card p-4 rounded-xl">
-            <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">H3 RES 8 TILES OCCUPIED</div>
-            <div class="text-2xl font-bold font-mono text-[#38bdf8] mt-1" id="kpi-h3-tiles-occupied">38</div>
-            <div class="text-[11px] text-slate-400 font-mono mt-1">Discrete Hex Spatial Footprint</div>
-          </div>
-        </div>
-
-        <!-- Search & Filter Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-3 p-3 bg-white/[0.02] border border-white/[0.08] rounded-xl text-xs font-mono">
-          <div class="flex items-center gap-2 bg-[#090B10] border border-white/10 px-3 py-1.5 rounded-lg flex-1 max-w-md">
-            <span class="material-symbols-outlined text-[16px] text-slate-400">search</span>
-            <input type="text" id="fleet-search-input" placeholder="Search by Vessel, IMO, or MMSI..." class="bg-transparent border-none outline-none text-xs text-white placeholder-slate-500 w-full font-mono" />
+        <div class="flex flex-wrap items-center justify-between gap-3 p-2.5 bg-white/[0.02] border border-white/[0.08] rounded-xl text-xs font-mono">
+          <div class="flex items-center gap-2 flex-1 max-w-md">
+            <input type="text" id="fleet-search-input" placeholder="Filter vessel, IMO, or MMSI..." class="w-full text-xs font-mono" />
           </div>
           <div class="flex items-center gap-1.5" id="fleet-filter-btn-group">
-            <button type="button" class="px-2.5 py-1 rounded bg-white/10 text-white font-medium filter-fleet-btn active cursor-pointer" data-filter="all">All (40)</button>
+            <button type="button" class="px-2.5 py-1 rounded bg-white/10 text-white font-medium filter-fleet-btn active cursor-pointer" data-filter="all">All (<span id="fleet-table-count">0</span>)</button>
             <button type="button" class="px-2.5 py-1 rounded bg-white/[0.04] text-slate-400 hover:text-white filter-fleet-btn cursor-pointer" data-filter="underway">Underway</button>
             <button type="button" class="px-2.5 py-1 rounded bg-white/[0.04] text-slate-400 hover:text-white filter-fleet-btn cursor-pointer" data-filter="moored">Moored</button>
           </div>
         </div>
 
-        <!-- Live Fleet Table with Separate Columns (Vessel, IMO, MMSI, Position, etc.) -->
         <div class="tactical-glass-card rounded-xl overflow-hidden">
-          <div class="p-3 bg-white/[0.02] border-b border-white/[0.08] flex items-center justify-between text-xs font-mono">
-            <span class="font-bold text-white uppercase flex items-center gap-2">
-              <span class="material-symbols-outlined text-[16px] text-[#38bdf8]">table_rows</span>
-              <span>UNIQUE VESSELS DIRECTORY (<span id="fleet-table-count">40</span> MATCHES)</span>
-            </span>
-            <span class="text-slate-400 font-mono text-[11px]">SORT: MOST RECENT PING FIRST</span>
-          </div>
-
           <div class="overflow-x-auto">
             <table class="w-full text-left font-mono text-xs border-collapse">
-              <thead class="bg-[#090B10] text-slate-400 text-[10px] uppercase border-b border-white/10 tracking-wider">
+              <thead class="bg-[#090B10] text-slate-400 text-[10px] uppercase border-b border-white/10">
                 <tr>
-                  <th class="py-3 px-4">Vessel</th>
-                  <th class="py-3 px-3">IMO</th>
-                  <th class="py-3 px-3">MMSI</th>
-                  <th class="py-3 px-3">Type / Flag</th>
-                  <th class="py-3 px-3">Current Position (H3 Res 8)</th>
-                  <th class="py-3 px-3 text-right">SOG</th>
-                  <th class="py-3 px-3 text-right">COG</th>
-                  <th class="py-3 px-3">Status</th>
-                  <th class="py-3 px-3">Corridor / Destination</th>
-                  <th class="py-3 px-3">Last Seen (UTC)</th>
-                  <th class="py-3 px-4 text-right">Action</th>
+                  <th class="py-2.5 px-4">Vessel</th>
+                  <th class="py-2.5 px-3">IMO</th>
+                  <th class="py-2.5 px-3">MMSI</th>
+                  <th class="py-2.5 px-3">Type</th>
+                  <th class="py-2.5 px-3">Position (H3)</th>
+                  <th class="py-2.5 px-3 text-right">SOG</th>
+                  <th class="py-2.5 px-3 text-right">COG</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3">Zone</th>
+                  <th class="py-2.5 px-3">Updated</th>
+                  <th class="py-2.5 px-4 text-right"></th>
                 </tr>
               </thead>
-              <tbody id="fleet-table-body" class="divide-y divide-white/[0.04] text-slate-300">
-                <!-- Dynamically generated rows -->
-              </tbody>
+              <tbody id="fleet-table-body" class="divide-y divide-white/[0.04] text-slate-300"></tbody>
             </table>
           </div>
         </div>
       </section>
 
       <!-- =====================================================================
-           VIEW 3: ANOMALY QUEUE (STITCH: TRIAGE & POLICY BREACHES)
+           VIEW 3: MEDALLION DATA LAKE (RAW -> BRONZE -> SILVER -> GOLD)
            ===================================================================== -->
-      <section id="view-anomaly-queue" class="view-panel hidden flex-col w-full p-5 gap-5">
-        <div class="flex items-center justify-between border-b border-white/[0.07] pb-4">
-          <div>
-            <h2 class="font-display text-xl font-bold text-white tracking-tight">Anomaly Investigation Queue</h2>
-            <p class="text-xs text-rose-400 font-mono mt-0.5">12 ACTIVE FLEET POLICY BREACHES REQUIRING TRIAGE</p>
-          </div>
+      <section id="view-datalake" class="view-panel hidden flex-col w-full p-5 gap-5">
+        <div class="flex flex-wrap items-center justify-between border-b border-white/[0.07] pb-3 gap-3">
+          <h2 class="font-display text-lg font-bold text-white">Medallion Data Lake (DuckDB)</h2>
           <div class="flex items-center gap-2">
-            <button class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold transition flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[15px]">gavel</span> Escalate to Underwriter
-            </button>
-          </div>
-        </div>
-
-        <div class="tactical-glass-card rounded-xl overflow-hidden">
-          <table class="w-full text-left font-mono text-xs">
-            <thead class="bg-[#090B10] text-slate-400 text-[10px] uppercase border-b border-white/10">
-              <tr>
-                <th class="py-3 px-4">Incident ID</th>
-                <th class="py-3 px-4">Vessel</th>
-                <th class="py-3 px-4">Anomaly Class</th>
-                <th class="py-3 px-4">Location</th>
-                <th class="py-3 px-4">Detected</th>
-                <th class="py-3 px-4">Severity</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-white/[0.04] text-slate-300">
-              <tr class="hover:bg-white/[0.02]">
-                <td class="py-3 px-4 text-[#38bdf8]">INC-2026-8812</td>
-                <td class="py-3 px-4 font-bold text-white">MT OCEAN RESOLUTE</td>
-                <td class="py-3 px-4">STS Rendezvous (Dark Activity)</td>
-                <td class="py-3 px-4">Malacca Strait TSS</td>
-                <td class="py-3 px-4">12 mins ago</td>
-                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold border border-rose-500/40 text-[10px]">P1 CRITICAL</span></td>
-              </tr>
-              <tr class="hover:bg-white/[0.02]">
-                <td class="py-3 px-4 text-[#38bdf8]">INC-2026-8794</td>
-                <td class="py-3 px-4 font-bold text-white">ARCTIC EXPLORER</td>
-                <td class="py-3 px-4">Acoustic Draft Mismatch (+2.1m)</td>
-                <td class="py-3 px-4">Barents Sea</td>
-                <td class="py-3 px-4">41 mins ago</td>
-                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold border border-rose-500/40 text-[10px]">P1 CRITICAL</span></td>
-              </tr>
-              <tr class="hover:bg-white/[0.02]">
-                <td class="py-3 px-4 text-[#38bdf8]">INC-2026-8720</td>
-                <td class="py-3 px-4 font-bold text-white">NORDIC FREEDOM</td>
-                <td class="py-3 px-4">Speed Limit Breach (16.2 vs 10 kts)</td>
-                <td class="py-3 px-4">North Sea Eco-Zone</td>
-                <td class="py-3 px-4">1h 05m ago</td>
-                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold border border-amber-500/40 text-[10px]">P2 WARNING</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           VIEW 4: COMPLIANCE AUDIT (STITCH: CLEAN ANALYST AUDIT DOSSIER)
-           ===================================================================== -->
-      <section id="view-compliance-audit" class="view-panel hidden flex-col w-full p-5 gap-5">
-        <div class="flex items-center justify-between border-b border-white/[0.07] pb-4">
-          <div>
-            <h2 class="font-display text-xl font-bold text-white tracking-tight">Compliance & Warranty Audit Dossier</h2>
-            <p class="text-xs text-slate-400 font-mono mt-0.5">UNDERWRITER RISK VERIFICATION · IMO 9304497</p>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">AUDIT: VERIFIED</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
-          <div class="tactical-glass-card p-4 rounded-xl flex flex-col gap-2">
-            <span class="text-slate-400 uppercase text-[10px]">CORRIDOR TSS ADHERENCE</span>
-            <span class="text-lg font-bold text-emerald-400">100% COMPLIANT</span>
-            <p class="text-slate-400 text-[11px]">Strict lane separation maintained across Tsushima corridor.</p>
-          </div>
-          <div class="tactical-glass-card p-4 rounded-xl flex flex-col gap-2">
-            <span class="text-slate-400 uppercase text-[10px]">HULL & DRAFT TOLERANCE</span>
-            <span class="text-lg font-bold text-emerald-400">&plusmn; 0.1m WITHIN SPECS</span>
-            <p class="text-slate-400 text-[11px]">Acoustic echo depth readings align with declared ballast manifest.</p>
-          </div>
-          <div class="tactical-glass-card p-4 rounded-xl flex flex-col gap-2">
-            <span class="text-slate-400 uppercase text-[10px]">SANCTIONS & GEOSHADOWING</span>
-            <span class="text-lg font-bold text-[#38bdf8]">ZERO DARK GAPS</span>
-            <p class="text-slate-400 text-[11px]">Continuous AIS transponder transmission throughout voyage.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           VIEW 5: GEOSPATIAL RADAR & SIMULATION DECK
-           ===================================================================== -->
-      <section id="view-geospatial-radar" class="view-panel hidden flex-col w-full p-5 gap-4">
-        <h2 class="font-display text-xl font-bold text-white">Geospatial Radar Operations</h2>
-        <p class="text-xs text-slate-400 font-mono">Global chokepoint surveillance and density clustering.</p>
-        <div class="tactical-glass-card p-6 rounded-xl text-center">
-          <p class="text-slate-400 text-sm font-mono mb-4">Connect directly with the high-resolution Spatiotemporal Hotspot Workbench:</p>
-          <a href="spatA/index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1164AF] text-white font-mono text-xs font-bold hover:bg-[#1772c6] transition">
-            <span class="material-symbols-outlined text-[16px]">open_in_new</span> Launch spatA H3 Clustering Workbench
-          </a>
-        </div>
-      </section>
-
-      <section id="view-simulation-deck" class="view-panel hidden flex-col w-full p-5 gap-4">
-        <h2 class="font-display text-xl font-bold text-white">Synthetic Route Simulation Deck</h2>
-        <p class="text-xs text-slate-400 font-mono">Create and synthesize new commercial vessel AIS corridors.</p>
-        <div class="tactical-glass-card p-6 rounded-xl text-center">
-          <p class="text-slate-400 text-sm font-mono mb-4">Open the interactive route generator and waypoint editor:</p>
-          <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1164AF] text-white font-mono text-xs font-bold hover:bg-[#1772c6] transition">
-            <span class="material-symbols-outlined text-[16px]">arrow_forward</span> Enter Simulator Studio
-          </a>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           VIEW 6: MEDALLION DATA LAKEHOUSE COCKPIT (BRONZE -> SILVER -> GOLD)
-           ===================================================================== -->
-      <section id="view-datalake" class="view-panel hidden flex-col w-full p-5 gap-6">
-        <!-- Data Lake Header & Pipeline Controls -->
-        <div class="flex flex-wrap items-center justify-between border-b border-white/[0.07] pb-4 gap-3">
-          <div>
-            <h2 class="font-display text-xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              <span class="material-symbols-outlined text-emerald-400 text-[24px]">database</span>
-              <span>Medallion Data Lakehouse Cockpit</span>
-            </h2>
-            <p class="text-xs text-slate-400 font-mono mt-0.5">
-              CANONICAL REPRODUCIBLE DATA PIPELINES (RAW &rarr; BRONZE &rarr; SILVER &rarr; GOLD) &middot; H3 RES 8 SPATIAL INTELLIGENCE
-            </p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>LAKEHOUSE PIPELINE: ACTIVE</span>
-            </span>
             <button type="button" class="px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-white text-xs font-mono transition flex items-center gap-1.5 cursor-pointer" id="btn-refresh-datalake">
               <span class="material-symbols-outlined text-[15px] text-[#38bdf8]">refresh</span>
-              <span>Refresh Status</span>
+              <span>Refresh</span>
             </button>
             <button type="button" class="px-3 py-1.5 rounded-lg bg-[#1164AF] hover:bg-[#1772c6] text-white text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer" id="btn-run-pipeline">
               <span class="material-symbols-outlined text-[15px]">play_arrow</span>
@@ -1158,243 +717,102 @@
           </div>
         </div>
 
-        <!-- 4 Tiers Architecture Grid -->
+        <!-- 4 Medallion Tier Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- 1. Raw Tier Card -->
           <div class="tactical-glass-card p-4 rounded-xl flex flex-col justify-between border-l-2 border-l-slate-400 gap-3">
-            <div>
-              <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-1">
-                <span class="font-bold text-slate-300">1. RAW TIER</span>
-                <span class="px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] text-slate-400">PRISTINE</span>
-              </div>
-              <h3 class="text-white font-bold text-sm">Landing Zone</h3>
-              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                Untransformed external provider streams & simulator telemetry dumps. Immutably preserved.
-              </p>
-            </div>
-            <div class="pt-2 border-t border-white/[0.06] space-y-1 text-[11px] font-mono">
-              <div class="flex justify-between text-slate-400">
-                <span>Total Files:</span>
-                <span class="text-white font-bold" id="dl-raw-files-count">--</span>
-              </div>
-              <div class="flex justify-between text-slate-400">
-                <span>Storage Size:</span>
-                <span class="text-white font-bold" id="dl-raw-storage-size">--</span>
-              </div>
-              <div class="text-[10px] text-slate-500 truncate" id="dl-raw-latest-file">Loading...</div>
+            <div class="text-xs font-mono font-bold text-slate-300">1. Raw</div>
+            <div class="space-y-1 text-[11px] font-mono">
+              <div class="flex justify-between text-slate-400"><span>Files</span><span class="text-white font-bold" id="dl-raw-files-count">--</span></div>
+              <div class="flex justify-between text-slate-400"><span>Size</span><span class="text-white font-bold" id="dl-raw-storage-size">--</span></div>
+              <div class="text-[10px] text-slate-500 truncate" id="dl-raw-latest-file">--</div>
             </div>
           </div>
 
-          <!-- 2. Bronze Tier Card -->
           <div class="tactical-glass-card p-4 rounded-xl flex flex-col justify-between border-l-2 border-l-amber-400 gap-3">
-            <div>
-              <div class="flex items-center justify-between text-xs font-mono text-amber-400 mb-1">
-                <span class="font-bold">2. BRONZE TIER</span>
-                <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">CANONICAL</span>
-              </div>
-              <h3 class="text-white font-bold text-sm">Validated Ingestion</h3>
-              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                Standardized 10-column schema (IMO A.1106). Coordinate bounded and sorted chronologically.
-              </p>
-            </div>
-            <div class="pt-2 border-t border-white/[0.06] space-y-1.5 text-[11px] font-mono">
-              <div class="flex justify-between text-slate-400">
-                <span>Validated Files:</span>
-                <span class="text-amber-400 font-bold" id="dl-bronze-files-count">--</span>
-              </div>
-              <div class="flex justify-between text-slate-400">
-                <span>Clean Records:</span>
-                <span class="text-white font-bold" id="dl-bronze-records-count">--</span>
-              </div>
-              <button type="button" class="w-full mt-1 px-2 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold transition flex items-center justify-center gap-1 cursor-pointer" onclick="loadBronzeSampleInCockpit()">
-                <span class="material-symbols-outlined text-[13px]">visibility</span> Load Bronze in Cockpit
-              </button>
+            <div class="text-xs font-mono font-bold text-amber-400">2. Bronze</div>
+            <div class="space-y-1.5 text-[11px] font-mono">
+              <div class="flex justify-between text-slate-400"><span>Datasets</span><span class="text-amber-400 font-bold" id="dl-bronze-files-count">--</span></div>
+              <div class="flex justify-between text-slate-400"><span>Records</span><span class="text-white font-bold" id="dl-bronze-records-count">--</span></div>
+              <button type="button" class="w-full mt-1 px-2 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold transition cursor-pointer" onclick="loadBronzeSampleInCockpit()">Load Bronze</button>
             </div>
           </div>
 
-          <!-- 3. Silver Tier Card -->
           <div class="tactical-glass-card p-4 rounded-xl flex flex-col justify-between border-l-2 border-l-[#38bdf8] gap-3">
-            <div>
-              <div class="flex items-center justify-between text-xs font-mono text-[#38bdf8] mb-1">
-                <span class="font-bold">3. SILVER TIER</span>
-                <span class="px-1.5 py-0.5 rounded bg-[#38bdf8]/20 text-[#38bdf8] text-[10px] font-bold">KINEMATICS</span>
-              </div>
-              <h3 class="text-white font-bold text-sm">Derived & Indexed</h3>
-              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                Point-to-point speed, heading, acceleration, ROT, motion states, safety index & Uber H3 Res 8/7.
-              </p>
-            </div>
-            <div class="pt-2 border-t border-white/[0.06] space-y-1.5 text-[11px] font-mono">
-              <div class="flex justify-between text-slate-400">
-                <span>Enriched Datasets:</span>
-                <span class="text-[#38bdf8] font-bold" id="dl-silver-files-count">--</span>
-              </div>
-              <div class="flex justify-between text-slate-400">
-                <span>H3 Res 8 Indexed:</span>
-                <span class="text-emerald-400 font-bold">100% OK</span>
-              </div>
-              <button type="button" class="w-full mt-1 px-2 py-1 rounded bg-[#38bdf8]/10 hover:bg-[#38bdf8]/20 text-[#38bdf8] border border-[#38bdf8]/30 text-[10px] font-bold transition flex items-center justify-center gap-1 cursor-pointer" onclick="loadSilverSampleInCockpit()">
-                <span class="material-symbols-outlined text-[13px]">radar</span> Inspect Silver Kinematics
-              </button>
+            <div class="text-xs font-mono font-bold text-[#38bdf8]">3. Silver</div>
+            <div class="space-y-1.5 text-[11px] font-mono">
+              <div class="flex justify-between text-slate-400"><span>Datasets</span><span class="text-[#38bdf8] font-bold" id="dl-silver-files-count">--</span></div>
+              <div class="flex justify-between text-slate-400"><span>Segmented Voyages</span><span class="text-white font-bold" id="dl-gold-voyages-count">--</span></div>
+              <button type="button" class="w-full mt-1 px-2 py-1 rounded bg-[#38bdf8]/10 hover:bg-[#38bdf8]/20 text-[#38bdf8] border border-[#38bdf8]/30 text-[10px] font-bold transition cursor-pointer" onclick="loadSilverSampleInCockpit()">Load Silver</button>
             </div>
           </div>
 
-          <!-- 4. Gold Tier Card -->
           <div class="tactical-glass-card p-4 rounded-xl flex flex-col justify-between border-l-2 border-l-emerald-400 gap-3">
-            <div>
-              <div class="flex items-center justify-between text-xs font-mono text-emerald-400 mb-1">
-                <span class="font-bold">4. GOLD TIER</span>
-                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">INTELLIGENCE</span>
-              </div>
-              <h3 class="text-white font-bold text-sm">Curated Models</h3>
-              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                4 Voyage KPIs, 3rd-order Markov transition matrices, Top-3 destination hexes, and JSD predictability.
-              </p>
-            </div>
-            <div class="pt-2 border-t border-white/[0.06] space-y-1.5 text-[11px] font-mono">
-              <div class="flex justify-between text-slate-400">
-                <span>Curated Voyages:</span>
-                <span class="text-emerald-400 font-bold" id="dl-gold-voyages-count">--</span>
-              </div>
-              <div class="flex justify-between text-slate-400">
-                <span>JSD Predictability:</span>
-                <span class="text-emerald-400 font-bold" id="dl-gold-jsd-badge">0.884</span>
-              </div>
-              <div class="flex items-center gap-1 text-[10px] text-slate-400">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span>Markov Top-3 Serving</span>
-              </div>
+            <div class="text-xs font-mono font-bold text-emerald-400">4. Gold</div>
+            <div class="space-y-1.5 text-[11px] font-mono">
+              <div class="flex justify-between text-slate-400"><span>Markov States</span><span class="text-emerald-400 font-bold" id="dl-markov-states-count">--</span></div>
+              <div class="flex justify-between text-slate-400"><span>Predictability</span><span class="text-emerald-400 font-bold" id="dl-gold-jsd-badge">--</span></div>
+              <div class="flex justify-between text-slate-400"><span>Anomalies</span><span class="text-rose-400 font-bold" id="dl-anomalies-count">--</span></div>
             </div>
           </div>
         </div>
 
-        <!-- Curated Gold Voyages Summary Table (The 4 KPIs) -->
+        <!-- Gold Detected AIS Anomalies Table -->
         <div class="tactical-glass-card rounded-xl overflow-hidden flex flex-col">
-          <div class="bg-[#090B10] px-5 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-amber-400 text-[18px]">workspace_premium</span>
-              <span class="font-mono text-xs font-bold text-white uppercase tracking-wider">Gold Tier: Curated Voyage Performance Summaries</span>
-              <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 font-mono text-[10px]" id="dl-table-voyages-pill">0 Voyages</span>
-            </div>
-            <div class="text-[11px] font-mono text-slate-400">
-              Contract: Distance (NM) &middot; Avg Speed (kts) &middot; Prior Dwell (hrs) &middot; Safety Index (0-100)
-            </div>
+          <div class="bg-[#090B10] px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-white">Detected AIS Anomalies (Gold)</span>
           </div>
-
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto max-h-72">
             <table class="w-full text-left font-mono text-xs">
-              <thead class="bg-black/30 text-slate-400 text-[10px] uppercase border-b border-white/[0.06]">
+              <thead class="sticky top-0 bg-[#090B10] text-slate-400 text-[10px] uppercase border-b border-white/[0.06]">
                 <tr>
-                  <th class="py-2.5 px-4">Voyage ID</th>
-                  <th class="py-2.5 px-4">Vessel</th>
-                  <th class="py-2.5 px-4">Corridor Route</th>
-                  <th class="py-2.5 px-4 text-right">Distance</th>
-                  <th class="py-2.5 px-4 text-right">Avg Speed</th>
-                  <th class="py-2.5 px-4 text-right">Prior Dwell</th>
-                  <th class="py-2.5 px-4 text-center">Safety Index</th>
-                  <th class="py-2.5 px-4 text-center">Action</th>
+                  <th class="py-2 px-4">ID</th>
+                  <th class="py-2 px-3">Vessel</th>
+                  <th class="py-2 px-3">Type</th>
+                  <th class="py-2 px-3">Severity</th>
+                  <th class="py-2 px-3">Zone / H3</th>
+                  <th class="py-2 px-3">Detail</th>
+                  <th class="py-2 px-4 text-center"></th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-white/[0.04] text-slate-300" id="dl-voyages-table-body">
-                <tr>
-                  <td colspan="8" class="py-6 text-center text-slate-500">Loading Gold tier curated voyage summaries...</td>
-                </tr>
+              <tbody class="divide-y divide-white/[0.04] text-slate-300" id="dl-anomalies-table-body">
+                <tr><td colspan="7" class="py-4 text-center text-slate-500">Loading anomalies...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <!-- Markov Predictive Models & Predictability Intelligence Deck -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- 1. 3rd-Order Markov Model Inspector -->
-          <div class="tactical-glass-card rounded-xl p-5 lg:col-span-2 flex flex-col gap-4">
-            <div class="flex items-center justify-between border-b border-white/[0.07] pb-3">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-[#38bdf8] text-[20px]">hub</span>
-                <div>
-                  <h4 class="text-white font-bold text-sm">3rd-Order Markov H3 Res 8 Transition Model</h4>
-                  <p class="text-[10px] text-slate-400 font-mono">P(C_{t+1} | C_t, C_{t-1}, C_{t-2}) over historical spatial sequences</p>
-                </div>
-              </div>
-              <span class="px-2 py-0.5 rounded bg-[#1164AF]/20 text-[#38bdf8] font-mono text-[10px] font-bold border border-[#1164AF]/30">
-                <span id="dl-markov-states-count">129</span> Discrete Sequences
-              </span>
-            </div>
-
-            <!-- Top 3 Spectrum Legend adhering to user rules -->
-            <div class="flex items-center gap-3 text-xs font-mono p-2.5 rounded-lg bg-black/30 border border-white/[0.06]">
-              <span class="text-slate-400 text-[11px] font-bold">PREDICTION SPECTRUM:</span>
-              <div class="flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span>
-                <span class="text-[#ef4444] font-bold text-[11px]">Rank 1 (Highest %)</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#f97316]"></span>
-                <span class="text-[#f97316] font-bold text-[11px]">Rank 2 (2nd)</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#eab308]"></span>
-                <span class="text-[#eab308] font-bold text-[11px]">Rank 3 (3rd)</span>
-              </div>
-            </div>
-
-            <div class="space-y-2.5" id="dl-markov-predictions-list">
-              <!-- Dynamically populated with Top-3 predictions -->
-              <div class="text-xs font-mono text-slate-500 py-3 text-center">Loading Markov transition catalog...</div>
-            </div>
+        <!-- Silver Voyages Table -->
+        <div class="tactical-glass-card rounded-xl overflow-hidden flex flex-col">
+          <div class="bg-[#090B10] px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-white">Segmented Voyages (Silver)</span>
+            <span class="text-slate-400 font-mono text-[11px]" id="dl-table-voyages-pill">0</span>
           </div>
-
-          <!-- 2. JSD Predictability & Ingestion Quality -->
-          <div class="flex flex-col gap-4">
-            <!-- JSD Route Predictability -->
-            <div class="tactical-glass-card rounded-xl p-5 flex flex-col gap-3">
-              <div class="flex items-center gap-2 border-b border-white/[0.07] pb-3">
-                <span class="material-symbols-outlined text-emerald-400 text-[18px]">auto_graph</span>
-                <h4 class="text-white font-bold text-sm">Route Predictability (JSD)</h4>
-              </div>
-              <div class="flex items-baseline gap-2">
-                <span class="text-3xl font-display font-bold text-emerald-400" id="dl-jsd-value">0.884</span>
-                <span class="text-xs font-mono text-slate-400">/ 1.000 max constraint</span>
-              </div>
-              <p class="text-[11px] text-slate-400 leading-relaxed font-mono">
-                Jensen-Shannon Divergence indicates high maritime traffic confinement within designated nautical fairways and TSS corridors.
-              </p>
-              <div class="pt-2 border-t border-white/[0.06] text-[10px] font-mono space-y-1 text-slate-400">
-                <div class="flex justify-between">
-                  <span>Top-1 Candidate Hit Rate:</span>
-                  <span class="text-white font-bold">84.6%</span>
-                </div>
-                <div class="flex justify-between">
-                  <span>Top-3 Candidate Hit Rate:</span>
-                  <span class="text-emerald-400 font-bold">98.9%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Ingestion Quality & Audit File Status -->
-            <div class="tactical-glass-card rounded-xl p-5 flex flex-col gap-3">
-              <div class="flex items-center gap-2 border-b border-white/[0.07] pb-3">
-                <span class="material-symbols-outlined text-[#38bdf8] text-[18px]">verified</span>
-                <h4 class="text-white font-bold text-sm">Pipeline Audits</h4>
-              </div>
-              <div class="space-y-2 text-xs font-mono">
-                <div class="p-2.5 rounded bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
-                  <div>
-                    <div class="text-slate-300 font-semibold">bronze_ingestion_audit.json</div>
-                    <div class="text-[10px] text-slate-500">10-Col Schema Verification</div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">PASSED</span>
-                </div>
-                <div class="p-2.5 rounded bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
-                  <div>
-                    <div class="text-slate-300 font-semibold">silver_kinematics_audit.json</div>
-                    <div class="text-[10px] text-slate-500">Speed, Accel, ROT & H3 Res 8</div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">VERIFIED</span>
-                </div>
-              </div>
-            </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-left font-mono text-xs">
+              <thead class="sticky top-0 bg-[#090B10] text-slate-400 text-[10px] uppercase border-b border-white/[0.06]">
+                <tr>
+                  <th class="py-2 px-4">Voyage</th>
+                  <th class="py-2 px-4">Vessel</th>
+                  <th class="py-2 px-4">Route</th>
+                  <th class="py-2 px-4 text-right">Distance</th>
+                  <th class="py-2 px-4 text-right">Avg SOG</th>
+                  <th class="py-2 px-4 text-right">Prior Dwell</th>
+                  <th class="py-2 px-4 text-center">Safety</th>
+                  <th class="py-2 px-4 text-center"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.04] text-slate-300" id="dl-voyages-table-body"></tbody>
+            </table>
           </div>
+        </div>
+
+        <!-- 3rd-Order Markov Transitions -->
+        <div class="tactical-glass-card rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b border-white/[0.07] pb-2">
+            <span class="font-mono text-xs font-bold text-white">3rd-Order Markov Transitions (Gold)</span>
+            <span class="text-[11px] font-mono text-slate-400">Predictability: <strong class="text-emerald-400" id="dl-jsd-value">--</strong></span>
+          </div>
+          <div class="space-y-2" id="dl-markov-predictions-list"></div>
         </div>
       </section>
 
@@ -2032,7 +1450,7 @@
       const elTitle = document.getElementById('active-voyage-title');
       if (elTitle) elTitle.textContent = `${voy.origin.toUpperCase()} → ${voy.destination.toUpperCase()}`;
       const elMetric = document.getElementById('active-voyage-metric');
-      if (elMetric) elMetric.textContent = `(${voy.totalDistanceNm} NM • MC-3 CORRIDOR)`;
+      if (elMetric) elMetric.textContent = `(${voy.totalDistanceNm} NM)`;
 
       // Update DTG & ETA badges
       const elDep = document.getElementById('cockpit-dep-time');
@@ -2281,11 +1699,8 @@
 
       // If vessel has a csv file, select and load it
       if (v.csv_file) {
-        const selectRun = document.getElementById('select-output-run');
-        if (selectRun) {
-          selectRun.value = v.csv_file;
-        }
-        fetchAndParseCsv(`output/${v.csv_file}`, v.csv_file);
+        const pathUrl = (v.csv_file.startsWith('data/') || v.csv_file.startsWith('output/')) ? v.csv_file : `output/${v.csv_file}`;
+        fetchAndParseCsv(pathUrl, v.csv_file.split('/').pop());
       } else {
         // Fallback: center map on vessel's position
         if (map) {
@@ -2438,6 +1853,39 @@
           if (jsdEl) jsdEl.textContent = Number(jsdVal).toFixed(3);
           const badgeEl = document.getElementById('dl-gold-jsd-badge');
           if (badgeEl) badgeEl.textContent = Number(jsdVal).toFixed(3);
+        }
+
+        // 6. Fetch Detected AIS Anomalies from DuckDB Gold Tier
+        const anomResp = await fetch('/api/duckdb/anomalies?limit=60');
+        if (anomResp.ok) {
+          const anomalies = await anomResp.json();
+          const cntEl = document.getElementById('dl-anomalies-count');
+          if (cntEl) cntEl.textContent = Array.isArray(anomalies) ? anomalies.length : 0;
+          const anomTbody = document.getElementById('dl-anomalies-table-body');
+          if (anomTbody) {
+            if (!Array.isArray(anomalies) || !anomalies.length) {
+              anomTbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-500">No anomalies detected.</td></tr>';
+            } else {
+              anomTbody.innerHTML = anomalies.map(a => {
+                const sevClass = a.severity === 'HIGH'
+                  ? 'bg-rose-500/20 text-rose-400 border-rose-500/30'
+                  : 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+                return `
+                  <tr class="hover:bg-white/[0.02] transition">
+                    <td class="py-2 px-4 font-bold text-[#38bdf8]">${escapeHtml(a.anomaly_id)}</td>
+                    <td class="py-2 px-3"><span class="text-white font-semibold">${escapeHtml(a.vessel_name)}</span> <span class="text-slate-500 text-[10px]">${escapeHtml(a.imo)}</span></td>
+                    <td class="py-2 px-3 text-rose-300 font-semibold">${escapeHtml(a.anomaly_type)}</td>
+                    <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${sevClass}">${escapeHtml(a.severity)}</span></td>
+                    <td class="py-2 px-3 text-slate-300 text-[11px]">${escapeHtml(a.zone_name)} <span class="text-slate-500">(${escapeHtml(a.h3_res8)})</span></td>
+                    <td class="py-2 px-3 text-slate-300 text-[11px]">${escapeHtml(a.detail)}</td>
+                    <td class="py-2 px-4 text-center">
+                      <button type="button" class="px-2 py-0.5 rounded bg-[#1164AF]/20 hover:bg-[#1164AF]/40 text-[#38bdf8] border border-[#1164AF]/40 text-[11px] font-bold cursor-pointer" onclick="inspectVoyageFromDataLake('${escapeHtml(a.source_file || '')}', '')">Inspect</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('');
+            }
+          }
         }
       } catch (err) {
         console.warn('Error loading Data Lake overview:', err);
@@ -4253,10 +3701,15 @@
       }
 
       initMap();
+      window.addEventListener('resize', () => {
+        if (map && map.invalidateSize) map.invalidateSize({ pan: false });
+      });
 
-      // Load Silver tier 30-day multi-voyage file by default
-      const defaultFilename = 'data/silver/new_camellia_silver.csv';
-      fetchAndParseCsv(defaultFilename, 'new_camellia_silver.csv');
+      // Load requested ?file= dataset (e.g. from Route Studio) or default Silver dataset
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryFile = urlParams.get('file');
+      const targetFile = queryFile || 'data/silver/new_camellia_silver.csv';
+      fetchAndParseCsv(targetFile, targetFile.split('/').pop());
 
       // Initial hash routing check
       const initialHash = window.location.hash.replace('#', '') || 'viewer';
@@ -4266,6 +3719,6 @@
     });
   </script>
   <!-- Universal Palantir App Shell -->
-  <script src="static/js/app_shell.js"></script>
+  <script src="static/js/app_shell.js?v=3"></script>
 </body>
 </html>

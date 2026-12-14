@@ -64,6 +64,7 @@ class SimulateRequest(BaseModel):
     allow_open_sea_boost: bool = False
     segment_speeds: Optional[List[float]] = None
     anomaly_config: Optional[Dict[str, Any]] = None  # target_leg, anomaly_type, delay_hours, etc.
+    deceptive_config: Optional[Dict[str, Any]] = None  # dark_gap, spoofing, identity, off_corridor_detour
     min_ping_gap_s: int = 15
     max_ping_gap_s: int = 120
     max_dropout_gap_s: int = 600
@@ -134,6 +135,7 @@ def get_fleet_positions():
                     name = v.get("vessel", "Vessel").strip()
                     imo = v.get("imo", "IMO9999999").strip()
                     key = f"{name.upper()}_{imo.upper()}"
+                    src_file = v.get("source_file") or "new_camellia_silver.csv"
                     fleet[key] = {
                         "vessel": name,
                         "imo": imo,
@@ -146,13 +148,14 @@ def get_fleet_positions():
                         "sog": round(float(v.get("calc_speed_kts", 0)), 1),
                         "cog": round(float(v.get("calc_heading_deg", 0)), 0),
                         "accel": round(float(v.get("calc_accel_kts_min", 0)), 2),
+                        "h3_res8": v.get("h3_res8", ""),
                         "status": v.get("status", "Underway"),
                         "corridor": v.get("corridor", "Korea Strait Transit"),
-                        "destination": "Hakata Port, Fukuoka (JP)",
+                        "destination": v.get("corridor", "Hakata Port, Fukuoka (JP)"),
                         "safety_index": v.get("safety_index", 96.0),
-                        "last_update": now_iso,
+                        "last_update": v.get("last_update") or now_iso,
                         "tier": "gold",
-                        "csv_file": "busan_silver.csv"
+                        "csv_file": f"data/silver/{src_file}"
                     }
         except Exception:
             pass
@@ -274,11 +277,11 @@ def get_fleet_positions():
 @app.get("/api/vessels/history")
 def get_vessels_history():
     """
-    Scans the output/ directory for unique vessels previously simulated.
+    Scans data/raw/ (and legacy output/) for unique vessels ingested into the lakehouse.
     Returns deduplicated list with Name, IMO, Type, TypeLabel, and run count.
     """
     history_map = {}
-    csv_files = glob.glob(os.path.join(OUTPUT_DIR, "*.csv"))
+    csv_files = glob.glob(os.path.join(RAW_DIR, "*.csv")) + glob.glob(os.path.join(OUTPUT_DIR, "*.csv"))
     # Sort files by modification date (newest first)
     csv_files.sort(key=os.path.getmtime, reverse=True)
 
@@ -379,7 +382,31 @@ def simulate_ais(req: SimulateRequest):
     wpt_tuples = [(pt[0], pt[1]) for pt in req.waypoints]
 
     legs_meta = None
-    if req.num_legs > 1 or (req.anomaly_config and req.anomaly_config.get("enabled", True)):
+    overlays = None
+    has_deceptive = bool(
+        req.deceptive_config and any(
+            isinstance(v, dict) and v.get("enabled")
+            for v in req.deceptive_config.values()
+        )
+    )
+
+    if has_deceptive:
+        pings, overlays = simulator_engine.simulate_with_deceptive_behaviors(
+            waypoints=wpt_tuples,
+            vessel_profile=req.vessel_profile,
+            deceptive_config=req.deceptive_config or {},
+            num_legs=req.num_legs,
+            port_dwell_hours=req.port_dwell_hours,
+            reference_time=ref_dt,
+            desired_speed_knots=req.desired_speed_knots,
+            allow_open_sea_boost=req.allow_open_sea_boost,
+            anomaly_config=req.anomaly_config,
+            min_ping_gap_s=req.min_ping_gap_s,
+            max_ping_gap_s=req.max_ping_gap_s,
+            max_dropout_gap_s=req.max_dropout_gap_s,
+            dropout_probability=req.dropout_probability
+        )
+    elif req.num_legs > 1 or (req.anomaly_config and req.anomaly_config.get("enabled", True)):
         # Run Multi-Leg Scheduled Loop Simulation
         pings, legs_meta = simulator_engine.generate_multi_leg_simulation(
             waypoints=wpt_tuples,
@@ -411,13 +438,25 @@ def simulate_ais(req: SimulateRequest):
             dropout_probability=req.dropout_probability
         )
 
-    # Save to CSV strictly with 10 columns
+    # 1. Land pristine 10-column AIS feed directly into data/raw/ (Enterprise Raw Landing Zone)
     csv_path = simulator_engine.save_trajectory_to_csv(
         pings=pings,
-        output_dir=OUTPUT_DIR,
+        output_dir=RAW_DIR,
         custom_filename=req.custom_filename
     )
     csv_filename = os.path.basename(csv_path)
+
+    # 2. Trigger Raw -> Bronze -> Silver -> Gold DuckDB Medallion Pipeline automatically
+    silver_filename = None
+    pipeline_ingested = False
+    try:
+        import duckdb_engine
+        stem = duckdb_engine.clean_raw_stem(csv_filename)
+        silver_filename = f"{stem}_silver.csv"
+        duckdb_engine.execute_lakehouse_build()
+        pipeline_ingested = True
+    except Exception as pipe_err:
+        print(f"[PIPELINE WARNING] Auto-ingestion after simulate encountered error: {pipe_err}")
 
     # Compute trajectory summary statistics
     total_m = 0.0
@@ -434,33 +473,13 @@ def simulate_ais(req: SimulateRequest):
     start_time = pings[0].get("DateTime") if pings else None
     end_time = pings[-1].get("DateTime") if pings else None
 
-    # Save metadata JSON alongside CSV for instant viewer loading
-    meta_filename = csv_filename.replace(".csv", ".meta.json")
-    meta_path = os.path.join(OUTPUT_DIR, meta_filename)
-    meta_info = {
-        "csv_filename": csv_filename,
-        "vessel_profile": req.vessel_profile,
-        "num_legs": req.num_legs,
-        "port_dwell_hours": req.port_dwell_hours,
-        "timing_mode": req.timing_mode,
-        "allow_open_sea_boost": req.allow_open_sea_boost,
-        "desired_speed_knots": req.desired_speed_knots,
-        "total_nm": total_nm,
-        "ping_count": len(pings),
-        "avg_sog": avg_sog,
-        "max_sog": max_sog,
-        "start_time": start_time,
-        "end_time": end_time,
-        "waypoints": req.waypoints,
-        "legs_metadata": legs_meta,
-        "created_at": datetime.now().isoformat()
-    }
-    with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(meta_info, f, indent=2)
-
     return JSONResponse(content={
         "success": True,
         "csv_filename": csv_filename,
+        "raw_path": f"data/raw/{csv_filename}",
+        "silver_filename": silver_filename,
+        "silver_path": f"data/silver/{silver_filename}" if silver_filename else None,
+        "pipeline_ingested": pipeline_ingested,
         "download_url": f"/api/download/{csv_filename}",
         "stats": {
             "total_nm": total_nm,
@@ -471,7 +490,8 @@ def simulate_ais(req: SimulateRequest):
             "end_time": end_time,
         },
         "pings": pings,
-        "waypoints": req.waypoints
+        "waypoints": req.waypoints,
+        "overlays": overlays
     })
 
 
@@ -744,6 +764,26 @@ def get_duckdb_markov(limit: int = Query(15, ge=1, le=200)):
     try:
         import duckdb_engine
         return JSONResponse(content=duckdb_engine.query_markov_predictions(limit=limit))
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
+
+@app.get("/api/duckdb/anomalies")
+def get_duckdb_anomalies(limit: int = Query(100, ge=1, le=500)):
+    """Queries Gold-tier AIS anomaly detections (dark gaps, offshore loitering, kinematic spikes)."""
+    try:
+        import duckdb_engine
+        return JSONResponse(content=duckdb_engine.query_anomalies(limit=limit))
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
+
+@app.get("/api/duckdb/corridors")
+def get_duckdb_corridors():
+    """Queries Gold-tier aggregated corridor KPIs."""
+    try:
+        import duckdb_engine
+        return JSONResponse(content=duckdb_engine.query_corridor_kpis())
     except Exception as e:
         return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
 

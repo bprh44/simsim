@@ -48,7 +48,7 @@
     "origin_h3_res8": "8830ce5541fffff",
     "destination_h3_res8": "8830ced257fffff",
     "departure_utc": "2026-10-26T21:03:37Z",
-    "arrival_utc": "2026-10-27T04:14:39Z",
+    "arrival_utc": "2026-10-27T04:19:39Z",
     "distance_nm": 25.9,
     "average_speed_kts": 4.2,
     "max_speed_kts": 7.8,
@@ -56,7 +56,7 @@
     "prior_dwell_formatted": "1h 40m",
     "safety_index": 91.1,
     "safety_status": "OPTIMAL SAFETY",
-    "ping_count": 419,
+    "ping_count": 420,
     "status_badge": "DWELL",
     "source_file": "busan_silver.csv",
     "csv_file": "busan_silver.csv",
@@ -70,7 +70,7 @@
     },
     "timestamps": {
       "departure_utc": "2026-10-26T21:03:37Z",
-      "arrival_utc": "2026-10-27T04:14:39Z"
+      "arrival_utc": "2026-10-27T04:19:39Z"
     }
   },
   {
@@ -270,29 +270,29 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-09-30T01:25:51Z",
-    "arrival_utc": "2026-09-30T06:50:37Z",
+    "arrival_utc": "2026-09-30T06:55:15Z",
     "distance_nm": 116.8,
-    "average_speed_kts": 23.3,
+    "average_speed_kts": 23.2,
     "max_speed_kts": 31.4,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.9,
+    "safety_index": 83.0,
     "safety_status": "MODERATE RISK",
-    "ping_count": 263,
+    "ping_count": 264,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
       "distance_nm": 116.8,
-      "average_speed_kts": 23.3,
+      "average_speed_kts": 23.2,
       "max_speed_kts": 31.4,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.9
+      "safety_index": 83.0
     },
     "timestamps": {
       "departure_utc": "2026-09-30T01:25:51Z",
-      "arrival_utc": "2026-09-30T06:50:37Z"
+      "arrival_utc": "2026-09-30T06:55:15Z"
     }
   },
   {
@@ -311,8 +311,8 @@
     "distance_nm": 116.8,
     "average_speed_kts": 23.6,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
     "safety_index": 83.6,
     "safety_status": "MODERATE RISK",
     "ping_count": 282,
@@ -323,8 +323,8 @@
       "distance_nm": 116.8,
       "average_speed_kts": 23.6,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
       "safety_index": 83.6
     },
     "timestamps": {
@@ -345,7 +345,7 @@
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-09-30T20:08:41Z",
     "arrival_utc": "2026-10-01T01:32:54Z",
-    "distance_nm": 116.8,
+    "distance_nm": 116.9,
     "average_speed_kts": 23.8,
     "max_speed_kts": 35.0,
     "prior_dwell_time_hrs": 4.5,
@@ -357,7 +357,7 @@
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 23.8,
       "max_speed_kts": 35.0,
       "prior_dwell_time_hrs": 4.5,
@@ -381,29 +381,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-01T05:29:48Z",
-    "arrival_utc": "2026-10-01T10:54:45Z",
-    "distance_nm": 116.8,
-    "average_speed_kts": 23.7,
+    "arrival_utc": "2026-10-01T10:58:21Z",
+    "distance_nm": 116.9,
+    "average_speed_kts": 23.6,
     "max_speed_kts": 31.4,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.2,
+    "prior_dwell_time_hrs": 4.45,
+    "prior_dwell_formatted": "4h 27m",
+    "safety_index": 82.3,
     "safety_status": "MODERATE RISK",
-    "ping_count": 307,
+    "ping_count": 308,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
-      "average_speed_kts": 23.7,
+      "distance_nm": 116.9,
+      "average_speed_kts": 23.6,
       "max_speed_kts": 31.4,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.2
+      "prior_dwell_time_hrs": 4.45,
+      "prior_dwell_formatted": "4h 27m",
+      "safety_index": 82.3
     },
     "timestamps": {
       "departure_utc": "2026-10-01T05:29:48Z",
-      "arrival_utc": "2026-10-01T10:54:45Z"
+      "arrival_utc": "2026-10-01T10:58:21Z"
     }
   },
   {
@@ -422,8 +422,8 @@
     "distance_nm": 116.9,
     "average_speed_kts": 23.7,
     "max_speed_kts": 32.4,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.43,
+    "prior_dwell_formatted": "4h 26m",
     "safety_index": 83.6,
     "safety_status": "MODERATE RISK",
     "ping_count": 279,
@@ -434,8 +434,8 @@
       "distance_nm": 116.9,
       "average_speed_kts": 23.7,
       "max_speed_kts": 32.4,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.43,
+      "prior_dwell_formatted": "4h 26m",
       "safety_index": 83.6
     },
     "timestamps": {
@@ -455,15 +455,15 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-02T00:13:18Z",
-    "arrival_utc": "2026-10-02T05:36:17Z",
+    "arrival_utc": "2026-10-02T05:44:23Z",
     "distance_nm": 116.8,
     "average_speed_kts": 24.3,
     "max_speed_kts": 30.6,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.1,
+    "safety_index": 82.2,
     "safety_status": "MODERATE RISK",
-    "ping_count": 276,
+    "ping_count": 278,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -473,11 +473,11 @@
       "max_speed_kts": 30.6,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.1
+      "safety_index": 82.2
     },
     "timestamps": {
       "departure_utc": "2026-10-02T00:13:18Z",
-      "arrival_utc": "2026-10-02T05:36:17Z"
+      "arrival_utc": "2026-10-02T05:44:23Z"
     }
   },
   {
@@ -496,8 +496,8 @@
     "distance_nm": 116.9,
     "average_speed_kts": 24.0,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.4,
+    "prior_dwell_formatted": "4h 24m",
     "safety_index": 82.9,
     "safety_status": "MODERATE RISK",
     "ping_count": 284,
@@ -508,8 +508,8 @@
       "distance_nm": 116.9,
       "average_speed_kts": 24.0,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.4,
+      "prior_dwell_formatted": "4h 24m",
       "safety_index": 82.9
     },
     "timestamps": {
@@ -640,29 +640,29 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-03T23:01:10Z",
-    "arrival_utc": "2026-10-04T04:26:21Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-04T04:32:03Z",
+    "distance_nm": 117.0,
     "average_speed_kts": 23.6,
     "max_speed_kts": 35.0,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.4,
+    "safety_index": 83.3,
     "safety_status": "MODERATE RISK",
-    "ping_count": 272,
+    "ping_count": 273,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 117.0,
       "average_speed_kts": 23.6,
       "max_speed_kts": 35.0,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.4
+      "safety_index": 83.3
     },
     "timestamps": {
       "departure_utc": "2026-10-03T23:01:10Z",
-      "arrival_utc": "2026-10-04T04:26:21Z"
+      "arrival_utc": "2026-10-04T04:32:03Z"
     }
   },
   {
@@ -681,8 +681,8 @@
     "distance_nm": 116.8,
     "average_speed_kts": 24.0,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.41,
+    "prior_dwell_formatted": "4h 25m",
     "safety_index": 82.0,
     "safety_status": "MODERATE RISK",
     "ping_count": 291,
@@ -693,8 +693,8 @@
       "distance_nm": 116.8,
       "average_speed_kts": 24.0,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.41,
+      "prior_dwell_formatted": "4h 25m",
       "safety_index": 82.0
     },
     "timestamps": {
@@ -715,24 +715,24 @@
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-04T17:42:47Z",
     "arrival_utc": "2026-10-04T23:08:31Z",
-    "distance_nm": 116.8,
-    "average_speed_kts": 23.9,
+    "distance_nm": 117.0,
+    "average_speed_kts": 24.0,
     "max_speed_kts": 35.0,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.7,
+    "safety_index": 83.6,
     "safety_status": "MODERATE RISK",
     "ping_count": 266,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
-      "average_speed_kts": 23.9,
+      "distance_nm": 117.0,
+      "average_speed_kts": 24.0,
       "max_speed_kts": 35.0,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.7
+      "safety_index": 83.6
     },
     "timestamps": {
       "departure_utc": "2026-10-04T17:42:47Z",
@@ -751,15 +751,15 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-05T03:03:43Z",
-    "arrival_utc": "2026-10-05T08:25:48Z",
+    "arrival_utc": "2026-10-05T08:31:15Z",
     "distance_nm": 116.9,
     "average_speed_kts": 23.7,
     "max_speed_kts": 32.4,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.0,
+    "prior_dwell_time_hrs": 4.44,
+    "prior_dwell_formatted": "4h 26m",
+    "safety_index": 83.2,
     "safety_status": "MODERATE RISK",
-    "ping_count": 279,
+    "ping_count": 280,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -767,13 +767,13 @@
       "distance_nm": 116.9,
       "average_speed_kts": 23.7,
       "max_speed_kts": 32.4,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.0
+      "prior_dwell_time_hrs": 4.44,
+      "prior_dwell_formatted": "4h 26m",
+      "safety_index": 83.2
     },
     "timestamps": {
       "departure_utc": "2026-10-05T03:03:43Z",
-      "arrival_utc": "2026-10-05T08:25:48Z"
+      "arrival_utc": "2026-10-05T08:31:15Z"
     }
   },
   {
@@ -788,29 +788,29 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-05T12:25:23Z",
-    "arrival_utc": "2026-10-05T17:48:36Z",
+    "arrival_utc": "2026-10-05T17:56:56Z",
     "distance_nm": 116.9,
-    "average_speed_kts": 24.2,
+    "average_speed_kts": 24.3,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.4,
+    "prior_dwell_formatted": "4h 24m",
     "safety_index": 82.9,
     "safety_status": "MODERATE RISK",
-    "ping_count": 279,
+    "ping_count": 281,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
       "distance_nm": 116.9,
-      "average_speed_kts": 24.2,
+      "average_speed_kts": 24.3,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.4,
+      "prior_dwell_formatted": "4h 24m",
       "safety_index": 82.9
     },
     "timestamps": {
       "departure_utc": "2026-10-05T12:25:23Z",
-      "arrival_utc": "2026-10-05T17:48:36Z"
+      "arrival_utc": "2026-10-05T17:56:56Z"
     }
   },
   {
@@ -825,15 +825,15 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-05T21:46:41Z",
-    "arrival_utc": "2026-10-06T03:13:49Z",
+    "arrival_utc": "2026-10-06T03:17:58Z",
     "distance_nm": 116.9,
     "average_speed_kts": 24.1,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.2,
+    "prior_dwell_time_hrs": 4.41,
+    "prior_dwell_formatted": "4h 25m",
+    "safety_index": 83.1,
     "safety_status": "MODERATE RISK",
-    "ping_count": 310,
+    "ping_count": 311,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -841,13 +841,13 @@
       "distance_nm": 116.9,
       "average_speed_kts": 24.1,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.2
+      "prior_dwell_time_hrs": 4.41,
+      "prior_dwell_formatted": "4h 25m",
+      "safety_index": 83.1
     },
     "timestamps": {
       "departure_utc": "2026-10-05T21:46:41Z",
-      "arrival_utc": "2026-10-06T03:13:49Z"
+      "arrival_utc": "2026-10-06T03:17:58Z"
     }
   },
   {
@@ -862,15 +862,15 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-06T07:08:17Z",
-    "arrival_utc": "2026-10-06T12:35:03Z",
+    "arrival_utc": "2026-10-06T12:39:52Z",
     "distance_nm": 116.9,
     "average_speed_kts": 24.0,
     "max_speed_kts": 30.6,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.5,
+    "prior_dwell_time_hrs": 4.4,
+    "prior_dwell_formatted": "4h 24m",
+    "safety_index": 82.4,
     "safety_status": "MODERATE RISK",
-    "ping_count": 310,
+    "ping_count": 311,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -878,13 +878,13 @@
       "distance_nm": 116.9,
       "average_speed_kts": 24.0,
       "max_speed_kts": 30.6,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.5
+      "prior_dwell_time_hrs": 4.4,
+      "prior_dwell_formatted": "4h 24m",
+      "safety_index": 82.4
     },
     "timestamps": {
       "departure_utc": "2026-10-06T07:08:17Z",
-      "arrival_utc": "2026-10-06T12:35:03Z"
+      "arrival_utc": "2026-10-06T12:39:52Z"
     }
   },
   {
@@ -903,8 +903,8 @@
     "distance_nm": 116.9,
     "average_speed_kts": 23.7,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.4,
+    "prior_dwell_formatted": "4h 24m",
     "safety_index": 83.7,
     "safety_status": "MODERATE RISK",
     "ping_count": 286,
@@ -915,8 +915,8 @@
       "distance_nm": 116.9,
       "average_speed_kts": 23.7,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.4,
+      "prior_dwell_formatted": "4h 24m",
       "safety_index": 83.7
     },
     "timestamps": {
@@ -936,29 +936,29 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-07T01:51:08Z",
-    "arrival_utc": "2026-10-07T07:15:23Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-07T07:19:51Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 23.7,
     "max_speed_kts": 31.1,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.9,
+    "safety_index": 83.0,
     "safety_status": "MODERATE RISK",
-    "ping_count": 306,
+    "ping_count": 307,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 23.7,
       "max_speed_kts": 31.1,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.9
+      "safety_index": 83.0
     },
     "timestamps": {
       "departure_utc": "2026-10-07T01:51:08Z",
-      "arrival_utc": "2026-10-07T07:15:23Z"
+      "arrival_utc": "2026-10-07T07:19:51Z"
     }
   },
   {
@@ -973,29 +973,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-07T11:12:53Z",
-    "arrival_utc": "2026-10-07T16:36:39Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-07T16:42:36Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 24.0,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.9,
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
+    "safety_index": 82.8,
     "safety_status": "MODERATE RISK",
-    "ping_count": 288,
+    "ping_count": 289,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 24.0,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.9
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
+      "safety_index": 82.8
     },
     "timestamps": {
       "departure_utc": "2026-10-07T11:12:53Z",
-      "arrival_utc": "2026-10-07T16:36:39Z"
+      "arrival_utc": "2026-10-07T16:42:36Z"
     }
   },
   {
@@ -1014,8 +1014,8 @@
     "distance_nm": 116.8,
     "average_speed_kts": 23.9,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.41,
+    "prior_dwell_formatted": "4h 25m",
     "safety_index": 82.3,
     "safety_status": "MODERATE RISK",
     "ping_count": 271,
@@ -1026,8 +1026,8 @@
       "distance_nm": 116.8,
       "average_speed_kts": 23.9,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.41,
+      "prior_dwell_formatted": "4h 25m",
       "safety_index": 82.3
     },
     "timestamps": {
@@ -1047,29 +1047,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-08T05:55:51Z",
-    "arrival_utc": "2026-10-08T11:18:04Z",
+    "arrival_utc": "2026-10-08T11:22:15Z",
     "distance_nm": 116.9,
-    "average_speed_kts": 24.2,
+    "average_speed_kts": 24.1,
     "max_speed_kts": 31.1,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.5,
+    "safety_index": 82.4,
     "safety_status": "MODERATE RISK",
-    "ping_count": 276,
+    "ping_count": 277,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
       "distance_nm": 116.9,
-      "average_speed_kts": 24.2,
+      "average_speed_kts": 24.1,
       "max_speed_kts": 31.1,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.5
+      "safety_index": 82.4
     },
     "timestamps": {
       "departure_utc": "2026-10-08T05:55:51Z",
-      "arrival_utc": "2026-10-08T11:18:04Z"
+      "arrival_utc": "2026-10-08T11:22:15Z"
     }
   },
   {
@@ -1084,29 +1084,29 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-08T15:17:28Z",
-    "arrival_utc": "2026-10-08T20:40:30Z",
+    "arrival_utc": "2026-10-08T20:44:18Z",
     "distance_nm": 116.9,
-    "average_speed_kts": 24.3,
+    "average_speed_kts": 24.4,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.1,
+    "prior_dwell_time_hrs": 4.44,
+    "prior_dwell_formatted": "4h 26m",
+    "safety_index": 83.3,
     "safety_status": "MODERATE RISK",
-    "ping_count": 289,
+    "ping_count": 290,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
       "distance_nm": 116.9,
-      "average_speed_kts": 24.3,
+      "average_speed_kts": 24.4,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.1
+      "prior_dwell_time_hrs": 4.44,
+      "prior_dwell_formatted": "4h 26m",
+      "safety_index": 83.3
     },
     "timestamps": {
       "departure_utc": "2026-10-08T15:17:28Z",
-      "arrival_utc": "2026-10-08T20:40:30Z"
+      "arrival_utc": "2026-10-08T20:44:18Z"
     }
   },
   {
@@ -1121,15 +1121,15 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-09T00:38:40Z",
-    "arrival_utc": "2026-10-09T06:04:17Z",
+    "arrival_utc": "2026-10-09T06:10:01Z",
     "distance_nm": 116.8,
     "average_speed_kts": 24.2,
     "max_speed_kts": 31.5,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 81.8,
+    "prior_dwell_time_hrs": 4.44,
+    "prior_dwell_formatted": "4h 26m",
+    "safety_index": 81.9,
     "safety_status": "MODERATE RISK",
-    "ping_count": 270,
+    "ping_count": 271,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -1137,13 +1137,13 @@
       "distance_nm": 116.8,
       "average_speed_kts": 24.2,
       "max_speed_kts": 31.5,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 81.8
+      "prior_dwell_time_hrs": 4.44,
+      "prior_dwell_formatted": "4h 26m",
+      "safety_index": 81.9
     },
     "timestamps": {
       "departure_utc": "2026-10-09T00:38:40Z",
-      "arrival_utc": "2026-10-09T06:04:17Z"
+      "arrival_utc": "2026-10-09T06:10:01Z"
     }
   },
   {
@@ -1162,8 +1162,8 @@
     "distance_nm": 116.9,
     "average_speed_kts": 23.9,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
     "safety_index": 84.2,
     "safety_status": "MODERATE RISK",
     "ping_count": 275,
@@ -1174,8 +1174,8 @@
       "distance_nm": 116.9,
       "average_speed_kts": 23.9,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
       "safety_index": 84.2
     },
     "timestamps": {
@@ -1195,15 +1195,15 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-09T19:21:26Z",
-    "arrival_utc": "2026-10-10T00:45:15Z",
+    "arrival_utc": "2026-10-10T00:48:41Z",
     "distance_nm": 116.9,
     "average_speed_kts": 23.8,
     "max_speed_kts": 35.0,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.4,
+    "safety_index": 82.3,
     "safety_status": "MODERATE RISK",
-    "ping_count": 300,
+    "ping_count": 301,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -1213,11 +1213,11 @@
       "max_speed_kts": 35.0,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.4
+      "safety_index": 82.3
     },
     "timestamps": {
       "departure_utc": "2026-10-09T19:21:26Z",
-      "arrival_utc": "2026-10-10T00:45:15Z"
+      "arrival_utc": "2026-10-10T00:48:41Z"
     }
   },
   {
@@ -1232,15 +1232,15 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-10T04:43:02Z",
-    "arrival_utc": "2026-10-10T10:07:43Z",
+    "arrival_utc": "2026-10-10T10:11:45Z",
     "distance_nm": 116.9,
     "average_speed_kts": 23.7,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.2,
+    "prior_dwell_time_hrs": 4.44,
+    "prior_dwell_formatted": "4h 26m",
+    "safety_index": 83.3,
     "safety_status": "MODERATE RISK",
-    "ping_count": 277,
+    "ping_count": 278,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -1248,13 +1248,13 @@
       "distance_nm": 116.9,
       "average_speed_kts": 23.7,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.2
+      "prior_dwell_time_hrs": 4.44,
+      "prior_dwell_formatted": "4h 26m",
+      "safety_index": 83.3
     },
     "timestamps": {
       "departure_utc": "2026-10-10T04:43:02Z",
-      "arrival_utc": "2026-10-10T10:07:43Z"
+      "arrival_utc": "2026-10-10T10:11:45Z"
     }
   },
   {
@@ -1269,29 +1269,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-10T14:04:25Z",
-    "arrival_utc": "2026-10-10T19:26:03Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-10T19:35:02Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 23.8,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.0,
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
+    "safety_index": 82.9,
     "safety_status": "MODERATE RISK",
-    "ping_count": 286,
+    "ping_count": 288,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 23.8,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.0
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
+      "safety_index": 82.9
     },
     "timestamps": {
       "departure_utc": "2026-10-10T14:04:25Z",
-      "arrival_utc": "2026-10-10T19:26:03Z"
+      "arrival_utc": "2026-10-10T19:35:02Z"
     }
   },
   {
@@ -1310,8 +1310,8 @@
     "distance_nm": 116.8,
     "average_speed_kts": 24.2,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.4,
+    "prior_dwell_formatted": "4h 24m",
     "safety_index": 83.0,
     "safety_status": "MODERATE RISK",
     "ping_count": 289,
@@ -1322,8 +1322,8 @@
       "distance_nm": 116.8,
       "average_speed_kts": 24.2,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.4,
+      "prior_dwell_formatted": "4h 24m",
       "safety_index": 83.0
     },
     "timestamps": {
@@ -1380,29 +1380,29 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-11T18:08:14Z",
-    "arrival_utc": "2026-10-11T23:32:02Z",
-    "distance_nm": 116.8,
-    "average_speed_kts": 23.7,
+    "arrival_utc": "2026-10-11T23:37:43Z",
+    "distance_nm": 116.9,
+    "average_speed_kts": 23.8,
     "max_speed_kts": 35.0,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.7,
+    "safety_index": 82.5,
     "safety_status": "MODERATE RISK",
-    "ping_count": 256,
+    "ping_count": 257,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
-      "average_speed_kts": 23.7,
+      "distance_nm": 116.9,
+      "average_speed_kts": 23.8,
       "max_speed_kts": 35.0,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.7
+      "safety_index": 82.5
     },
     "timestamps": {
       "departure_utc": "2026-10-11T18:08:14Z",
-      "arrival_utc": "2026-10-11T23:32:02Z"
+      "arrival_utc": "2026-10-11T23:37:43Z"
     }
   },
   {
@@ -1417,29 +1417,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-12T03:29:33Z",
-    "arrival_utc": "2026-10-12T08:51:02Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-12T08:55:37Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 24.0,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.2,
+    "prior_dwell_time_hrs": 4.43,
+    "prior_dwell_formatted": "4h 26m",
+    "safety_index": 83.1,
     "safety_status": "MODERATE RISK",
-    "ping_count": 281,
+    "ping_count": 282,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 24.0,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.2
+      "prior_dwell_time_hrs": 4.43,
+      "prior_dwell_formatted": "4h 26m",
+      "safety_index": 83.1
     },
     "timestamps": {
       "departure_utc": "2026-10-12T03:29:33Z",
-      "arrival_utc": "2026-10-12T08:51:02Z"
+      "arrival_utc": "2026-10-12T08:55:37Z"
     }
   },
   {
@@ -1458,8 +1458,8 @@
     "distance_nm": 116.9,
     "average_speed_kts": 24.0,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
     "safety_index": 83.2,
     "safety_status": "MODERATE RISK",
     "ping_count": 299,
@@ -1470,8 +1470,8 @@
       "distance_nm": 116.9,
       "average_speed_kts": 24.0,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
       "safety_index": 83.2
     },
     "timestamps": {
@@ -1491,29 +1491,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-12T22:11:52Z",
-    "arrival_utc": "2026-10-13T03:36:13Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-13T03:41:45Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 23.8,
     "max_speed_kts": 31.4,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.8,
+    "safety_index": 83.9,
     "safety_status": "MODERATE RISK",
-    "ping_count": 302,
+    "ping_count": 303,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 23.8,
       "max_speed_kts": 31.4,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.8
+      "safety_index": 83.9
     },
     "timestamps": {
       "departure_utc": "2026-10-12T22:11:52Z",
-      "arrival_utc": "2026-10-13T03:36:13Z"
+      "arrival_utc": "2026-10-13T03:41:45Z"
     }
   },
   {
@@ -1529,11 +1529,11 @@
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-13T07:33:37Z",
     "arrival_utc": "2026-10-13T13:00:42Z",
-    "distance_nm": 116.9,
+    "distance_nm": 116.8,
     "average_speed_kts": 24.5,
     "max_speed_kts": 31.4,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
     "safety_index": 82.5,
     "safety_status": "MODERATE RISK",
     "ping_count": 267,
@@ -1541,11 +1541,11 @@
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.9,
+      "distance_nm": 116.8,
       "average_speed_kts": 24.5,
       "max_speed_kts": 31.4,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
       "safety_index": 82.5
     },
     "timestamps": {
@@ -1565,29 +1565,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-13T16:55:22Z",
-    "arrival_utc": "2026-10-13T22:17:18Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-13T22:24:53Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 23.9,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.5,
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
+    "safety_index": 82.6,
     "safety_status": "MODERATE RISK",
-    "ping_count": 291,
+    "ping_count": 293,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 23.9,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.5
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
+      "safety_index": 82.6
     },
     "timestamps": {
       "departure_utc": "2026-10-13T16:55:22Z",
-      "arrival_utc": "2026-10-13T22:17:18Z"
+      "arrival_utc": "2026-10-13T22:24:53Z"
     }
   },
   {
@@ -1606,9 +1606,9 @@
     "distance_nm": 116.8,
     "average_speed_kts": 23.5,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 84.1,
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
+    "safety_index": 84.0,
     "safety_status": "MODERATE RISK",
     "ping_count": 252,
     "status_badge": "ARCHIVED",
@@ -1618,9 +1618,9 @@
       "distance_nm": 116.8,
       "average_speed_kts": 23.5,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 84.1
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
+      "safety_index": 84.0
     },
     "timestamps": {
       "departure_utc": "2026-10-14T02:16:57Z",
@@ -1639,29 +1639,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-14T11:38:26Z",
-    "arrival_utc": "2026-10-14T17:03:36Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-14T17:07:24Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 23.9,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 83.2,
+    "prior_dwell_time_hrs": 4.43,
+    "prior_dwell_formatted": "4h 26m",
+    "safety_index": 83.0,
     "safety_status": "MODERATE RISK",
-    "ping_count": 304,
+    "ping_count": 305,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 23.9,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 83.2
+      "prior_dwell_time_hrs": 4.43,
+      "prior_dwell_formatted": "4h 26m",
+      "safety_index": 83.0
     },
     "timestamps": {
       "departure_utc": "2026-10-14T11:38:26Z",
-      "arrival_utc": "2026-10-14T17:03:36Z"
+      "arrival_utc": "2026-10-14T17:07:24Z"
     }
   },
   {
@@ -1676,15 +1676,15 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-14T20:59:57Z",
-    "arrival_utc": "2026-10-15T02:23:48Z",
+    "arrival_utc": "2026-10-15T02:28:28Z",
     "distance_nm": 116.9,
     "average_speed_kts": 23.7,
     "max_speed_kts": 31.2,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.9,
+    "prior_dwell_time_hrs": 4.43,
+    "prior_dwell_formatted": "4h 26m",
+    "safety_index": 83.0,
     "safety_status": "MODERATE RISK",
-    "ping_count": 278,
+    "ping_count": 279,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -1692,13 +1692,13 @@
       "distance_nm": 116.9,
       "average_speed_kts": 23.7,
       "max_speed_kts": 31.2,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.9
+      "prior_dwell_time_hrs": 4.43,
+      "prior_dwell_formatted": "4h 26m",
+      "safety_index": 83.0
     },
     "timestamps": {
       "departure_utc": "2026-10-14T20:59:57Z",
-      "arrival_utc": "2026-10-15T02:23:48Z"
+      "arrival_utc": "2026-10-15T02:28:28Z"
     }
   },
   {
@@ -1717,8 +1717,8 @@
     "distance_nm": 116.8,
     "average_speed_kts": 24.7,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.45,
+    "prior_dwell_formatted": "4h 27m",
     "safety_index": 81.4,
     "safety_status": "MODERATE RISK",
     "ping_count": 290,
@@ -1729,8 +1729,8 @@
       "distance_nm": 116.8,
       "average_speed_kts": 24.7,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.45,
+      "prior_dwell_formatted": "4h 27m",
       "safety_index": 81.4
     },
     "timestamps": {
@@ -1750,29 +1750,29 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-15T15:42:41Z",
-    "arrival_utc": "2026-10-15T21:04:35Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-15T21:10:07Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 24.1,
     "max_speed_kts": 35.0,
     "prior_dwell_time_hrs": 4.5,
     "prior_dwell_formatted": "4h 30m",
-    "safety_index": 82.0,
+    "safety_index": 81.9,
     "safety_status": "MODERATE RISK",
-    "ping_count": 318,
+    "ping_count": 319,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 24.1,
       "max_speed_kts": 35.0,
       "prior_dwell_time_hrs": 4.5,
       "prior_dwell_formatted": "4h 30m",
-      "safety_index": 82.0
+      "safety_index": 81.9
     },
     "timestamps": {
       "departure_utc": "2026-10-15T15:42:41Z",
-      "arrival_utc": "2026-10-15T21:04:35Z"
+      "arrival_utc": "2026-10-15T21:10:07Z"
     }
   },
   {
@@ -1787,29 +1787,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-16T01:04:00Z",
-    "arrival_utc": "2026-10-16T06:29:22Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-16T06:34:32Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 24.2,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
     "safety_index": 83.4,
     "safety_status": "MODERATE RISK",
-    "ping_count": 269,
+    "ping_count": 270,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 24.2,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
       "safety_index": 83.4
     },
     "timestamps": {
       "departure_utc": "2026-10-16T01:04:00Z",
-      "arrival_utc": "2026-10-16T06:29:22Z"
+      "arrival_utc": "2026-10-16T06:34:32Z"
     }
   },
   {
@@ -1824,15 +1824,15 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-16T10:25:23Z",
-    "arrival_utc": "2026-10-16T15:51:26Z",
+    "arrival_utc": "2026-10-16T15:56:10Z",
     "distance_nm": 116.9,
     "average_speed_kts": 23.8,
     "max_speed_kts": 31.2,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.43,
+    "prior_dwell_formatted": "4h 26m",
     "safety_index": 83.3,
     "safety_status": "MODERATE RISK",
-    "ping_count": 292,
+    "ping_count": 293,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -1840,13 +1840,13 @@
       "distance_nm": 116.9,
       "average_speed_kts": 23.8,
       "max_speed_kts": 31.2,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.43,
+      "prior_dwell_formatted": "4h 26m",
       "safety_index": 83.3
     },
     "timestamps": {
       "departure_utc": "2026-10-16T10:25:23Z",
-      "arrival_utc": "2026-10-16T15:51:26Z"
+      "arrival_utc": "2026-10-16T15:56:10Z"
     }
   },
   {
@@ -1865,8 +1865,8 @@
     "distance_nm": 116.8,
     "average_speed_kts": 24.1,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.42,
+    "prior_dwell_formatted": "4h 25m",
     "safety_index": 82.9,
     "safety_status": "MODERATE RISK",
     "ping_count": 289,
@@ -1877,8 +1877,8 @@
       "distance_nm": 116.8,
       "average_speed_kts": 24.1,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.42,
+      "prior_dwell_formatted": "4h 25m",
       "safety_index": 82.9
     },
     "timestamps": {
@@ -1935,7 +1935,7 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-17T14:30:00Z",
-    "arrival_utc": "2026-10-17T19:52:27Z",
+    "arrival_utc": "2026-10-17T19:56:38Z",
     "distance_nm": 116.9,
     "average_speed_kts": 23.8,
     "max_speed_kts": 31.4,
@@ -1943,7 +1943,7 @@
     "prior_dwell_formatted": "4h 30m",
     "safety_index": 83.5,
     "safety_status": "MODERATE RISK",
-    "ping_count": 305,
+    "ping_count": 306,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -1957,7 +1957,7 @@
     },
     "timestamps": {
       "departure_utc": "2026-10-17T14:30:00Z",
-      "arrival_utc": "2026-10-17T19:52:27Z"
+      "arrival_utc": "2026-10-17T19:56:38Z"
     }
   },
   {
@@ -1976,8 +1976,8 @@
     "distance_nm": 116.8,
     "average_speed_kts": 24.3,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.44,
+    "prior_dwell_formatted": "4h 26m",
     "safety_index": 83.4,
     "safety_status": "MODERATE RISK",
     "ping_count": 249,
@@ -1988,8 +1988,8 @@
       "distance_nm": 116.8,
       "average_speed_kts": 24.3,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.44,
+      "prior_dwell_formatted": "4h 26m",
       "safety_index": 83.4
     },
     "timestamps": {
@@ -2083,7 +2083,7 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-19T03:54:19Z",
-    "arrival_utc": "2026-10-19T09:17:30Z",
+    "arrival_utc": "2026-10-19T09:23:09Z",
     "distance_nm": 116.9,
     "average_speed_kts": 24.0,
     "max_speed_kts": 31.2,
@@ -2091,7 +2091,7 @@
     "prior_dwell_formatted": "4h 30m",
     "safety_index": 82.7,
     "safety_status": "MODERATE RISK",
-    "ping_count": 313,
+    "ping_count": 314,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -2105,7 +2105,7 @@
     },
     "timestamps": {
       "departure_utc": "2026-10-19T03:54:19Z",
-      "arrival_utc": "2026-10-19T09:17:30Z"
+      "arrival_utc": "2026-10-19T09:23:09Z"
     }
   },
   {
@@ -2124,8 +2124,8 @@
     "distance_nm": 116.8,
     "average_speed_kts": 23.7,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.41,
+    "prior_dwell_formatted": "4h 25m",
     "safety_index": 82.9,
     "safety_status": "MODERATE RISK",
     "ping_count": 301,
@@ -2136,8 +2136,8 @@
       "distance_nm": 116.8,
       "average_speed_kts": 23.7,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.41,
+      "prior_dwell_formatted": "4h 25m",
       "safety_index": 82.9
     },
     "timestamps": {
@@ -2194,7 +2194,7 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-20T07:58:10Z",
-    "arrival_utc": "2026-10-20T13:24:52Z",
+    "arrival_utc": "2026-10-20T13:29:08Z",
     "distance_nm": 116.9,
     "average_speed_kts": 24.0,
     "max_speed_kts": 35.0,
@@ -2202,7 +2202,7 @@
     "prior_dwell_formatted": "4h 30m",
     "safety_index": 83.2,
     "safety_status": "MODERATE RISK",
-    "ping_count": 287,
+    "ping_count": 288,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
@@ -2216,7 +2216,7 @@
     },
     "timestamps": {
       "departure_utc": "2026-10-20T07:58:10Z",
-      "arrival_utc": "2026-10-20T13:24:52Z"
+      "arrival_utc": "2026-10-20T13:29:08Z"
     }
   },
   {
@@ -2231,29 +2231,29 @@
     "origin_h3_res8": "8830d9ac4dfffff",
     "destination_h3_res8": "8830c168d9fffff",
     "departure_utc": "2026-10-20T17:19:18Z",
-    "arrival_utc": "2026-10-20T22:42:08Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-20T22:47:54Z",
+    "distance_nm": 116.9,
     "average_speed_kts": 24.0,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.4,
+    "prior_dwell_formatted": "4h 24m",
     "safety_index": 82.7,
     "safety_status": "MODERATE RISK",
-    "ping_count": 285,
+    "ping_count": 286,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 116.9,
       "average_speed_kts": 24.0,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.4,
+      "prior_dwell_formatted": "4h 24m",
       "safety_index": 82.7
     },
     "timestamps": {
       "departure_utc": "2026-10-20T17:19:18Z",
-      "arrival_utc": "2026-10-20T22:42:08Z"
+      "arrival_utc": "2026-10-20T22:47:54Z"
     }
   },
   {
@@ -2268,29 +2268,29 @@
     "origin_h3_res8": "8830c168d9fffff",
     "destination_h3_res8": "8830d9ac4dfffff",
     "departure_utc": "2026-10-21T02:40:45Z",
-    "arrival_utc": "2026-10-21T08:01:19Z",
-    "distance_nm": 116.8,
+    "arrival_utc": "2026-10-21T08:09:59Z",
+    "distance_nm": 117.1,
     "average_speed_kts": 23.8,
     "max_speed_kts": 35.0,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.44,
+    "prior_dwell_formatted": "4h 26m",
     "safety_index": 83.1,
     "safety_status": "MODERATE RISK",
-    "ping_count": 266,
+    "ping_count": 268,
     "status_badge": "ARCHIVED",
     "source_file": "new_camellia_silver.csv",
     "csv_file": "new_camellia_silver.csv",
     "metrics": {
-      "distance_nm": 116.8,
+      "distance_nm": 117.1,
       "average_speed_kts": 23.8,
       "max_speed_kts": 35.0,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.44,
+      "prior_dwell_formatted": "4h 26m",
       "safety_index": 83.1
     },
     "timestamps": {
       "departure_utc": "2026-10-21T02:40:45Z",
-      "arrival_utc": "2026-10-21T08:01:19Z"
+      "arrival_utc": "2026-10-21T08:09:59Z"
     }
   },
   {
@@ -2309,8 +2309,8 @@
     "distance_nm": 116.8,
     "average_speed_kts": 24.0,
     "max_speed_kts": 32.4,
-    "prior_dwell_time_hrs": 4.5,
-    "prior_dwell_formatted": "4h 30m",
+    "prior_dwell_time_hrs": 4.4,
+    "prior_dwell_formatted": "4h 24m",
     "safety_index": 82.8,
     "safety_status": "MODERATE RISK",
     "ping_count": 263,
@@ -2321,8 +2321,8 @@
       "distance_nm": 116.8,
       "average_speed_kts": 24.0,
       "max_speed_kts": 32.4,
-      "prior_dwell_time_hrs": 4.5,
-      "prior_dwell_formatted": "4h 30m",
+      "prior_dwell_time_hrs": 4.4,
+      "prior_dwell_formatted": "4h 24m",
       "safety_index": 82.8
     },
     "timestamps": {
@@ -2342,29 +2342,29 @@
     "origin_h3_res8": "8830c16889fffff",
     "destination_h3_res8": "8830d9ac45fffff",
     "departure_utc": "2026-11-02T17:24:05Z",
-    "arrival_utc": "2026-11-02T22:58:54Z",
-    "distance_nm": 112.9,
+    "arrival_utc": "2026-11-02T23:03:10Z",
+    "distance_nm": 113.0,
     "average_speed_kts": 22.2,
     "max_speed_kts": 35.0,
     "prior_dwell_time_hrs": 0.0,
     "prior_dwell_formatted": "0h 00m",
-    "safety_index": 87.4,
+    "safety_index": 87.2,
     "safety_status": "MODERATE RISK",
-    "ping_count": 224,
+    "ping_count": 225,
     "status_badge": "ARCHIVED",
     "source_file": "newcamellia_multi_silver.csv",
     "csv_file": "newcamellia_multi_silver.csv",
     "metrics": {
-      "distance_nm": 112.9,
+      "distance_nm": 113.0,
       "average_speed_kts": 22.2,
       "max_speed_kts": 35.0,
       "prior_dwell_time_hrs": 0.0,
       "prior_dwell_formatted": "0h 00m",
-      "safety_index": 87.4
+      "safety_index": 87.2
     },
     "timestamps": {
       "departure_utc": "2026-11-02T17:24:05Z",
-      "arrival_utc": "2026-11-02T22:58:54Z"
+      "arrival_utc": "2026-11-02T23:03:10Z"
     }
   },
   {
@@ -2383,8 +2383,8 @@
     "distance_nm": 112.9,
     "average_speed_kts": 22.8,
     "max_speed_kts": 28.8,
-    "prior_dwell_time_hrs": 4.0,
-    "prior_dwell_formatted": "4h 00m",
+    "prior_dwell_time_hrs": 3.92,
+    "prior_dwell_formatted": "3h 55m",
     "safety_index": 86.2,
     "safety_status": "MODERATE RISK",
     "ping_count": 222,
@@ -2395,8 +2395,8 @@
       "distance_nm": 112.9,
       "average_speed_kts": 22.8,
       "max_speed_kts": 28.8,
-      "prior_dwell_time_hrs": 4.0,
-      "prior_dwell_formatted": "4h 00m",
+      "prior_dwell_time_hrs": 3.92,
+      "prior_dwell_formatted": "3h 55m",
       "safety_index": 86.2
     },
     "timestamps": {

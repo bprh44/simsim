@@ -118,6 +118,93 @@
     return smoothed;
   }
 
+  function offsetLatLonNm(lat, lon, bearingDeg, distNm) {
+    const angDist = (distNm * NM_TO_M) / EARTH_RADIUS_M;
+    const brng = (bearingDeg * Math.PI) / 180.0;
+    const lat1 = (lat * Math.PI) / 180.0;
+    const lon1 = (lon * Math.PI) / 180.0;
+    const lat2 = Math.asin(
+      Math.sin(lat1) * Math.cos(angDist) +
+      Math.cos(lat1) * Math.sin(angDist) * Math.cos(brng)
+    );
+    const lon2 = lon1 + Math.atan2(
+      Math.sin(brng) * Math.sin(angDist) * Math.cos(lat1),
+      Math.cos(angDist) - Math.sin(lat1) * Math.sin(lat2)
+    );
+    return [(lat2 * 180.0) / Math.PI, (lon2 * 180.0) / Math.PI];
+  }
+
+  function buildSingleTrackPings(wpts, profile, startDt, cruiseSpeedKts, allowDropouts) {
+    const vesselName = profile.Name || "PACIFIC GLORY 12";
+    const vesselImo = profile.IMO || generateRandomImo();
+    const vesselType = profile.Type || 70;
+    const defaultStatus = profile.Status !== undefined ? profile.Status : 0;
+    const smoothedPath = catmullRomSpline(wpts, 24);
+    const cumDist = [0];
+    let totalDistM = 0;
+    for (let i = 1; i < smoothedPath.length; i++) {
+      totalDistM += haversineDistanceM(
+        smoothedPath[i - 1][0], smoothedPath[i - 1][1],
+        smoothedPath[i][0], smoothedPath[i][1]
+      );
+      cumDist.push(totalDistM);
+    }
+    const harborEaseDistM = Math.min(6000.0, totalDistM * 0.15);
+    const harborSpeedKts = 6.0;
+    let currentDistM = 0;
+    let lastBearing = null;
+    let currentDt = new Date(startDt.getTime());
+    const pings = [];
+
+    while (currentDistM <= totalDistM) {
+      let targetSpeedKts = cruiseSpeedKts;
+      if (currentDistM < harborEaseDistM) {
+        targetSpeedKts = harborSpeedKts + (currentDistM / Math.max(1, harborEaseDistM)) * (cruiseSpeedKts - harborSpeedKts);
+      } else if (totalDistM - currentDistM < harborEaseDistM) {
+        targetSpeedKts = harborSpeedKts + ((totalDistM - currentDistM) / Math.max(1, harborEaseDistM)) * (cruiseSpeedKts - harborSpeedKts);
+      }
+      let segIdx = 0;
+      while (segIdx < cumDist.length - 1 && cumDist[segIdx + 1] < currentDistM) segIdx++;
+      const segDist = Math.max(1.0, cumDist[segIdx + 1] - cumDist[segIdx]);
+      const frac = Math.min(1.0, Math.max(0.0, (currentDistM - cumDist[segIdx]) / segDist));
+      const p0 = smoothedPath[segIdx];
+      const p1 = smoothedPath[Math.min(smoothedPath.length - 1, segIdx + 1)];
+      const lat = p0[0] + frac * (p1[0] - p0[0]);
+      const lon = p0[1] + frac * (p1[1] - p0[1]);
+      const bearing = initialBearingDeg(p0[0], p0[1], p1[0], p1[1]);
+      let rot = 0.0;
+      if (lastBearing !== null) {
+        rot = (((bearing - lastBearing + 540.0) % 360.0) - 180.0) * 2.0;
+      }
+      lastBearing = bearing;
+      const headingOffset = Math.max(-12.0, Math.min(12.0, rot * 0.12));
+      const finalSog = Math.max(0.0, Math.round((targetSpeedKts + (Math.random() - 0.5) * 0.3) * 10) / 10);
+      const finalCog = Math.round(((bearing + (Math.random() - 0.5) * 0.6 + 360.0) % 360.0) * 10) / 10;
+      const finalHdg = Math.round((bearing + headingOffset + (Math.random() - 0.5) * 0.8 + 360.0) % 360.0);
+
+      let pingIntervalS = Math.floor(Math.random() * 26) + 20;
+      if (allowDropouts && Math.random() < 0.03) {
+        pingIntervalS = Math.floor(Math.random() * 271) + 180;
+      }
+      pings.push({
+        DateTime: currentDt.toISOString().replace(".000", ""),
+        LAT: parseFloat(lat.toFixed(6)),
+        LON: parseFloat(lon.toFixed(6)),
+        SOG: finalSog,
+        COG: finalCog,
+        Heading: finalHdg,
+        Name: vesselName,
+        IMO: vesselImo,
+        Type: vesselType,
+        Status: defaultStatus
+      });
+      const speedMps = (targetSpeedKts * NM_TO_M) / 3600.0;
+      currentDistM += Math.max(10.0, speedMps * pingIntervalS);
+      currentDt = new Date(currentDt.getTime() + pingIntervalS * 1000);
+    }
+    return pings;
+  }
+
   // Client Simulation Engine Core
   function simulateTrajectoryClient(options) {
     const waypoints = options.waypoints;
@@ -127,133 +214,163 @@
     const dwellHours = options.port_dwell_hours || 5.0;
     const startDt = options.reference_time ? new Date(options.reference_time) : new Date();
     const allowDropouts = options.dropout_probability > 0;
+    const deceptive = options.deceptive_config || {};
 
     const vesselName = profile.Name || "PACIFIC GLORY 12";
     const vesselImo = profile.IMO || generateRandomImo();
     const vesselType = profile.Type || 70;
-    const defaultStatus = profile.Status !== undefined ? profile.Status : 0;
 
-    const allPings = [];
-    let currentDt = new Date(startDt.getTime());
+    let allPings = [];
+    const overlays = {
+      actual_track: [],
+      spoof_track: [],
+      vessel_b_track: [],
+      dark_segments: [],
+      detour_point: null,
+      behaviors_applied: []
+    };
 
-    for (let leg = 1; leg <= numLegs; leg++) {
-      // Alternate direction on even legs
-      const legWpts = leg % 2 === 1 ? [...waypoints] : [...waypoints].reverse();
-      const smoothedPath = catmullRomSpline(legWpts, 24);
+    if (deceptive.off_corridor_detour && deceptive.off_corridor_detour.enabled) {
+      const offsetNm = Math.max(2, parseFloat(deceptive.off_corridor_detour.offset_nm) || 12);
+      const idleMin = Math.max(32, parseFloat(deceptive.off_corridor_detour.idle_minutes) || 40);
+      const sm = catmullRomSpline(waypoints, 16);
+      const sIdx = Math.floor(sm.length * (0.3 + Math.random() * 0.4));
+      const anchor = sm[sIdx];
+      const nxt = sm[Math.min(sm.length - 1, sIdx + 1)];
+      const brng = initialBearingDeg(anchor[0], anchor[1], nxt[0], nxt[1]);
+      const side = (Math.random() < 0.5 ? -90 : 90) + (Math.random() - 0.5) * 30;
+      const detourPt = offsetLatLonNm(anchor[0], anchor[1], (brng + side + 360) % 360, offsetNm);
+      const wpSplit = Math.max(1, Math.min(waypoints.length - 1, Math.round((sIdx / Math.max(1, sm.length - 1)) * (waypoints.length - 1))));
 
-      // Compute cumulative distances
-      const cumDist = [0];
-      let totalDistM = 0;
-      for (let i = 1; i < smoothedPath.length; i++) {
-        const d = haversineDistanceM(
-          smoothedPath[i - 1][0],
-          smoothedPath[i - 1][1],
-          smoothedPath[i][0],
-          smoothedPath[i][1]
-        );
-        totalDistM += d;
-        cumDist.push(totalDistM);
-      }
-
-      // Build speed profile with harbor easing
-      const harborEaseDistM = Math.min(6000.0, totalDistM * 0.15);
-      const harborSpeedKts = 6.0;
-
-      let currentDistM = 0;
-      let lastBearing = null;
-
-      while (currentDistM <= totalDistM) {
-        // Harbor acceleration / cruising / deceleration
-        let targetSpeedKts = cruiseSpeedKts;
-        if (currentDistM < harborEaseDistM) {
-          const frac = currentDistM / harborEaseDistM;
-          targetSpeedKts = harborSpeedKts + frac * (cruiseSpeedKts - harborSpeedKts);
-        } else if (totalDistM - currentDistM < harborEaseDistM) {
-          const frac = (totalDistM - currentDistM) / harborEaseDistM;
-          targetSpeedKts = harborSpeedKts + frac * (cruiseSpeedKts - harborSpeedKts);
-        }
-
-        // Interpolate coordinate along path
-        let segIdx = 0;
-        while (segIdx < cumDist.length - 1 && cumDist[segIdx + 1] < currentDistM) {
-          segIdx++;
-        }
-        const segDist = Math.max(1.0, cumDist[segIdx + 1] - cumDist[segIdx]);
-        const frac = Math.min(1.0, Math.max(0.0, (currentDistM - cumDist[segIdx]) / segDist));
-
-        const p0 = smoothedPath[segIdx];
-        const p1 = smoothedPath[Math.min(smoothedPath.length - 1, segIdx + 1)];
-        const lat = p0[0] + frac * (p1[0] - p0[0]);
-        const lon = p0[1] + frac * (p1[1] - p0[1]);
-        const bearing = initialBearingDeg(p0[0], p0[1], p1[0], p1[1]);
-
-        // ROT & heading
-        let rot = 0.0;
-        if (lastBearing !== null) {
-          const diff = ((bearing - lastBearing + 540.0) % 360.0) - 180.0;
-          rot = diff * 2.0;
-        }
-        lastBearing = bearing;
-
-        const headingOffset = Math.max(-12.0, Math.min(12.0, rot * 0.12));
-        const sogNoise = (Math.random() - 0.5) * 0.3;
-        const cogNoise = (Math.random() - 0.5) * 0.6;
-        const hdgNoise = (Math.random() - 0.5) * 0.8;
-
-        const finalSog = Math.max(0.0, Math.round((targetSpeedKts + sogNoise) * 10) / 10);
-        const finalCog = Math.round(((bearing + cogNoise + 360.0) % 360.0) * 10) / 10;
-        const finalHdg = Math.round((bearing + headingOffset + hdgNoise + 360.0) % 360.0);
-
-        // Ping interval in seconds (Class A underway: 10 - 60s)
-        let pingIntervalS = Math.floor(Math.random() * (45 - 20 + 1)) + 20;
-        if (allowDropouts && Math.random() < 0.03) {
-          pingIntervalS = Math.floor(Math.random() * (450 - 180 + 1)) + 180;
-        }
-
-        allPings.push({
-          DateTime: currentDt.toISOString().replace(".000", ""),
-          LAT: parseFloat(lat.toFixed(6)),
-          LON: parseFloat(lon.toFixed(6)),
-          SOG: finalSog,
-          COG: finalCog,
-          Heading: finalHdg,
+      const p1 = buildSingleTrackPings([...waypoints.slice(0, wpSplit), detourPt], profile, startDt, cruiseSpeedKts, allowDropouts);
+      let idleCur = new Date(new Date(p1[p1.length - 1].DateTime).getTime() + 30000);
+      const idleEndMs = idleCur.getTime() + idleMin * 60000;
+      const idlePings = [];
+      while (idleCur.getTime() <= idleEndMs) {
+        idlePings.push({
+          DateTime: idleCur.toISOString().replace(".000", ""),
+          LAT: parseFloat((detourPt[0] + (Math.random() - 0.5) * 0.00008).toFixed(6)),
+          LON: parseFloat((detourPt[1] + (Math.random() - 0.5) * 0.00008).toFixed(6)),
+          SOG: 0.2,
+          COG: 180.0,
+          Heading: 180,
           Name: vesselName,
           IMO: vesselImo,
           Type: vesselType,
-          Status: defaultStatus
+          Status: 0,
+          IsAnomaly: true,
+          AnomalyType: "OFFSHORE_LOITERING"
         });
-
-        // Advance simulation step
-        const speedMps = (targetSpeedKts * NM_TO_M) / 3600.0;
-        const stepDistM = speedMps * pingIntervalS;
-        currentDistM += Math.max(10.0, stepDistM);
-        currentDt = new Date(currentDt.getTime() + pingIntervalS * 1000);
+        idleCur = new Date(idleCur.getTime() + 150000);
       }
+      const p2 = buildSingleTrackPings([detourPt, ...waypoints.slice(wpSplit)], profile, idleCur, cruiseSpeedKts, allowDropouts);
+      allPings = [...p1, ...idlePings, ...p2];
+      overlays.detour_point = detourPt;
+      overlays.behaviors_applied.push("OFFSHORE_DETOUR_IDLE");
+    } else {
+      let currentDt = new Date(startDt.getTime());
+      for (let leg = 1; leg <= numLegs; leg++) {
+        const legWpts = leg % 2 === 1 ? [...waypoints] : [...waypoints].reverse();
+        const legPings = buildSingleTrackPings(legWpts, profile, currentDt, cruiseSpeedKts, allowDropouts);
+        allPings.push(...legPings);
+        currentDt = new Date(legPings[legPings.length - 1].DateTime);
 
-      // If multi-leg and not last leg: inject moored pings at dock
-      if (leg < numLegs && dwellHours > 0) {
-        const dwellSeconds = dwellHours * 3600.0;
-        let dwellElapsed = 0.0;
-        const dockCoord = smoothedPath[smoothedPath.length - 1];
-
-        while (dwellElapsed < dwellSeconds) {
-          const dwellStepS = Math.floor(Math.random() * (360 - 180 + 1)) + 180;
-          dwellElapsed += dwellStepS;
-          currentDt = new Date(currentDt.getTime() + dwellStepS * 1000);
-
-          allPings.push({
-            DateTime: currentDt.toISOString().replace(".000", ""),
-            LAT: parseFloat((dockCoord[0] + (Math.random() - 0.5) * 0.0001).toFixed(6)),
-            LON: parseFloat((dockCoord[1] + (Math.random() - 0.5) * 0.0001).toFixed(6)),
-            SOG: Math.round(Math.random() * 0.2 * 10) / 10,
-            COG: Math.round(Math.random() * 360.0 * 10) / 10,
-            Heading: Math.round(Math.random() * 360.0),
-            Name: vesselName,
-            IMO: vesselImo,
-            Type: vesselType,
-            Status: 5 // Moored
-          });
+        if (leg < numLegs && dwellHours > 0) {
+          const dwellSeconds = dwellHours * 3600.0;
+          let dwellElapsed = 0.0;
+          const dockCoord = legWpts[legWpts.length - 1];
+          while (dwellElapsed < dwellSeconds) {
+            const dwellStepS = Math.floor(Math.random() * 181) + 180;
+            dwellElapsed += dwellStepS;
+            currentDt = new Date(currentDt.getTime() + dwellStepS * 1000);
+            allPings.push({
+              DateTime: currentDt.toISOString().replace(".000", ""),
+              LAT: parseFloat((dockCoord[0] + (Math.random() - 0.5) * 0.00008).toFixed(6)),
+              LON: parseFloat((dockCoord[1] + (Math.random() - 0.5) * 0.00008).toFixed(6)),
+              SOG: 0.1,
+              COG: 0.0,
+              Heading: 90,
+              Name: vesselName,
+              IMO: vesselImo,
+              Type: vesselType,
+              Status: 5
+            });
+          }
         }
+      }
+    }
+
+    overlays.actual_track = allPings.map((p) => [p.LAT, p.LON]);
+
+    if (deceptive.spoofing && deceptive.spoofing.enabled && (deceptive.spoofing.spoofed_waypoints || []).length >= 2 && allPings.length >= 6) {
+      const spSm = catmullRomSpline(deceptive.spoofing.spoofed_waypoints, 20);
+      const s0 = Math.max(1, Math.floor(allPings.length * 0.08));
+      const s1 = Math.min(allPings.length - 2, Math.floor(allPings.length * 0.92));
+      for (let i = s0; i <= s1; i++) {
+        const f = (i - s0) / Math.max(1, s1 - s0);
+        const idxS = Math.min(spSm.length - 1, Math.floor(f * (spSm.length - 1)));
+        const nxtS = Math.min(spSm.length - 1, idxS + 1);
+        allPings[i].LAT = parseFloat(spSm[idxS][0].toFixed(6));
+        allPings[i].LON = parseFloat(spSm[idxS][1].toFixed(6));
+        allPings[i].COG = Math.round(initialBearingDeg(spSm[idxS][0], spSm[idxS][1], spSm[nxtS][0], spSm[nxtS][1]) * 10) / 10;
+        allPings[i].IsAnomaly = true;
+        allPings[i].AnomalyType = "GNSS_SPOOFING";
+        overlays.spoof_track.push([allPings[i].LAT, allPings[i].LON]);
+      }
+      overlays.behaviors_applied.push("GNSS_SPOOFING");
+    }
+
+    if (deceptive.dark_gap && deceptive.dark_gap.enabled && allPings.length >= 8) {
+      const minM = Math.max(1, parseFloat(deceptive.dark_gap.min_minutes) || 30);
+      const maxM = Math.max(minM, parseFloat(deceptive.dark_gap.max_minutes) || 90);
+      const gapMs = (minM + Math.random() * (maxM - minM)) * 60000;
+      const tFirst = new Date(allPings[0].DateTime).getTime();
+      const tLast = new Date(allPings[allPings.length - 1].DateTime).getTime();
+      const span = Math.max(1000, tLast - tFirst);
+      let d0 = tFirst + span * 0.25;
+      let d1 = d0 + gapMs;
+      if (gapMs >= span * 0.8) {
+        d0 = new Date(allPings[2].DateTime).getTime();
+        d1 = new Date(allPings[allPings.length - 3].DateTime).getTime();
+      }
+      const kept = [];
+      let prevVis = null;
+      let marked = false;
+      allPings.forEach((p) => {
+        const ep = new Date(p.DateTime).getTime();
+        if (ep > d0 && ep < d1) return;
+        if (ep >= d1 && !marked && prevVis) {
+          p.IsAnomaly = true;
+          p.AnomalyType = "DARK_AIS_GAP";
+          overlays.dark_segments.push([[prevVis.LAT, prevVis.LON], [p.LAT, p.LON]]);
+          marked = true;
+        }
+        kept.push(p);
+        prevVis = p;
+      });
+      if (kept.length >= 4) allPings = kept;
+      overlays.behaviors_applied.push("DARK_AIS_GAP");
+    }
+
+    if (deceptive.identity && deceptive.identity.enabled) {
+      const mode = deceptive.identity.mode || "multiplex";
+      const vbProf = deceptive.identity.vessel_b_profile || { Name: vesselName, IMO: vesselImo, Type: vesselType, Status: 0 };
+      const vbSpeed = vbProf.TypicalCruiseSpeed || cruiseSpeedKts;
+      let vbWpts = deceptive.identity.vessel_b_waypoints || [];
+      if (vbWpts.length < 2) {
+        vbWpts = waypoints.map((w) => offsetLatLonNm(w[0], w[1], 90, 18));
+      }
+      if (mode === "cycling") {
+        const nextDt = new Date(new Date(allPings[allPings.length - 1].DateTime).getTime() + 45000);
+        const bPings = buildSingleTrackPings(vbWpts, vbProf, nextDt, vbSpeed, allowDropouts);
+        bPings.forEach((p) => { p.IsAnomaly = true; p.AnomalyType = "IDENTITY_CYCLING"; p.VesselTrack = "B"; });
+        overlays.vessel_b_track = bPings.map((p) => [p.LAT, p.LON]);
+        allPings.push(...bPings);
+      } else {
+        const bPings = buildSingleTrackPings(vbWpts, vbProf, new Date(startDt.getTime() + 7000), vbSpeed, allowDropouts);
+        bPings.forEach((p) => { p.IsAnomaly = true; p.AnomalyType = "IDENTITY_MULTIPLEXING"; p.VesselTrack = "B"; });
+        overlays.vessel_b_track = bPings.map((p) => [p.LAT, p.LON]);
+        allPings = [...allPings, ...bPings].sort((a, b) => a.DateTime.localeCompare(b.DateTime));
       }
     }
 
@@ -290,7 +407,8 @@
         end_time: allPings[allPings.length - 1].DateTime
       },
       waypoints: waypoints,
-      vessel_profile: profile
+      vessel_profile: profile,
+      overlays: overlays
     };
   }
 

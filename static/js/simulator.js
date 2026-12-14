@@ -11,12 +11,20 @@ let baseTileLayers = {};
 let currentLayerName = "dark";
 
 // State
-let waypoints = []; // [[lat, lon], ...]
+let waypoints = []; // Primary / Actual / Vessel A route [[lat, lon], ...]
+let spoofWaypoints = []; // #3 GNSS Spoofed route [[lat, lon], ...]
+let vesselBWaypoints = []; // #4 Identity Multiplex / Vessel B route [[lat, lon], ...]
+let activeDrawTrack = "primary"; // "primary" | "spoof" | "vesselB"
+
 let waypointMarkers = [];
 let midpointMarkers = [];
+let secondaryMarkers = [];
 let routePolyline = null;
+let spoofRoutePolyline = null;
+let vesselBRoutePolyline = null;
 let smoothedTrackPolyline = null;
 let pingMarkersGroup = null;
+let overlayGraphicsGroup = null;
 
 let drawingMode = "click"; // "click" or "freehand"
 let isFreehandDrawing = false;
@@ -71,12 +79,27 @@ function initMap() {
     opacity: 0.85
   }).addTo(map);
 
+  spoofRoutePolyline = L.polyline([], {
+    color: "#f43f5e",
+    weight: 2.5,
+    dashArray: "5, 5",
+    opacity: 0.9
+  }).addTo(map);
+
+  vesselBRoutePolyline = L.polyline([], {
+    color: "#a855f7",
+    weight: 2.5,
+    dashArray: "5, 5",
+    opacity: 0.9
+  }).addTo(map);
+
   smoothedTrackPolyline = L.polyline([], {
     color: "#00d2ff",
     weight: 3.5,
     opacity: 0.95
   }).addTo(map);
 
+  overlayGraphicsGroup = L.layerGroup().addTo(map);
   pingMarkersGroup = L.layerGroup().addTo(map);
 
   map.on("click", onMapClick);
@@ -258,18 +281,28 @@ async function loadVesselHistory() {
 
 function populateVesselTypeDropdown() {
   const select = document.getElementById("vessel-type-select");
+  const selectB = document.getElementById("vessel-b-type-select");
   if (!select) return;
   select.innerHTML = "";
-  
+  if (selectB) selectB.innerHTML = "";
+
   const sortedKeys = Object.keys(currentVesselSpecs).sort((a, b) => parseInt(a) - parseInt(b));
-  
+
   sortedKeys.forEach(code => {
     const item = currentVesselSpecs[code];
     const opt = document.createElement("option");
     opt.value = code;
-    opt.textContent = `${item.label} (Cruise: ${item.cruise_sog} kts)`;
-    if (code === "70") opt.selected = true; // default cargo
+    opt.textContent = `${item.label}`;
+    if (code === "70") opt.selected = true;
     select.appendChild(opt);
+
+    if (selectB) {
+      const optB = document.createElement("option");
+      optB.value = code;
+      optB.textContent = `${item.label}`;
+      if (code === "70") optB.selected = true;
+      selectB.appendChild(optB);
+    }
   });
 
   select.addEventListener("change", () => {
@@ -278,6 +311,7 @@ function populateVesselTypeDropdown() {
 
   onVesselTypeChanged(70);
   randomizeAllVesselFields();
+  cloneVesselAToB();
 }
 
 function onVesselTypeChanged(typeCode) {
@@ -355,16 +389,117 @@ function setDrawingMode(mode) {
   document.getElementById("btn-mode-click").classList.toggle("active", mode === "click");
   document.getElementById("btn-mode-freehand").classList.toggle("active", mode === "freehand");
 
+  const tipEl = document.getElementById("helper-tip-text");
   if (mode === "freehand") {
     map.dragging.disable();
     document.getElementById("map").style.cursor = "crosshair";
-    document.getElementById("helper-tip-text").textContent = "Freehand Mode: Click & Drag across water to draw path";
+    if (tipEl) tipEl.textContent = "Drag across water to draw path";
   } else {
     map.dragging.enable();
     document.getElementById("map").style.cursor = "";
-    document.getElementById("helper-tip-text").textContent = "Click map to add node, drag markers, or click midpoints (+) to insert";
+    if (tipEl) tipEl.textContent = "Click map to add waypoints, drag markers to adjust";
   }
 }
+
+function getTrackArray(trackKey = activeDrawTrack) {
+  if (trackKey === "spoof") return spoofWaypoints;
+  if (trackKey === "vesselB") return vesselBWaypoints;
+  return waypoints;
+}
+
+function getTrackPolyline(trackKey = activeDrawTrack) {
+  if (trackKey === "spoof") return spoofRoutePolyline;
+  if (trackKey === "vesselB") return vesselBRoutePolyline;
+  return routePolyline;
+}
+
+function setActiveDrawTrack(trackKey) {
+  activeDrawTrack = trackKey || "primary";
+  document.querySelectorAll(".track-draw-btn").forEach(btn => {
+    const isMatch = btn.dataset.track === activeDrawTrack;
+    btn.classList.toggle("active", isMatch);
+    btn.style.borderColor = isMatch
+      ? (activeDrawTrack === "spoof" ? "#f43f5e" : (activeDrawTrack === "vesselB" ? "#a855f7" : "#00e5ff"))
+      : "";
+    btn.style.color = isMatch ? "#ffffff" : "";
+  });
+
+  const titleEl = document.getElementById("waypoints-section-title");
+  if (titleEl) {
+    if (activeDrawTrack === "spoof") {
+      titleEl.textContent = "Waypoints (Spoofed Route)";
+      titleEl.style.color = "#f43f5e";
+    } else if (activeDrawTrack === "vesselB") {
+      titleEl.textContent = "Waypoints (Vessel B Route)";
+      titleEl.style.color = "#a855f7";
+    } else {
+      titleEl.textContent = "Waypoints (Actual / A)";
+      titleEl.style.color = "var(--accent-cyan)";
+    }
+  }
+  renderRoute();
+}
+
+function seedSecondaryTrack(trackKey) {
+  const base = waypoints.length >= 2 ? waypoints : [[35.098, 129.04], [34.4, 129.65], [33.61, 130.4]];
+  const dLat = trackKey === "spoof" ? 0.14 : -0.18;
+  const dLon = trackKey === "spoof" ? 0.18 : -0.15;
+  const seeded = base.map((pt, i) => {
+    if (trackKey === "spoof" && (i === 0 || i === base.length - 1) && base.length > 2) {
+      return [pt[0] + dLat * 0.35, pt[1] + dLon * 0.35];
+    }
+    return [pt[0] + dLat, pt[1] + dLon];
+  });
+  if (trackKey === "spoof") spoofWaypoints = seeded;
+  else if (trackKey === "vesselB") vesselBWaypoints = seeded;
+  setActiveDrawTrack(trackKey);
+}
+
+function clearSpecificTrack(trackKey) {
+  if (trackKey === "spoof") spoofWaypoints = [];
+  else if (trackKey === "vesselB") vesselBWaypoints = [];
+  renderRoute();
+}
+
+function cloneVesselAToB() {
+  const nA = document.getElementById("vessel-name");
+  const iA = document.getElementById("vessel-imo");
+  const tA = document.getElementById("vessel-type-select");
+  const nB = document.getElementById("vessel-b-name");
+  const iB = document.getElementById("vessel-b-imo");
+  const tB = document.getElementById("vessel-b-type-select");
+  if (nB && nA) nB.value = nA.value;
+  if (iB && iA) iB.value = iA.value;
+  if (tB && tA) tB.value = tA.value;
+}
+
+async function randomizeVesselB() {
+  const tB = document.getElementById("vessel-b-type-select");
+  const typeCode = tB ? tB.value : 70;
+  let data = null;
+  try {
+    const res = await fetch(`/api/random_vessel?vessel_type=${typeCode}`);
+    if (res.ok) data = await res.json();
+  } catch (e) {}
+  if (!data && window.AisClientEngine) {
+    data = {
+      Name: window.AisClientEngine.generateRandomName(),
+      IMO: window.AisClientEngine.generateRandomImo()
+    };
+  }
+  if (data) {
+    const nB = document.getElementById("vessel-b-name");
+    const iB = document.getElementById("vessel-b-imo");
+    if (nB) nB.value = data.Name;
+    if (iB) iB.value = data.IMO;
+  }
+}
+
+window.setActiveDrawTrack = setActiveDrawTrack;
+window.seedSecondaryTrack = seedSecondaryTrack;
+window.clearSpecificTrack = clearSpecificTrack;
+window.cloneVesselAToB = cloneVesselAToB;
+window.randomizeVesselB = randomizeVesselB;
 
 function onMapClick(e) {
   if (drawingMode !== "click") return;
@@ -372,50 +507,81 @@ function onMapClick(e) {
 }
 
 function addWaypoint(latlng, refresh = true) {
-  waypoints.push(latlng);
+  getTrackArray().push(latlng);
   if (refresh) renderRoute();
 }
 
 function insertWaypointAt(index, latlng) {
-  waypoints.splice(index, 0, latlng);
+  getTrackArray().splice(index, 0, latlng);
   renderRoute();
 }
 
 function deleteWaypointAt(index) {
-  if (index >= 0 && index < waypoints.length) {
-    waypoints.splice(index, 1);
+  const arr = getTrackArray();
+  if (index >= 0 && index < arr.length) {
+    arr.splice(index, 1);
     renderRoute();
   }
 }
 
 function removeLastWaypoint() {
-  if (waypoints.length > 0) {
-    waypoints.pop();
+  const arr = getTrackArray();
+  if (arr.length > 0) {
+    arr.pop();
     renderRoute();
   }
 }
 
 function clearRoute() {
-  waypoints = [];
+  if (activeDrawTrack === "spoof") spoofWaypoints = [];
+  else if (activeDrawTrack === "vesselB") vesselBWaypoints = [];
+  else waypoints = [];
   renderRoute();
   if (pingMarkersGroup) pingMarkersGroup.clearLayers();
+  if (overlayGraphicsGroup) overlayGraphicsGroup.clearLayers();
   if (smoothedTrackPolyline) smoothedTrackPolyline.setLatLngs([]);
   document.getElementById("hud-dist").textContent = "0.0 NM";
   document.getElementById("hud-time").textContent = "--:--";
   document.getElementById("hud-pings").textContent = "0";
 }
 
+function renderSecondaryTrackMarkers(trackArr, poly, colorHex, labelPrefix, trackKey) {
+  poly.setLatLngs(trackArr);
+  trackArr.forEach((pt, idx) => {
+    const icon = L.divIcon({
+      className: "",
+      html: `<div style="width:12px;height:12px;border-radius:50%;background:${colorHex};border:2px solid #fff;box-shadow:0 0 8px ${colorHex};"></div>`,
+      iconSize: [12, 12],
+      iconAnchor: [6, 6]
+    });
+    const m = L.marker(pt, { icon, draggable: true }).addTo(map);
+    m.on("drag", (e) => {
+      trackArr[idx] = [e.latlng.lat, e.latlng.lng];
+      poly.setLatLngs(trackArr);
+      if (activeDrawTrack === trackKey) updateWaypointTable();
+    });
+    m.on("dragend", () => renderRoute());
+    m.on("contextmenu", (e) => {
+      L.DomEvent.stopPropagation(e);
+      trackArr.splice(idx, 1);
+      renderRoute();
+    });
+    m.bindTooltip(`${labelPrefix} ${idx + 1}: ${pt[0].toFixed(3)}°, ${pt[1].toFixed(3)}° (Right-click to delete)`);
+    secondaryMarkers.push(m);
+  });
+}
+
 function renderRoute() {
-  // Clear old markers and midpoint handles
   waypointMarkers.forEach(m => map.removeLayer(m));
   waypointMarkers = [];
   midpointMarkers.forEach(m => map.removeLayer(m));
   midpointMarkers = [];
+  secondaryMarkers.forEach(m => map.removeLayer(m));
+  secondaryMarkers = [];
 
-  // Update raw polyline
   routePolyline.setLatLngs(waypoints);
 
-  // Render draggable waypoint markers
+  // Render primary track markers
   waypoints.forEach((pt, idx) => {
     const isStart = idx === 0;
     const isEnd = idx === waypoints.length - 1 && waypoints.length > 1;
@@ -439,24 +605,20 @@ function renderRoute() {
       waypoints[idx] = [e.latlng.lat, e.latlng.lng];
       routePolyline.setLatLngs(waypoints);
       updateEstimatedHUD();
-      updateWaypointTable();
+      if (activeDrawTrack === "primary") updateWaypointTable();
     });
 
-    marker.on("dragend", () => {
-      renderRoute();
-    });
-
-    // Right click to delete waypoint
+    marker.on("dragend", () => renderRoute());
     marker.on("contextmenu", (e) => {
       L.DomEvent.stopPropagation(e);
-      deleteWaypointAt(idx);
+      waypoints.splice(idx, 1);
+      renderRoute();
     });
 
     marker.bindTooltip(`WPT ${idx + 1}: ${pt[0].toFixed(3)}°, ${pt[1].toFixed(3)}° (Right-click to delete)`);
     waypointMarkers.push(marker);
 
-    // Render interactive midpoint handle between this and the next waypoint
-    if (idx < waypoints.length - 1) {
+    if (idx < waypoints.length - 1 && activeDrawTrack === "primary") {
       const nextPt = waypoints[idx + 1];
       const midLat = (pt[0] + nextPt[0]) / 2.0;
       const midLon = (pt[1] + nextPt[1]) / 2.0;
@@ -467,21 +629,39 @@ function renderRoute() {
         iconAnchor: [6, 6]
       });
 
-      const midMarker = L.marker([midLat, midLon], {
-        icon: midIcon
-      }).addTo(map);
-
-      midMarker.bindTooltip("Click to insert new waypoint here");
+      const midMarker = L.marker([midLat, midLon], { icon: midIcon }).addTo(map);
+      midMarker.bindTooltip("Click to insert waypoint");
       midMarker.on("click", (e) => {
         L.DomEvent.stopPropagation(e);
-        insertWaypointAt(idx + 1, [midLat, midLon]);
+        waypoints.splice(idx + 1, 0, [midLat, midLon]);
+        renderRoute();
       });
-
       midpointMarkers.push(midMarker);
     }
   });
 
-  document.getElementById("waypoint-count-text").textContent = `${waypoints.length} waypoints`;
+  // Render Spoofed Route (#3) and Vessel B Route (#4) when active
+  const spoofOn = document.getElementById("cb-anom-spoof")?.checked;
+  if (spoofOn && spoofWaypoints.length) {
+    renderSecondaryTrackMarkers(spoofWaypoints, spoofRoutePolyline, "#f43f5e", "SPOOF", "spoof");
+  } else if (spoofRoutePolyline) {
+    spoofRoutePolyline.setLatLngs([]);
+  }
+
+  const identOn = document.getElementById("cb-anom-identity")?.checked;
+  if (identOn && vesselBWaypoints.length) {
+    renderSecondaryTrackMarkers(vesselBWaypoints, vesselBRoutePolyline, "#a855f7", "VESSEL B", "vesselB");
+  } else if (vesselBRoutePolyline) {
+    vesselBRoutePolyline.setLatLngs([]);
+  }
+
+  const spCnt = document.getElementById("spoof-wpt-count");
+  if (spCnt) spCnt.textContent = `Spoofed: ${spoofWaypoints.length} pts`;
+  const vbCnt = document.getElementById("vesselb-wpt-count");
+  if (vbCnt) vbCnt.textContent = `Route B: ${vesselBWaypoints.length} pts`;
+
+  const activeArr = getTrackArray();
+  document.getElementById("waypoint-count-text").textContent = `${activeArr.length} waypoints`;
   document.getElementById("btn-simulate").disabled = waypoints.length < 2;
 
   updateWaypointTable();
@@ -492,25 +672,24 @@ function updateWaypointTable() {
   const tbody = document.getElementById("wpt-table-body");
   if (!tbody) return;
 
-  if (waypoints.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 12px;">No waypoints defined</td></tr>`;
+  const activeArr = getTrackArray();
+  if (activeArr.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 12px;">Click map to draw route</td></tr>`;
     return;
   }
 
   tbody.innerHTML = "";
-  let cumNM = 0.0;
+  const accentColor = activeDrawTrack === "spoof" ? "#f43f5e" : (activeDrawTrack === "vesselB" ? "#a855f7" : "var(--accent-cyan)");
 
-  waypoints.forEach((pt, idx) => {
+  activeArr.forEach((pt, idx) => {
     let segNM = 0.0;
     let cogDeg = "--";
 
     if (idx > 0) {
-      const prev = waypoints[idx - 1];
+      const prev = activeArr[idx - 1];
       const m = map.distance(prev, pt);
       segNM = m / 1852.0;
-      cumNM += segNM;
 
-      // Bearing
       const lat1 = prev[0] * Math.PI / 180.0;
       const lat2 = pt[0] * Math.PI / 180.0;
       const dLon = (pt[1] - prev[1]) * Math.PI / 180.0;
@@ -522,7 +701,7 @@ function updateWaypointTable() {
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td style="color: var(--accent-cyan); font-weight: bold;">${idx + 1}</td>
+      <td style="color: ${accentColor}; font-weight: bold;">${idx + 1}</td>
       <td>${pt[0].toFixed(3)}°, ${pt[1].toFixed(3)}°</td>
       <td>${segNM > 0 ? segNM.toFixed(1) + ' NM' : 'Start'}</td>
       <td>${cogDeg}</td>
@@ -551,7 +730,7 @@ function onMouseMoveFreehand(e) {
   const lastPt = freehandRawPoints[freehandRawPoints.length - 1];
   if (!lastPt || map.distance(latlng, lastPt) > 5000) {
     freehandRawPoints.push([latlng.lat, latlng.lng]);
-    routePolyline.setLatLngs(freehandRawPoints);
+    getTrackPolyline().setLatLngs(freehandRawPoints);
   }
 }
 
@@ -559,8 +738,10 @@ function onMouseUpFreehand() {
   if (!isFreehandDrawing) return;
   isFreehandDrawing = false;
   if (freehandRawPoints.length >= 2) {
-    const simplified = simplifyPath(freehandRawPoints, 0.05);
-    waypoints = simplified.slice(0, 30);
+    const simplified = simplifyPath(freehandRawPoints, 0.05).slice(0, 30);
+    if (activeDrawTrack === "spoof") spoofWaypoints = simplified;
+    else if (activeDrawTrack === "vesselB") vesselBWaypoints = simplified;
+    else waypoints = simplified;
     renderRoute();
   }
   setDrawingMode("click");
@@ -730,6 +911,48 @@ async function executeSimulation() {
     };
   }
 
+  // 4 Deceptive / Anomalous Behavior Configurations
+  const darkEnabled = document.getElementById("cb-anom-dark")?.checked || false;
+  const spoofEnabled = document.getElementById("cb-anom-spoof")?.checked || false;
+  const identEnabled = document.getElementById("cb-anom-identity")?.checked || false;
+  const detourEnabled = document.getElementById("cb-anom-detour")?.checked || false;
+
+  if (spoofEnabled && spoofWaypoints.length < 2) {
+    alert("Coordinate Spoofing is enabled: switch to 'Spoofed Route' (or click 'Seed Offset') to define at least 2 spoofed waypoints.");
+    btn.disabled = false;
+    btn.innerHTML = `<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> <span id="btn-simulate-text">Generate &amp; Ingest AIS</span>`;
+    return;
+  }
+
+  const deceptiveConfig = {
+    dark_gap: {
+      enabled: darkEnabled,
+      min_minutes: parseFloat(document.getElementById("dark-min-minutes")?.value) || 30,
+      max_minutes: parseFloat(document.getElementById("dark-max-minutes")?.value) || 90
+    },
+    spoofing: {
+      enabled: spoofEnabled,
+      spoofed_waypoints: spoofWaypoints
+    },
+    identity: {
+      enabled: identEnabled,
+      mode: document.getElementById("identity-mode-select")?.value || "multiplex",
+      vessel_b_waypoints: vesselBWaypoints,
+      vessel_b_profile: {
+        Name: (document.getElementById("vessel-b-name")?.value || "").trim() || vesselName,
+        IMO: (document.getElementById("vessel-b-imo")?.value || "").trim() || imo,
+        Type: parseInt(document.getElementById("vessel-b-type-select")?.value) || vesselType,
+        Status: parseInt(document.getElementById("vessel-b-status-select")?.value) || 0,
+        TypicalCruiseSpeed: parseFloat(document.getElementById("vessel-b-speed")?.value) || desiredSpeed
+      }
+    },
+    off_corridor_detour: {
+      enabled: detourEnabled,
+      offset_nm: parseFloat(document.getElementById("detour-offset-nm")?.value) || 12,
+      idle_minutes: parseFloat(document.getElementById("detour-idle-minutes")?.value) || 40
+    }
+  };
+
   const payload = {
     waypoints: waypoints,
     vessel_profile: {
@@ -746,6 +969,7 @@ async function executeSimulation() {
     desired_speed_knots: desiredSpeed,
     allow_open_sea_boost: allowOpenSea,
     anomaly_config: anomalyConfig,
+    deceptive_config: deceptiveConfig,
     min_ping_gap_s: 15,
     max_ping_gap_s: 120,
     max_dropout_gap_s: 600,
@@ -801,19 +1025,65 @@ function renderSimulationResults(result) {
   if (!pings || pings.length === 0) return;
 
   pingMarkersGroup.clearLayers();
+  if (overlayGraphicsGroup) overlayGraphicsGroup.clearLayers();
 
-  // Draw smoothed track
-  const trackCoords = pings.map(p => [p.LAT, p.LON]);
-  smoothedTrackPolyline.setLatLngs(trackCoords);
+  const ov = result.overlays || {};
+
+  // Separate primary vs Vessel B broadcast tracks so interleaved multiplex pings don't draw zig-zag lines across the map
+  const trackAPings = pings.filter(p => p.VesselTrack !== "B");
+  const trackBPings = pings.filter(p => p.VesselTrack === "B");
+
+  smoothedTrackPolyline.setLatLngs(trackAPings.map(p => [p.LAT, p.LON]));
+
+  if (trackBPings.length >= 2 && overlayGraphicsGroup) {
+    L.polyline(trackBPings.map(p => [p.LAT, p.LON]), {
+      color: "#a855f7",
+      weight: 3,
+      opacity: 0.9
+    }).bindTooltip("Vessel B Broadcast Track").addTo(overlayGraphicsGroup);
+  }
+
+  // If GNSS spoofing was applied, render the true physical track as a ghosted emerald reference path
+  if (ov.spoof_track && ov.spoof_track.length > 0 && ov.actual_track && ov.actual_track.length > 1 && overlayGraphicsGroup) {
+    L.polyline(ov.actual_track, {
+      color: "#10b981",
+      weight: 2.5,
+      dashArray: "7, 5",
+      opacity: 0.85
+    }).bindTooltip("Actual Physical Hull Route (Unbroadcast)").addTo(overlayGraphicsGroup);
+  }
+
+  // Render Dark AIS Blackout Gap segments
+  if (ov.dark_segments && ov.dark_segments.length > 0 && overlayGraphicsGroup) {
+    ov.dark_segments.forEach(seg => {
+      L.polyline(seg, {
+        color: "#ef4444",
+        weight: 3.5,
+        dashArray: "4, 8",
+        opacity: 0.95
+      }).bindTooltip("Dark AIS Blackout Gap (Transponder Off)").addTo(overlayGraphicsGroup);
+    });
+  }
+
+  // Render Offshore Non-Port IDLE Detour Beacon
+  if (ov.detour_point && overlayGraphicsGroup) {
+    L.circleMarker(ov.detour_point, {
+      radius: 11,
+      color: "#f59e0b",
+      fillColor: "#ef4444",
+      fillOpacity: 0.35,
+      weight: 2.5
+    }).bindTooltip(`Off-Corridor IDLE Stop (${ov.detour_point[0].toFixed(3)}°, ${ov.detour_point[1].toFixed(3)}°)`).addTo(overlayGraphicsGroup);
+  }
 
   // Render AIS Pings with SOG Color Scale and Anomaly Ring
-  pings.forEach((ping, idx) => {
-    const color = getSogColor(ping.SOG);
+  pings.forEach((ping) => {
+    const color = ping.VesselTrack === "B" ? "#a855f7" : getSogColor(ping.SOG);
     const isAnomaly = ping.IsAnomaly === true;
 
     const circle = L.circleMarker([ping.LAT, ping.LON], {
-      radius: isAnomaly ? 6 : (ping.Status === 5 ? 3 : 4),
-      fillColor: isAnomaly ? "#f59e0b" : color,
+      radius: isAnomaly ? 5.5 : (ping.Status === 5 ? 3 : 4),
+      fillColor: isAnomaly ? (ping.AnomalyType === "GNSS_SPOOFING" ? "#f43f5e" : (ping.VesselTrack === "B" ? "#a855f7" : "#f59e0b")) : color,
       color: isAnomaly ? "#ef4444" : "#ffffff",
       weight: isAnomaly ? 2 : 1,
       opacity: 0.95,
@@ -822,10 +1092,10 @@ function renderSimulationResults(result) {
 
     circle.bindTooltip(`
       <div style="font-family: monospace; font-size: 11px;">
-        <strong>${ping.Name || ping.VesselName}</strong> (${ping.IMO || 'No IMO'})<br/>
+        <strong>${ping.Name || ping.VesselName}</strong> (${ping.IMO || 'No IMO'})${ping.AnomalyType ? ` <span style="color:#f87171;">[${ping.AnomalyType}]</span>` : ''}<br/>
         Type: ${ping.Type || ping.VesselType} • Status: ${ping.Status}<br/>
         Time: ${ping.DateTime || ping.BaseDateTime}<br/>
-        SOG: ${ping.SOG.toFixed(1)} kts | COG: ${ping.COG.toFixed(1)}° | Heading: ${ping.Heading.toFixed(0)}°<br/>
+        SOG: ${ping.SOG.toFixed(1)} kts | COG: ${ping.COG.toFixed(1)}° | HDG: ${ping.Heading.toFixed(0)}°<br/>
         LAT: ${ping.LAT.toFixed(4)} | LON: ${ping.LON.toFixed(4)}
       </div>
     `);
@@ -835,8 +1105,9 @@ function renderSimulationResults(result) {
 
   document.getElementById("hud-dist").textContent = `${result.stats.total_nm} NM`;
   document.getElementById("hud-pings").textContent = `${result.stats.ping_count}`;
-  document.getElementById("hud-speed").textContent = `${result.stats.avg_sog} kts (Peak: ${result.stats.max_sog})`;
+  document.getElementById("hud-speed").textContent = `${result.stats.avg_sog} kts`;
 
+  loadVesselHistory();
   showResultModal(result);
 }
 
@@ -853,7 +1124,10 @@ function showResultModal(result) {
   document.getElementById("res-pings").textContent = `${result.stats.ping_count}`;
   document.getElementById("res-avg-sog").textContent = `${result.stats.avg_sog} kts`;
   document.getElementById("res-max-sog").textContent = `${result.stats.max_sog} kts`;
-  document.getElementById("res-filename").textContent = result.csv_filename;
+  const rawDisplay = result.raw_path || `data/raw/${result.csv_filename}`;
+  document.getElementById("res-filename").textContent = result.pipeline_ingested && result.silver_path
+    ? `${rawDisplay} → ${result.silver_path}`
+    : rawDisplay;
 
   const btnDl = document.getElementById("btn-download-csv");
   btnDl.onclick = () => {
@@ -865,7 +1139,10 @@ function showResultModal(result) {
   };
 
   const btnViewer = document.getElementById("btn-open-viewer");
-  btnViewer.onclick = () => window.open(`viewer.html?file=${encodeURIComponent(result.csv_filename)}`, "_blank");
+  const viewerTargetFile = result.silver_path || result.raw_path || result.csv_filename;
+  btnViewer.onclick = () => {
+    window.location.href = `viewer.html?file=${encodeURIComponent(viewerTargetFile)}`;
+  };
 
   // Sample preview table
   const tbody = document.getElementById("sample-tbody");
@@ -1001,6 +1278,38 @@ function initFormControls() {
   if (btnReverse) {
     btnReverse.addEventListener("click", reverseRoute);
   }
+
+  // 4 Deceptive Behavior Card Toggles
+  const bindDeceptiveToggle = (cbId, panelId, cardId, onToggle) => {
+    const cb = document.getElementById(cbId);
+    const panel = document.getElementById(panelId);
+    const card = document.getElementById(cardId);
+    if (!cb || !panel) return;
+    cb.addEventListener("change", () => {
+      panel.style.display = cb.checked ? "block" : "none";
+      if (card) card.classList.toggle("active", cb.checked);
+      if (onToggle) onToggle(cb.checked);
+      renderRoute();
+    });
+  };
+
+  bindDeceptiveToggle("cb-anom-dark", "panel-anom-dark", "card-anom-dark");
+  bindDeceptiveToggle("cb-anom-spoof", "panel-anom-spoof", "card-anom-spoof", (checked) => {
+    if (checked && spoofWaypoints.length === 0) {
+      seedSecondaryTrack("spoof");
+    } else if (!checked && activeDrawTrack === "spoof") {
+      setActiveDrawTrack("primary");
+    }
+  });
+  bindDeceptiveToggle("cb-anom-identity", "panel-anom-identity", "card-anom-identity", (checked) => {
+    if (checked) {
+      cloneVesselAToB();
+      if (vesselBWaypoints.length === 0) seedSecondaryTrack("vesselB");
+    } else if (!checked && activeDrawTrack === "vesselB") {
+      setActiveDrawTrack("primary");
+    }
+  });
+  bindDeceptiveToggle("cb-anom-detour", "panel-anom-detour", "card-anom-detour");
 }
 
 function initDrawingTools() {
