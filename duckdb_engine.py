@@ -288,9 +288,12 @@ def init_lakehouse_schema():
         """)
 
         # 4. Gold Corridor KPIs, Fleet Snapshot, Anomalies, and zero-copy gold_voyages View
+        for stmt in ("DROP VIEW IF EXISTS gold_voyages;", "DROP TABLE IF EXISTS gold_voyages;"):
+            try:
+                con.execute(stmt)
+            except Exception:
+                pass
         con.execute("""
-            DROP TABLE IF EXISTS gold_voyages;
-            DROP VIEW IF EXISTS gold_voyages;
             CREATE VIEW gold_voyages AS SELECT * FROM silver_voyages;
 
             DROP TABLE IF EXISTS gold_corridor_kpis;
@@ -359,6 +362,25 @@ def init_lakehouse_schema():
                 color VARCHAR,
                 PRIMARY KEY (state_key, next_cell)
             );
+        """)
+
+        # 6. Gold Standardized Analytic Envelope (Phase 2 Pluggable Gold Analytics Contract)
+        con.execute("""
+            DROP TABLE IF EXISTS gold_analytic_events;
+            CREATE TABLE gold_analytic_events (
+                analytic_type VARCHAR,
+                entity_key VARCHAR,
+                event_utc TIMESTAMP,
+                lat DOUBLE,
+                lon DOUBLE,
+                h3_res8 VARCHAR,
+                severity VARCHAR,
+                label VARCHAR,
+                metric_value DOUBLE,
+                payload_json VARCHAR,
+                PRIMARY KEY (analytic_type, entity_key)
+            );
+            CREATE INDEX IF NOT EXISTS idx_gold_analytic_type_utc ON gold_analytic_events (analytic_type, event_utc);
         """)
     finally:
         con.close()
@@ -750,6 +772,7 @@ def enrich_silver_and_gold():
         con.execute("TRUNCATE gold_fleet_state;")
         con.execute("TRUNCATE gold_anomalies;")
         con.execute("TRUNCATE gold_markov_transitions;")
+        con.execute("TRUNCATE gold_analytic_events;")
 
         all_voyages: List[Dict[str, Any]] = []
         all_h3_sequences: List[List[str]] = []
@@ -1279,10 +1302,94 @@ def enrich_silver_and_gold():
                 "voyages_evaluated": len(all_voyages)
             }, fp, indent=2)
 
+        # Populate Standardized Gold Analytic Envelope (`gold_analytic_events`)
+        corridor_event_sources = _fetchall_dicts(con, """
+            WITH corridor_rep AS (
+                SELECT
+                    sv.origin_port,
+                    sv.destination_port,
+                    MAX(COALESCE(sv.arrival_utc, sv.departure_utc)) AS latest_utc,
+                    (ARRAY_AGG(sv.origin_h3_res8 ORDER BY sv.departure_utc DESC, sv.global_voyage_id ASC))[1] AS rep_origin_h3,
+                    (ARRAY_AGG(sk.LAT ORDER BY sv.departure_utc DESC, sv.global_voyage_id ASC, sk.DateTime ASC))[1] AS rep_lat,
+                    (ARRAY_AGG(sk.LON ORDER BY sv.departure_utc DESC, sv.global_voyage_id ASC, sk.DateTime ASC))[1] AS rep_lon,
+                    (ARRAY_AGG(sk.h3_res8 ORDER BY sv.departure_utc DESC, sv.global_voyage_id ASC, sk.DateTime ASC))[1] AS rep_sk_h3
+                FROM silver_voyages sv
+                LEFT JOIN silver_kinematics sk
+                  ON sk.global_voyage_id = sv.global_voyage_id
+                GROUP BY sv.origin_port, sv.destination_port
+            )
+            SELECT
+                k.origin_port,
+                k.destination_port,
+                k.voyage_count,
+                k.unique_vessels,
+                k.total_distance_nm,
+                k.avg_distance_nm,
+                k.avg_speed_kts,
+                k.avg_prior_dwell_hrs,
+                k.avg_safety_index,
+                r.latest_utc,
+                r.rep_lat,
+                r.rep_lon,
+                COALESCE(r.rep_sk_h3, r.rep_origin_h3) AS rep_h3
+            FROM gold_corridor_kpis k
+            LEFT JOIN corridor_rep r
+              ON k.origin_port = r.origin_port
+             AND k.destination_port = r.destination_port
+            ORDER BY k.voyage_count DESC, k.origin_port ASC, k.destination_port ASC;
+        """)
+
+        analytic_event_rows = []
+        for row in corridor_event_sources:
+            orig_port = row["origin_port"]
+            dest_port = row["destination_port"]
+            entity_key = f"{orig_port} -> {dest_port}"
+            rep_h3 = row.get("rep_h3") or ""
+            rep_lat = row.get("rep_lat")
+            rep_lon = row.get("rep_lon")
+            if (rep_lat is None or rep_lon is None) and rep_h3:
+                try:
+                    rep_lat, rep_lon = h3.cell_to_latlng(rep_h3)
+                except Exception:
+                    rep_lat, rep_lon = None, None
+            lat_val = round(float(rep_lat), 6) if rep_lat is not None else None
+            lon_val = round(float(rep_lon), 6) if rep_lon is not None else None
+
+            payload = {
+                "origin_port": orig_port,
+                "destination_port": dest_port,
+                "voyage_count": int(row["voyage_count"]),
+                "unique_vessels": int(row["unique_vessels"]),
+                "total_distance_nm": float(row["total_distance_nm"]),
+                "avg_distance_nm": float(row["avg_distance_nm"]),
+                "avg_speed_kts": float(row["avg_speed_kts"]),
+                "avg_prior_dwell_hrs": float(row["avg_prior_dwell_hrs"]),
+                "avg_safety_index": float(row["avg_safety_index"]),
+            }
+            analytic_event_rows.append((
+                "corridor_summary",
+                entity_key,
+                row.get("latest_utc"),
+                lat_val,
+                lon_val,
+                rep_h3,
+                "INFO",
+                entity_key,
+                float(row["voyage_count"]),
+                json.dumps(payload),
+            ))
+
+        if analytic_event_rows:
+            con.executemany(
+                "INSERT INTO gold_analytic_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
+                analytic_event_rows
+            )
+
         print(
             f"[DUCKDB] Pipeline Complete: {len(all_voyages)} Silver voyages, "
             f"{len(fleet_insert_rows)} active fleet vessels, "
-            f"{len(anomaly_rows)} anomalies, {len(markov_counts)} Markov states."
+            f"{len(anomaly_rows)} anomalies, {len(markov_counts)} Markov states, "
+            f"{len(analytic_event_rows)} Gold analytic events."
         )
     finally:
         con.close()
@@ -1297,6 +1404,7 @@ def query_lakehouse_status() -> Dict[str, Any]:
         silver_voyages_count = con.execute("SELECT count(*) FROM silver_voyages;").fetchone()[0]
         corridors_count = con.execute("SELECT count(*) FROM gold_corridor_kpis;").fetchone()[0]
         anomalies_count = con.execute("SELECT count(*) FROM gold_anomalies;").fetchone()[0]
+        analytic_events_count = con.execute("SELECT count(*) FROM gold_analytic_events;").fetchone()[0]
         vessels_count = con.execute("SELECT count(DISTINCT IMO) FROM bronze_telemetry;").fetchone()[0]
         idle_pings_count = con.execute("SELECT count(*) FROM silver_kinematics WHERE is_idle = TRUE;").fetchone()[0]
         markov_states_count = con.execute("SELECT count(DISTINCT state_key) FROM gold_markov_transitions;").fetchone()[0]
@@ -1325,6 +1433,7 @@ def query_lakehouse_status() -> Dict[str, Any]:
                 "silver_voyages": silver_voyages_count,
                 "gold_corridors": corridors_count,
                 "gold_anomalies": anomalies_count,
+                "gold_analytic_events": analytic_events_count,
                 "markov_sequences": markov_states_count
             }
         }
@@ -1469,6 +1578,402 @@ def query_corridor_kpis() -> List[Dict[str, Any]]:
         return _fetchall_dicts(con, """
             SELECT * FROM gold_corridor_kpis ORDER BY voyage_count DESC;
         """)
+    except Exception:
+        return []
+    finally:
+        con.close()
+
+
+def query_gold_analytics_catalog() -> List[Dict[str, Any]]:
+    """Returns catalog of Gold analytic streams in gold_analytic_events."""
+    con = get_connection(read_only=True)
+    try:
+        return _fetchall_dicts(con, """
+            SELECT
+                analytic_type,
+                COUNT(*)::INTEGER AS row_count,
+                strftime(MAX(event_utc), '%Y-%m-%dT%H:%M:%SZ') AS latest_utc
+            FROM gold_analytic_events
+            GROUP BY analytic_type
+            ORDER BY analytic_type ASC;
+        """)
+    except Exception:
+        return []
+    finally:
+        con.close()
+
+
+def query_gold_analytic_page(
+    analytic_type: str,
+    entity_key: Optional[str] = None,
+    limit: int = 50,
+    offset: int = 0
+) -> Dict[str, Any]:
+    """Returns a paginated slice of standardized Gold analytic events for an analytic_type."""
+    safe_limit = max(1, min(1000, int(limit)))
+    safe_offset = max(0, int(offset))
+    con = get_connection(read_only=True)
+    try:
+        clauses = ["analytic_type = ?"]
+        params: List[Any] = [analytic_type]
+        if entity_key is not None and str(entity_key).strip() != "":
+            clauses.append("entity_key = ?")
+            params.append(str(entity_key).strip())
+        where_sql = f"WHERE {' AND '.join(clauses)}"
+
+        total_row = con.execute(
+            f"SELECT COUNT(*)::INTEGER FROM gold_analytic_events {where_sql};",
+            params
+        ).fetchone()
+        total = int(total_row[0]) if total_row else 0
+
+        items = _fetchall_dicts(con, f"""
+            SELECT
+                analytic_type,
+                entity_key,
+                strftime(event_utc, '%Y-%m-%dT%H:%M:%SZ') AS event_utc,
+                lat,
+                lon,
+                h3_res8,
+                severity,
+                label,
+                metric_value,
+                payload_json
+            FROM gold_analytic_events
+            {where_sql}
+            ORDER BY metric_value DESC NULLS LAST, event_utc DESC NULLS LAST, entity_key ASC
+            LIMIT ? OFFSET ?;
+        """, params + [safe_limit, safe_offset])
+
+        for item in items:
+            raw_payload = item.get("payload_json")
+            try:
+                item["payload"] = json.loads(raw_payload) if raw_payload else {}
+            except Exception:
+                item["payload"] = {}
+
+        return {
+            "total": total,
+            "limit": safe_limit,
+            "offset": safe_offset,
+            "items": items
+        }
+    except Exception:
+        return {"total": 0, "limit": safe_limit, "offset": safe_offset, "items": []}
+    finally:
+        con.close()
+
+
+def aggregate_gold_analytic(
+    analytic_type: str,
+    entity_key: Optional[str] = None
+) -> Dict[str, Any]:
+    """Returns aggregated summary metrics for a Gold analytic_type (optionally filtered by entity_key)."""
+    con = get_connection(read_only=True)
+    try:
+        clauses = ["analytic_type = ?"]
+        params: List[Any] = [analytic_type]
+        if entity_key is not None and str(entity_key).strip() != "":
+            clauses.append("entity_key = ?")
+            params.append(str(entity_key).strip())
+        where_sql = f"WHERE {' AND '.join(clauses)}"
+
+        row = con.execute(f"""
+            SELECT
+                COUNT(*)::INTEGER AS total_rows,
+                COUNT(DISTINCT entity_key)::INTEGER AS distinct_entities,
+                COALESCE(SUM(metric_value), 0.0) AS sum_metric,
+                COALESCE(AVG(metric_value), 0.0) AS avg_metric,
+                strftime(MAX(event_utc), '%Y-%m-%dT%H:%M:%SZ') AS latest_utc
+            FROM gold_analytic_events
+            {where_sql};
+        """, params).fetchone()
+
+        return {
+            "analytic_type": analytic_type,
+            "total_rows": int(row[0] or 0) if row else 0,
+            "distinct_entities": int(row[1] or 0) if row else 0,
+            "sum_metric": round(float(row[2] or 0.0), 4) if row else 0.0,
+            "avg_metric": round(float(row[3] or 0.0), 4) if row else 0.0,
+            "latest_utc": row[4] if row else None
+        }
+    except Exception:
+        return {
+            "analytic_type": analytic_type,
+            "total_rows": 0,
+            "distinct_entities": 0,
+            "sum_metric": 0.0,
+            "avg_metric": 0.0,
+            "latest_utc": None
+        }
+    finally:
+        con.close()
+
+
+def query_fleet_page(
+    q: Optional[str] = None,
+    status: Optional[str] = None,
+    limit: int = 50,
+    offset: int = 0
+) -> Dict[str, Any]:
+    """Returns paginated fleet vessels from gold_fleet_state with search and status filters."""
+    safe_limit = max(1, min(1000, int(limit)))
+    safe_offset = max(0, int(offset))
+    con = get_connection(read_only=True)
+    try:
+        clauses: List[str] = []
+        params: List[Any] = []
+
+        if q is not None and str(q).strip() != "":
+            q_like = f"%{str(q).strip().lower()}%"
+            clauses.append(
+                "(LOWER(vessel) LIKE ? OR LOWER(imo) LIKE ? OR LOWER(mmsi) LIKE ? "
+                "OR LOWER(COALESCE(h3_res8, '')) LIKE ? OR LOWER(COALESCE(source_file, '')) LIKE ?)"
+            )
+            params.extend([q_like, q_like, q_like, q_like, q_like])
+
+        if status is not None and str(status).strip() != "" and str(status).strip().lower() != "all":
+            st_low = str(status).strip().lower()
+            if st_low in ("underway", "underway using engine"):
+                clauses.append("(NOT is_idle AND LOWER(status) LIKE '%underway%')")
+            elif st_low in ("moored", "idle", "moored / idle"):
+                clauses.append("(is_idle = TRUE OR LOWER(status) LIKE '%moored%' OR LOWER(status) LIKE '%idle%')")
+            else:
+                clauses.append("LOWER(status) LIKE ?")
+                params.append(f"%{st_low}%")
+
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+
+        total_row = con.execute(
+            f"SELECT COUNT(*)::INTEGER FROM gold_fleet_state {where_sql};",
+            params
+        ).fetchone()
+        total = int(total_row[0]) if total_row else 0
+
+        items = _fetchall_dicts(con, f"""
+            SELECT
+                imo,
+                vessel,
+                mmsi,
+                vessel_type,
+                strftime(last_seen_utc, '%Y-%m-%dT%H:%M:%SZ') AS last_seen_utc,
+                lat,
+                lon,
+                sog,
+                cog,
+                calc_speed_kts,
+                calc_heading_deg,
+                calc_accel_kts_min,
+                h3_res8,
+                motion_state,
+                is_idle,
+                status,
+                voyage_id,
+                source_file
+            FROM gold_fleet_state
+            {where_sql}
+            ORDER BY last_seen_utc DESC, imo ASC
+            LIMIT ? OFFSET ?;
+        """, params + [safe_limit, safe_offset])
+
+        for item in items:
+            lat_v = float(item.get("lat") or 0.0)
+            lon_v = float(item.get("lon") or 0.0)
+            v_type = int(item.get("vessel_type") or 0)
+            item["zone_name"] = resolve_port_name(lat_v, lon_v)
+            item["type_label"] = "Ro-Pax Ferry" if v_type == 60 else "Commercial Vessel"
+
+        return {
+            "total": total,
+            "limit": safe_limit,
+            "offset": safe_offset,
+            "items": items
+        }
+    except Exception:
+        return {"total": 0, "limit": safe_limit, "offset": safe_offset, "items": []}
+    finally:
+        con.close()
+
+
+def aggregate_fleet() -> Dict[str, Any]:
+    """Returns fleet-wide aggregate KPIs from gold_fleet_state."""
+    con = get_connection(read_only=True)
+    try:
+        row = con.execute("""
+            SELECT
+                COUNT(*)::INTEGER AS total_vessels,
+                COALESCE(SUM(CASE WHEN NOT is_idle AND LOWER(status) LIKE '%underway%' THEN 1 ELSE 0 END), 0)::INTEGER AS underway_vessels,
+                COALESCE(SUM(CASE WHEN is_idle OR LOWER(status) LIKE '%moored%' OR LOWER(status) LIKE '%idle%' THEN 1 ELSE 0 END), 0)::INTEGER AS moored_vessels,
+                COUNT(DISTINCT h3_res8)::INTEGER AS h3_cells_occupied,
+                strftime(MAX(last_seen_utc), '%Y-%m-%dT%H:%M:%SZ') AS latest_utc
+            FROM gold_fleet_state;
+        """).fetchone()
+
+        return {
+            "total_vessels": int(row[0] or 0) if row else 0,
+            "underway_vessels": int(row[1] or 0) if row else 0,
+            "moored_vessels": int(row[2] or 0) if row else 0,
+            "h3_cells_occupied": int(row[3] or 0) if row else 0,
+            "latest_utc": row[4] if row else None
+        }
+    except Exception:
+        return {
+            "total_vessels": 0,
+            "underway_vessels": 0,
+            "moored_vessels": 0,
+            "h3_cells_occupied": 0,
+            "latest_utc": None
+        }
+    finally:
+        con.close()
+
+
+def query_voyages_page(
+    imo: Optional[str] = None,
+    limit: int = 50,
+    offset: int = 0
+) -> Dict[str, Any]:
+    """Returns paginated Silver voyages with pure Silver transit duration metrics."""
+    safe_limit = max(1, min(1000, int(limit)))
+    safe_offset = max(0, int(offset))
+    con = get_connection(read_only=True)
+    try:
+        clauses: List[str] = []
+        params: List[Any] = []
+        if imo is not None and str(imo).strip() != "":
+            clauses.append("UPPER(imo) = UPPER(?)")
+            params.append(str(imo).strip())
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+
+        total_row = con.execute(
+            f"SELECT COUNT(*)::INTEGER FROM silver_voyages {where_sql};",
+            params
+        ).fetchone()
+        total = int(total_row[0]) if total_row else 0
+
+        items = _fetchall_dicts(con, f"""
+            SELECT
+                voyage_id,
+                global_voyage_id,
+                vessel_name,
+                imo,
+                mmsi,
+                vessel_type,
+                origin_port,
+                destination_port,
+                origin_h3_res8,
+                destination_h3_res8,
+                strftime(departure_utc, '%Y-%m-%dT%H:%M:%SZ') AS departure_utc,
+                strftime(arrival_utc, '%Y-%m-%dT%H:%M:%SZ') AS arrival_utc,
+                strftime(departure_utc, '%Y-%m-%d %H:%M UTC') AS departure_str,
+                strftime(arrival_utc, '%Y-%m-%d %H:%M UTC') AS arrival_str,
+                distance_nm,
+                average_speed_kts,
+                max_speed_kts,
+                prior_dwell_time_hrs,
+                prior_dwell_formatted,
+                ROUND(GREATEST(0.0, (epoch(arrival_utc) - epoch(departure_utc)) / 3600.0), 2) AS transit_duration_hrs,
+                ping_count,
+                status_badge,
+                source_file
+            FROM silver_voyages
+            {where_sql}
+            ORDER BY source_file ASC, departure_utc ASC
+            LIMIT ? OFFSET ?;
+        """, params + [safe_limit, safe_offset])
+
+        for item in items:
+            dur_hrs = float(item.get("transit_duration_hrs") or 0.0)
+            item["transit_duration_hrs"] = dur_hrs
+            item["transit_duration_formatted"] = format_dwell_hours(dur_hrs)
+
+        return {
+            "total": total,
+            "limit": safe_limit,
+            "offset": safe_offset,
+            "items": items
+        }
+    except Exception:
+        return {"total": 0, "limit": safe_limit, "offset": safe_offset, "items": []}
+    finally:
+        con.close()
+
+
+def query_voyage_track(
+    voyage_id: str,
+    source_file: Optional[str] = None,
+    limit: int = 5000
+) -> List[Dict[str, Any]]:
+    """Returns chronological Silver kinematics pings for a voyage (DateTime ASC)."""
+    safe_limit = max(1, min(50000, int(limit)))
+    con = get_connection(read_only=True)
+    try:
+        if source_file is not None and str(source_file).strip() != "":
+            return _fetchall_dicts(con, """
+                SELECT
+                    strftime(DateTime, '%Y-%m-%dT%H:%M:%SZ') AS DateTime,
+                    LAT,
+                    LON,
+                    SOG,
+                    COG,
+                    Heading,
+                    Name,
+                    IMO,
+                    Type,
+                    Status,
+                    calc_sog_kts,
+                    calc_sog_mps,
+                    calc_cog_deg,
+                    calc_accel_kts_min,
+                    calc_rot_deg_min,
+                    delta_dist_nm,
+                    delta_time_s,
+                    motion_state,
+                    is_idle,
+                    idle_cell_duration_s,
+                    h3_res8,
+                    h3_res7,
+                    voyage_id,
+                    global_voyage_id,
+                    source_file
+                FROM silver_kinematics
+                WHERE (voyage_id = ? OR global_voyage_id = ?) AND source_file = ?
+                ORDER BY DateTime ASC
+                LIMIT ?;
+            """, [voyage_id, voyage_id, str(source_file).strip(), safe_limit])
+
+        return _fetchall_dicts(con, """
+            SELECT
+                strftime(DateTime, '%Y-%m-%dT%H:%M:%SZ') AS DateTime,
+                LAT,
+                LON,
+                SOG,
+                COG,
+                Heading,
+                Name,
+                IMO,
+                Type,
+                Status,
+                calc_sog_kts,
+                calc_sog_mps,
+                calc_cog_deg,
+                calc_accel_kts_min,
+                calc_rot_deg_min,
+                delta_dist_nm,
+                delta_time_s,
+                motion_state,
+                is_idle,
+                idle_cell_duration_s,
+                h3_res8,
+                h3_res7,
+                voyage_id,
+                global_voyage_id,
+                source_file
+            FROM silver_kinematics
+            WHERE global_voyage_id = ? OR voyage_id = ?
+            ORDER BY DateTime ASC
+            LIMIT ?;
+        """, [voyage_id, voyage_id, safe_limit])
     except Exception:
         return []
     finally:

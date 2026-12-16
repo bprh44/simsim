@@ -1,0 +1,13 @@
+# Tested on Python 3.12.10 (external prototype environment)
+
+# Pipeline-relevant dependencies (subject to Foundry target artifact verification)
+duckdb==2.0.0
+h3==4.5.0
+
+# Prototype-server-only dependencies (NOT required inside static Foundry OSDK React widget)
+fastapi==0.162.0
+uvicorn==0.54.0
+pydantic==2.14.1
+searoute==1.6.0
+geojson==3.3.0
+networkx==3.7

@@ -1,0 +1,151 @@
+schemaVersion: 1
+componentProfiles:
+
+  - id: medallion-lakehouse-pipeline
+    surfaceAndResponsibility: Batch/on-demand ETL (Raw CSV -> Bronze 10-col -> Silver Kinematics/IDLE/Voyages -> Gold Fleet/Corridors/Anomalies/Markov)
+    prototypeEntrypoints:
+      - duckdb_engine.py
+      - lakehouse_pipeline.py
+    declaredTarget:
+      foundrySurface: Python Transforms (Code Repositories) and/or Ontology Pipeline
+      pythonVersion: unresolved
+      packageManager: unresolved
+      notes: "Use Foundry managed datasets and Transforms instead of local CSV/DuckDB files on disk."
+    verifiedTarget:
+      status: unresolved
+      evidence: "No Foundry environment telemetry or build logs supplied in this external prototype."
+    externalMatch:
+      pythonVersion: "3.12.10"
+      duckdbVersion: "2.0.0"
+      h3Version: "4.5.0"
+      osArchitecture: "Windows x64 (local prototype host)"
+      simulatedConstraints:
+        - "Isolated temp directory execution via scripts/validate_handoff_fixtures.py (no side effects on workspace data/)"
+        - "Null Island (0,0) and burst-duplicate filtering tested in Bronze ingestion"
+      notReproducibleLocally:
+        - "Foundry dataset transactions, PySpark/Transform worker memory limits, and Foundry dataset permissions"
+      checks:
+        ais_priority_slice_fixture: passed
+        ais_deceptive_edge_cases_fixture: passed
+        py_compile_pipeline: passed
+    dependencies:
+      - name: h3
+        testedVersion: "4.5.0"
+        license: Apache-2.0
+        nativeRequirements: Cython/C extension bindings (requires Foundry Python Transforms channel or pure-Python/JVM H3 UDF fallback)
+        foundryFallback: "Foundry Spark H3 expressions or approved conda-forge h3 artifact"
+      - name: duckdb
+        testedVersion: "2.0.0"
+        license: MIT
+        nativeRequirements: C++ shared library
+        foundryFallback: "Prototype local OLAP engine only; replace SQL/window ops with Foundry SparkSQL or Polars/PySpark transforms"
+
+  - id: workshop-widget-frontend
+    surfaceAndResponsibility: Full-page Foundry Workshop custom React widget (navigation shell, Voyage Cockpit, Fleet, Data Lake, spatA spatial analytics)
+    prototypeEntrypoints:
+      - static/js/app_shell.js
+      - static/js/map_config.js
+      - viewer.html
+      - spatA/index.html
+      - ports.html
+    declaredTarget:
+      foundrySurface: Workshop Custom Widget SDK / OSDK React SPA
+      nodeVersion: unresolved
+      bundler: unresolved
+      packageManager: unresolved
+      networkPolicy: "Zero unapproved external CDNs, public fonts, or hardcoded basemap API keys."
+    verifiedTarget:
+      status: unresolved
+      evidence: "Not yet built or previewed inside Foundry React/OSDK workspace."
+    externalMatch:
+      nodeVersion: "24.19.0"
+      npmVersion: "12.0.2"
+      browserTested: "Microsoft Edge Headless (Windows 1440x900 CDP)"
+      simulatedConstraints:
+        - "Scrubbed CARTO DEFAULT_KEY in transfer archive via scripts/package_handoff.py"
+        - "Self-injected fixed-left-sidebar critical CSS verified against multi-page navigation"
+      notReproducibleLocally:
+        - "Foundry OSDK authentication, Ontology object loading, Workshop variable passing, and strict CSP"
+      checks:
+        js_syntax_node_c: passed
+        headless_cdp_screenshots: passed
+        foundry_osdk_build: not run (no Foundry workspace access externally)
+    dependencies:
+      - name: Leaflet
+        testedVersion: "1.9.4"
+        license: BSD-2-Clause
+        foundryFallback: "Bundle via npm (`leaflet`) or replace with approved Foundry Workshop Map widget / Deck.gl"
+      - name: h3-js
+        testedVersion: "4.1.0"
+        license: Apache-2.0
+        foundryFallback: "Bundle via npm (`h3-js`) instead of unpkg CDN"
+      - name: Tailwind CSS
+        testedVersion: "CDN runtime (prototype only)"
+        license: MIT
+        foundryFallback: "Compile static CSS during Vite/Webpack build via `@tailwindcss` npm package; never ship cdn.tailwindcss.com"
+      - name: PapaParse
+        testedVersion: "5.4.1"
+        license: MIT
+        foundryFallback: "Bundle via npm (`papaparse`) only if ad-hoc client CSV inspection remains in scope"
+      - name: Google Fonts (Urbanist / JetBrains Mono / Space Grotesk / Material Symbols)
+        testedVersion: "CDN stylesheet (prototype only)"
+        foundryFallback: "Self-host WOFF2 font/icon assets inside widget bundle or fall back to Foundry Blueprint/system fonts"
+      - name: CARTO Basemap Tiles
+        testedVersion: "Prototype MapConfig URLs"
+        license: Commercial/CARTO API key required
+        foundryFallback: "API key scrubbed from transfer ZIP; bind to Foundry-approved internal tile server or Workshop Map basemap"
+
+  - id: local-api-server
+    surfaceAndResponsibility: "PROTOTYPE ONLY — Local HTTP API & static file server simulating Foundry endpoints"
+    prototypeEntrypoints:
+      - server.py
+      - spatA/server.py
+    declaredTarget:
+      foundrySurface: Not applicable (static OSDK/Workshop React widget cannot host Python FastAPI servers)
+      status: prototype_only
+    verifiedTarget:
+      status: unresolved
+    externalMatch:
+      pythonVersion: "3.12.10"
+      fastapiVersion: "0.162.0"
+      uvicornVersion: "0.54.0"
+      checks:
+        py_compile_server: passed
+        live_screenshot_serve: passed
+    dependencies:
+      - name: fastapi
+        testedVersion: "0.162.0"
+        foundryFallback: "Replace /api/duckdb/* and /api/fleet/* routes with Foundry OSDK queries and TypeScript/Python Functions"
+      - name: uvicorn
+        testedVersion: "0.54.0"
+        foundryFallback: "Not needed in Foundry"
+      - name: pydantic
+        testedVersion: "2.14.1"
+        foundryFallback: "Ontology / TypeScript Function typed interfaces"
+
+  - id: synthetic-route-studio
+    surfaceAndResponsibility: "PROTOTYPE ONLY — Interactive route drawing & synthetic anomalous AIS CSV generator"
+    prototypeEntrypoints:
+      - index.html
+      - simulator_engine.py
+      - static/js/simulator.js
+      - static/js/simulator_engine_client.js
+    declaredTarget:
+      foundrySurface: Out of scope for production; keep only as offline test fixture generator or admin sandbox if explicitly approved
+      status: prototype_only
+    verifiedTarget:
+      status: unresolved
+    externalMatch:
+      pythonVersion: "3.12.10"
+      searouteVersion: "1.6.0"
+      checks:
+        py_compile_simulator: passed
+        js_syntax_node_c: passed
+    dependencies:
+      - name: searoute
+        testedVersion: "1.6.0"
+        license: MIT
+        foundryFallback: "Prototype-only synthetic maritime routing"
+      - name: geojson / networkx
+        testedVersion: "3.3.0 / 3.7"
+        foundryFallback: "Prototype-only dependencies"

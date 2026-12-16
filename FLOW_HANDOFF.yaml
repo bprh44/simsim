@@ -1,0 +1,92 @@
+schemaVersion: 1
+
+source:
+  repository: simsim
+  revision: a5c853826825956a4f0cab4d24c00b95351290a1
+  branchOrTag: main
+  previousHandoffRevision: none
+  note: >
+    Baseline commit is a5c8538 ("redesigned the menu bar and added bad vessel actions")
+    plus the uncommitted Foundry handoff prep in this snapshot. Packaging script
+    scripts/package_handoff.py writes live git HEAD, dirty status, SHA-256 checksum,
+    and scrubbed/excluded file inventories beside the transfer ZIP.
+
+classification: hybrid  # Confirm greenfield, brownfield, or hybrid against existing Foundry Ontology & datasets.
+
+objective:
+  summary: >
+    Provide a full-page Palantir Foundry Workshop custom React widget and governed
+    Medallion analytical contracts cleanly separated into Phase 1 (Lean Silver Core Spine:
+    strict single-cell H3 IDLE detection, stop-to-stop voyage segmentation, 4 pure Silver
+    voyage KPIs including Transit Duration, Fleet Overview, and the standardized Gold
+    Analytic Envelope gold_analytic_events / IMaritimeAnalyticEvent proven by reference
+    corridor_summary) and Phase 2 (Pluggable Gold Analytics: Safety Score, 3rd-order H3
+    Markov trajectory cone, JSD predictability, deceptive-AIS anomaly alerting, and
+    H3/DBSCAN spatial clustering via the 3-slot AnalyticModule plugin contract).
+  outOfScope:
+    - Deploying the local FastAPI (server.py) or embedded DuckDB file (data/datalake.duckdb) verbatim into Foundry
+    - Shipping public internet CDNs (Tailwind CDN, Google Fonts, unpkg Leaflet/h3-js, cdnjs PapaParse) inside a locked-down Foundry host
+    - Including live API keys, tokens, or CARTO credentials inside the transfer archive
+    - Production deployment, live permission widening, or Ontology Action writes without human approval
+    - Shipping Synthetic Route Studio (VIS-06 / index.html) as a production operational module unless explicitly approved as a test fixture generator
+
+prioritySlice:
+  phase: phase-1-lean-core-spine
+  visualIds:
+    - VIS-SHELL
+    - VIS-01
+    - VIS-02
+  conceptIds:
+    - DATA-01
+    - DATA-02
+    - DATA-03
+    - DATA-05
+    - DATA-08
+    - GOLD-ENV
+  referenceGoldPlugin: corridor_summary
+  phase2PluggableGold:
+    visualIds:
+      - VIS-03
+      - VIS-04
+      - VIS-05
+    conceptIds:
+      - DATA-04
+      - DATA-06
+      - DATA-07
+  acceptance: >
+    Execute scripts/validate_handoff_fixtures.py against handoff/fixtures/ais_priority_slice_input.csv
+    and verify parity with handoff/fixtures/ais_priority_slice_expected.json:
+    79 raw pings -> 77 deduped Bronze rows (1 exact duplicate + 1 Null Island dropped);
+    1 Silver voyage (VOY-01, Busan North Port (KR) -> Hakata Port, Fukuoka (JP),
+    departure_utc=2026-11-10T00:45:00Z, arrival_utc=2026-11-10T06:55:00Z,
+    prior_dwell_formatted="0h 45m", transit_duration_formatted="6h 10m",
+    ~113.0 NM, ~20.9 kts avg, 72 pings, status_badge="DWELL");
+    short 15-min slowdown does not split VOY-01; 12-min transit gap emits DARK_AIS_GAP (HIGH);
+    app.html Lean Core Spine renders VIS-SHELL, VIS-01 (4 pure Silver KPIs, sticky milestone headers,
+    dynamic mapLayer + inspectorCard slots), VIS-02 (Fleet aggregate + drill-down), and reference
+    corridor_summary plugin backed by /api/gold/analytics/* (IMaritimeAnalyticEvent envelope).
+
+artifacts:
+  handoff: AI_FDE_HANDOFF.md
+  concepts: DATA_CONCEPTS.md
+  dataDictionary: DATA_DICTIONARY.md
+  visuals: VISUAL_SPEC.md
+  environment: TARGET_ENVIRONMENT.yaml
+  validation: VALIDATION_EVIDENCE.md
+  requirements: requirements.txt
+  envExample: .env.example
+  fixturesDir: handoff/fixtures
+  screenshotsDir: handoff/screenshots
+  packager: scripts/package_handoff.py
+  foundryGuide: "FOUNDRY PREP.md"
+
+unresolvedTargetQuestions:
+  - What are the exact Foundry Ontology Object Type API names, RIDs, and primary keys for Vessels, AIS Telemetry Pings, Voyages, Ports, and Anomalies?
+  - Does the target Ontology approve the proposed `IMaritimeAnalyticEvent` interface (`analyticType, entityKey, eventUtc, lat, lon, h3Res8, severity, label, metricValue, payloadJson`) for Phase 2 pluggable Gold modules?
+  - Which governed Foundry AIS dataset supplies the canonical 10 columns (DateTime, LAT, LON, SOG, COG, Heading, Name, IMO, Type, Status), and what are its update cadence and partitioning keys?
+  - Which Workshop hosting mode will /flow use: Workshop Custom Widget SDK iframe React app or OSDK React application embedded full-page in Workshop, and which React/Node/bundler versions are approved?
+  - Is the `h3` Python wheel (or Spark H3 UDF) available in the approved Foundry Python Transforms artifact channel for server-side Res 8/7 indexing?
+  - Which internal or approved basemap tile server replaces CARTO raster tiles under Foundry Content Security Policy (zero external egress)?
+  - What row-level security / markings apply to vessel telemetry, anomaly alerts, and corridor KPIs, and how should permission-denied vs zero-record responses be surfaced?
+  - Is there an authoritative Foundry port geofence dataset to replace the prototype bounding boxes in duckdb_engine.PORT_GEOFENCE_NAMES?
+  - Should Synthetic Route Studio (VIS-06 / index.html) remain prototype-only (excluded from production release) or be retained as a separate admin/testing tool?

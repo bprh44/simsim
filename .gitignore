@@ -27,3 +27,6 @@ spatA/preview.mp4
 graphify-out/cache/
 *.pyc
 
+# Foundry /flow transfer distribution bundles
+handoff/dist/
+

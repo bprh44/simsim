@@ -1,0 +1,64 @@
+{
+  "fixture_name": "ais_priority_slice",
+  "description": "End-to-end priority slice fixture covering Bronze dedup + Null-Island filtering, strict Silver IDLE (>=30m in 1 H3 Res 8 cell), stop-to-stop voyage boundaries, short slowdown non-split (<30m), DARK_AIS_GAP anomaly, Gold corridor/fleet state, and 3rd-order H3 Markov predictions.",
+  "input_file": "ais_priority_slice_input.csv",
+  "bronze": {
+    "raw_rows": 79,
+    "valid_deduped_rows": 77,
+    "dropped_invalid_rows": 1,
+    "dropped_duplicate_rows": 1,
+    "unique_vessels": 1
+  },
+  "silver_voyages": {
+    "count": 1,
+    "first_voyage": {
+      "voyage_id": "VOY-01",
+      "vessel_name": "HANDOFF FERRY 1",
+      "imo": "IMO9111112",
+      "origin_port": "Busan North Port (KR)",
+      "destination_port": "Hakata Port, Fukuoka (JP)",
+      "origin_h3_res8": "8830c168d9fffff",
+      "destination_h3_res8": "8830d9ac41fffff",
+      "departure_utc": "2026-11-10T00:45:00Z",
+      "arrival_utc": "2026-11-10T06:55:00Z",
+      "prior_dwell_time_hrs": 0.75,
+      "prior_dwell_formatted": "0h 45m",
+      "distance_nm_approx": 113.0,
+      "distance_tolerance_nm": 0.2,
+      "average_speed_kts_approx": 20.9,
+      "speed_tolerance_kts": 0.2,
+      "safety_index_approx": 98.2,
+      "safety_tolerance": 0.5,
+      "safety_status": "OPTIMAL SAFETY",
+      "ping_count": 72,
+      "status_badge": "DWELL"
+    }
+  },
+  "gold_corridor_kpis": {
+    "count": 1,
+    "origin_port": "Busan North Port (KR)",
+    "destination_port": "Hakata Port, Fukuoka (JP)",
+    "voyage_count": 1,
+    "unique_vessels": 1
+  },
+  "gold_fleet_state": {
+    "vessel_count": 1,
+    "imo": "IMO9111112",
+    "last_seen_utc": "2026-11-10T07:25:00Z",
+    "motion_state": "IDLE",
+    "is_idle": true,
+    "corridor": "Hakata Port, Fukuoka (JP)"
+  },
+  "gold_anomalies": {
+    "count": 1,
+    "required_types": [
+      {
+        "anomaly_type": "DARK_AIS_GAP",
+        "severity": "HIGH"
+      }
+    ]
+  },
+  "gold_markov_transitions": {
+    "min_state_count": 10
+  }
+}

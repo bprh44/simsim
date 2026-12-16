@@ -1,0 +1,44 @@
+{
+  "fixture_name": "ais_deceptive_edge_cases",
+  "description": "Synthetic deceptive AIS edge-case fixture exercising OFFSHORE_LOITERING outside PORT_GEOFENCE_NAMES, GNSS_SPOOFING, IDENTITY_MULTIPLEXING, and port STATUS_MISMATCH.",
+  "input_file": "ais_deceptive_edge_cases_input.csv",
+  "bronze": {
+    "raw_rows": 14,
+    "valid_deduped_rows": 14,
+    "unique_vessels": 1
+  },
+  "silver_voyages": {
+    "count": 1,
+    "first_voyage": {
+      "voyage_id": "VOY-01",
+      "vessel_name": "EDGE CASE VESSEL",
+      "imo": "IMO9222225",
+      "origin_port": "Korea Strait Offshore (Tsushima W)",
+      "destination_port": "Busan North Port (KR)",
+      "prior_dwell_time_hrs": 0.58,
+      "prior_dwell_formatted": "0h 35m",
+      "status_badge": "DWELL"
+    }
+  },
+  "gold_anomalies": {
+    "min_count": 4,
+    "required_types": [
+      {
+        "anomaly_type": "OFFSHORE_LOITERING",
+        "severity": "HIGH"
+      },
+      {
+        "anomaly_type": "GNSS_SPOOFING",
+        "severity": "HIGH"
+      },
+      {
+        "anomaly_type": "IDENTITY_MULTIPLEXING",
+        "severity": "HIGH"
+      },
+      {
+        "anomaly_type": "STATUS_MISMATCH",
+        "severity": "MEDIUM"
+      }
+    ]
+  }
+}

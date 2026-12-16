@@ -788,6 +788,118 @@ def get_duckdb_corridors():
         return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
 
 
+@app.get("/api/gold/analytics")
+def get_gold_analytics_catalog():
+    """Lists available Gold analytic_type streams from gold_analytic_events."""
+    try:
+        import duckdb_engine
+        return JSONResponse(content=duckdb_engine.query_gold_analytics_catalog())
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
+
+@app.get("/api/gold/analytics/{analytic_type}/aggregate")
+def get_gold_analytic_aggregate(
+    analytic_type: str,
+    entity_key: Optional[str] = Query(None)
+):
+    """Returns aggregated summary KPIs for a Gold analytic_type stream."""
+    try:
+        import duckdb_engine
+        return JSONResponse(content=duckdb_engine.aggregate_gold_analytic(
+            analytic_type=analytic_type,
+            entity_key=entity_key
+        ))
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
+
+@app.get("/api/gold/analytics/{analytic_type}")
+def get_gold_analytic_page(
+    analytic_type: str,
+    entity_key: Optional[str] = Query(None),
+    limit: int = Query(50, ge=1, le=1000),
+    offset: int = Query(0, ge=0)
+):
+    """Returns paginated Gold analytic envelope rows for an analytic_type."""
+    try:
+        import duckdb_engine
+        return JSONResponse(content=duckdb_engine.query_gold_analytic_page(
+            analytic_type=analytic_type,
+            entity_key=entity_key,
+            limit=limit,
+            offset=offset
+        ))
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
+
+@app.get("/api/core/fleet/aggregate")
+def get_core_fleet_aggregate():
+    """Returns aggregated fleet KPIs from gold_fleet_state."""
+    try:
+        import duckdb_engine
+        return JSONResponse(content=duckdb_engine.aggregate_fleet())
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
+
+@app.get("/api/core/fleet")
+def get_core_fleet(
+    q: Optional[str] = Query(None),
+    status: Optional[str] = Query(None),
+    limit: int = Query(50, ge=1, le=1000),
+    offset: int = Query(0, ge=0)
+):
+    """Returns paginated fleet vessels from gold_fleet_state."""
+    try:
+        import duckdb_engine
+        return JSONResponse(content=duckdb_engine.query_fleet_page(
+            q=q,
+            status=status,
+            limit=limit,
+            offset=offset
+        ))
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
+
+@app.get("/api/core/voyages")
+def get_core_voyages(
+    imo: Optional[str] = Query(None),
+    limit: int = Query(50, ge=1, le=1000),
+    offset: int = Query(0, ge=0)
+):
+    """Returns paginated pure Silver voyages with transit duration metrics."""
+    try:
+        import duckdb_engine
+        return JSONResponse(content=duckdb_engine.query_voyages_page(
+            imo=imo,
+            limit=limit,
+            offset=offset
+        ))
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
+
+@app.get("/api/core/voyages/{voyage_id}/track")
+def get_core_voyage_track(
+    voyage_id: str,
+    source_file: Optional[str] = Query(None),
+    limit: int = Query(5000, ge=1, le=50000)
+):
+    """Returns chronological Silver kinematics pings for a voyage."""
+    try:
+        import duckdb_engine
+        return JSONResponse(content=duckdb_engine.query_voyage_track(
+            voyage_id=voyage_id,
+            source_file=source_file,
+            limit=limit
+        ))
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
+
 @app.get("/api/datalake/markov")
 def get_datalake_markov():
     """Returns 3rd-order Markov transition matrices and Top-3 predictions from Gold tier."""
@@ -899,6 +1011,15 @@ def serve_analytics():
     if os.path.exists(analytics_path):
         return FileResponse(analytics_path)
     return JSONResponse(content={"message": "Analytics is running. Missing analytics.html."})
+
+
+@app.get("/app")
+@app.get("/app.html")
+def serve_app():
+    app_path = os.path.join(BASE_DIR, "app.html")
+    if os.path.exists(app_path):
+        return FileResponse(app_path)
+    raise HTTPException(status_code=404, detail="app.html not found.")
 
 
 @app.get("/{page_name}.html")

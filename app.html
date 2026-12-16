@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIS Maritime Cockpit — Lean Core Spine</title>
+  <link rel="icon" href="data:," />
+
+  <!-- Fonts & Icons (matching viewer.html) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet GIS CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            voyage: {
+              bg: "#090B10",
+              surface: "#0D1117",
+              elevated: "#151A24",
+              accent: "#38bdf8",
+              emerald: "#10b981",
+              amber: "#f59e0b",
+              rose: "#f43f5e"
+            }
+          },
+          fontFamily: {
+            sans: ['Urbanist', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Space Grotesk', 'Urbanist', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Cockpit Stylesheet -->
+  <link rel="stylesheet" href="static/css/cockpit.css" />
+</head>
+<body class="bg-[#090B10] text-[#E2E8F0] antialiased font-sans min-h-screen">
+
+  <!-- Persistent Flush-Left Collapsible Medallion Sidebar -->
+  <aside id="cockpit-sidebar" class="sidebar-solid-container" aria-label="Medallion Cockpit Navigation"></aside>
+
+  <!-- SPA Main Content Viewport (Zero Page Reloads) -->
+  <div class="cockpit-main">
+    <main class="w-full min-h-screen bg-[#090B10] text-[#E2E8F0]">
+      <section id="view-voyages" class="w-full" aria-label="Voyages Telemetry"></section>
+      <section id="view-fleet" class="hidden w-full" aria-label="Fleet Overview"></section>
+      <section id="view-analytic-plugin" class="hidden w-full p-5" aria-label="Gold Analytic Module"></section>
+    </main>
+  </div>
+
+  <!-- GIS & H3 Runtime -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/h3-js@4.1.0/dist/h3-js.umd.js"></script>
+
+  <!-- Core Spine SDK & Zero-UI Basemap Config -->
+  <script src="static/js/map_config.js"></script>
+  <script src="static/js/data_client.js"></script>
+  <script src="static/js/analytic_registry.js"></script>
+
+  <!-- Gold Analytic Plugins -->
+  <script src="static/js/plugins/corridor_summary_plugin.js"></script>
+
+  <!-- Core Spine Views -->
+  <script src="static/js/views/fleet_view.js"></script>
+  <script src="static/js/views/voyage_view.js"></script>
+
+  <!-- SPA Shell & Router -->
+  <script>
+    (function (window) {
+      'use strict';
+
+      var COLLAPSE_STORAGE_KEY = 'simsim_cockpit_sidebar_collapsed';
+      var _activeRoute = 'voyages';
+      var _clockTimer = null;
+
+      function escapeHtml(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isCollapsed() {
+        return document.body.classList.contains('sidebar-collapsed');
+      }
+
+      function updateClock() {
+        var el = document.getElementById('cockpit-clock-utc');
+        if (el) {
+          el.textContent = new Date().toISOString().substring(11, 19);
+        }
+      }
+
+      function toggleSidebar() {
+        var next = !isCollapsed();
+        document.body.classList.toggle('sidebar-collapsed', next);
+        try {
+          localStorage.setItem(COLLAPSE_STORAGE_KEY, next ? '1' : '0');
+        } catch (e) {}
+        renderSidebar();
+        window.setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+          if (window.VoyageView && typeof window.VoyageView.invalidateMapSize === 'function') {
+            window.VoyageView.invalidateMapSize();
+          }
+        }, 260);
+      }
+
+      function renderNavItem(opts) {
+        var active = opts.route === _activeRoute;
+        var cls = active ? 'sidebar-nav-item active' : 'sidebar-nav-item';
+        return (
+          '<button type="button" class="' + cls + ' group" data-nav-route="' + escapeHtml(opts.route) + '" data-tooltip="' + escapeHtml(opts.tooltip) + '" style="--item-accent-color: ' + escapeHtml(opts.accentColor) + ';">' +
+            '<span class="flex items-center gap-2.5 text-[13px] font-medium min-w-0">' +
+              '<span class="material-symbols-outlined text-[18px] item-icon-box rounded p-0.5 shrink-0">' + escapeHtml(opts.icon) + '</span>' +
+              '<span class="sidebar-hide-collapsed truncate">' + escapeHtml(opts.label) + '</span>' +
+            '</span>' +
+          '</button>'
+        );
+      }
+
+      function renderSidebar() {
+        var aside = document.getElementById('cockpit-sidebar');
+        if (!aside) return;
+
+        var collapsed = isCollapsed();
+        var toggleIcon = collapsed ? 'left_panel_open' : 'left_panel_close';
+        var toggleTitle = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+
+        var analyticMods = window.AnalyticRegistry && typeof window.AnalyticRegistry.getSidebarModules === 'function'
+          ? window.AnalyticRegistry.getSidebarModules()
+          : [];
+
+        var analyticsNavHtml = analyticMods.map(function (mod) {
+          var route = 'analytic:' + mod.id;
+          return renderNavItem({
+            route: route,
+            label: mod.title,
+            icon: (mod.sidebarPage && mod.sidebarPage.icon) || 'analytics',
+            accentColor: mod.accentColor || '#38bdf8',
+            tooltip: mod.title + ' (Gold Analytic)'
+          });
+        }).join('');
+
+        var analyticsSectionHtml = analyticMods.length > 0
+          ? '<div class="pt-1.5">' +
+              '<div class="sidebar-hide-collapsed flex items-center gap-1.5 px-2.5 pt-1.5 pb-1 text-[10px] font-mono uppercase tracking-wider text-slate-500">' +
+                '<span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span>' +
+                '<span>Analytics</span>' +
+              '</div>' +
+              '<div class="space-y-1">' + analyticsNavHtml + '</div>' +
+            '</div>'
+          : '';
+
+        aside.innerHTML =
+          '<div class="flex flex-col p-2.5 gap-2 overflow-y-auto">' +
+            '<div class="sidebar-brand-row flex items-center justify-between px-2 py-2 border-b border-white/[0.08]">' +
+              '<button type="button" id="btn-brand-home" class="sidebar-hide-collapsed flex items-center gap-2 text-white bg-transparent border-0 p-0 cursor-pointer text-left select-none">' +
+                '<span class="material-symbols-outlined text-[#38bdf8] text-[20px]">explore</span>' +
+                '<span class="font-semibold text-sm tracking-tight">AIS Telemetry</span>' +
+              '</button>' +
+              '<button type="button" id="btn-sidebar-collapse" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer" title="' + escapeHtml(toggleTitle) + '" aria-label="' + escapeHtml(toggleTitle) + '">' +
+                '<span class="material-symbols-outlined text-[18px]">' + toggleIcon + '</span>' +
+              '</button>' +
+            '</div>' +
+
+            '<nav class="space-y-2" id="cockpit-sidebar-nav">' +
+              /* Silver Tier */
+              '<div class="space-y-1">' +
+                '<div class="sidebar-hide-collapsed flex items-center gap-1.5 px-2.5 pt-1 pb-0.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">' +
+                  '<span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span>' +
+                  '<span>Silver</span>' +
+                '</div>' +
+                renderNavItem({
+                  route: 'voyages',
+                  label: 'Voyages',
+                  icon: 'radar',
+                  accentColor: '#38bdf8',
+                  tooltip: 'Voyages (Silver)'
+                }) +
+              '</div>' +
+
+              '<div class="sidebar-tier-divider"></div>' +
+
+              /* Gold Tier */
+              '<div class="space-y-1">' +
+                '<div class="sidebar-hide-collapsed flex items-center gap-1.5 px-2.5 pt-1 pb-0.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">' +
+                  '<span class="w-1.5 h-1.5 rounded-full bg-[#34d399]"></span>' +
+                  '<span>Gold</span>' +
+                '</div>' +
+                renderNavItem({
+                  route: 'fleet',
+                  label: 'Fleet',
+                  icon: 'directions_boat',
+                  accentColor: '#34d399',
+                  tooltip: 'Fleet (Gold)'
+                }) +
+                analyticsSectionHtml +
+              '</div>' +
+            '</nav>' +
+          '</div>' +
+
+          '<div class="flex flex-col gap-2 p-2.5 border-t border-white/[0.07]">' +
+            '<a href="./index.html" class="sidebar-nav-item sidebar-utility-link" data-tooltip="Route Studio (Local Gen)" style="--item-accent-color: #94a3b8;">' +
+              '<span class="flex items-center gap-2 text-[11px] font-mono min-w-0">' +
+                '<span class="material-symbols-outlined text-[16px] item-icon-box shrink-0">route</span>' +
+                '<span class="sidebar-hide-collapsed truncate">Route Studio (Local Gen)</span>' +
+              '</span>' +
+            '</a>' +
+            '<div class="sidebar-clock-row px-2 pt-1 text-[11px] font-mono text-slate-500 flex items-center justify-between select-none">' +
+              '<span class="sidebar-hide-collapsed">UTC</span>' +
+              '<span class="text-slate-300" id="cockpit-clock-utc">--:--:--</span>' +
+            '</div>' +
+          '</div>';
+
+        var btnCollapse = document.getElementById('btn-sidebar-collapse');
+        if (btnCollapse) btnCollapse.addEventListener('click', toggleSidebar);
+
+        var btnHome = document.getElementById('btn-brand-home');
+        if (btnHome) {
+          btnHome.addEventListener('click', function () {
+            navigateTo('voyages');
+          });
+        }
+
+        var navBtns = aside.querySelectorAll('[data-nav-route]');
+        for (var i = 0; i < navBtns.length; i++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              var route = btn.getAttribute('data-nav-route');
+              navigateTo(route);
+            });
+          })(navBtns[i]);
+        }
+
+        updateClock();
+      }
+
+      function routeFromHash() {
+        var hash = (window.location.hash || '').replace(/^#/, '');
+        if (!hash) return 'voyages';
+        if (hash === 'fleet') return 'fleet';
+        if (hash === 'voyages') return 'voyages';
+        if (hash.indexOf('analytic/') === 0) {
+          return 'analytic:' + hash.slice('analytic/'.length);
+        }
+        return 'voyages';
+      }
+
+      function syncHashForRoute(route) {
+        var targetHash = '#voyages';
+        if (route === 'fleet') targetHash = '#fleet';
+        else if (route && route.indexOf('analytic:') === 0) {
+          targetHash = '#analytic/' + route.slice('analytic:'.length);
+        }
+        if (window.location.hash !== targetHash && window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', targetHash);
+        }
+      }
+
+      function navigateTo(route, params) {
+        var nextRoute = route || 'voyages';
+        _activeRoute = nextRoute;
+        syncHashForRoute(nextRoute);
+
+        if (window.WidgetHostContext) {
+          window.WidgetHostContext.setParam('activeTierView', nextRoute);
+        }
+
+        var secVoyages = document.getElementById('view-voyages');
+        var secFleet = document.getElementById('view-fleet');
+        var secPlugin = document.getElementById('view-analytic-plugin');
+
+        if (secVoyages) secVoyages.classList.add('hidden');
+        if (secFleet) secFleet.classList.add('hidden');
+        if (secPlugin) secPlugin.classList.add('hidden');
+
+        renderSidebar();
+
+        if (nextRoute === 'voyages') {
+          if (secVoyages) secVoyages.classList.remove('hidden');
+          if (window.VoyageView && typeof window.VoyageView.activate === 'function') {
+            window.VoyageView.activate(params || {});
+          }
+          return;
+        }
+
+        if (nextRoute === 'fleet') {
+          if (secFleet) secFleet.classList.remove('hidden');
+          if (window.FleetView && typeof window.FleetView.activate === 'function') {
+            window.FleetView.activate();
+          }
+          return;
+        }
+
+        if (nextRoute.indexOf('analytic:') === 0) {
+          var modId = nextRoute.slice('analytic:'.length);
+          var mod = window.AnalyticRegistry ? window.AnalyticRegistry.get(modId) : null;
+          if (secPlugin) {
+            secPlugin.classList.remove('hidden');
+            if (mod && mod.sidebarPage && typeof mod.sidebarPage.render === 'function') {
+              mod.sidebarPage.render(secPlugin, {
+                navigateTo: navigateTo,
+                onSelectEntity: function () {}
+              });
+            } else {
+              secPlugin.innerHTML =
+                '<div class="cockpit-state-panel state-empty">' +
+                  '<span class="material-symbols-outlined text-[28px] text-slate-400">extension_off</span>' +
+                  '<div class="text-sm font-bold text-white">Analytic Module Not Found</div>' +
+                  '<div class="text-xs font-mono text-slate-400">Module "' + escapeHtml(modId) + '" is not registered in AnalyticRegistry.</div>' +
+                '</div>';
+            }
+          }
+        }
+      }
+
+      function bootstrap() {
+        try {
+          if (localStorage.getItem(COLLAPSE_STORAGE_KEY) === '1') {
+            document.body.classList.add('sidebar-collapsed');
+          }
+        } catch (e) {}
+
+        var secVoyages = document.getElementById('view-voyages');
+        var secFleet = document.getElementById('view-fleet');
+
+        if (window.VoyageView && secVoyages) {
+          window.VoyageView.mount(secVoyages);
+        }
+        if (window.FleetView && secFleet) {
+          window.FleetView.mount(secFleet, {
+            onInspectVessel: function (vessel) {
+              navigateTo('voyages', {
+                imo: vessel && vessel.imo ? vessel.imo : '',
+                voyageId: vessel && vessel.voyage_id ? vessel.voyage_id : null
+              });
+            }
+          });
+        }
+
+        if (window.AnalyticRegistry && typeof window.AnalyticRegistry.onChange === 'function') {
+          window.AnalyticRegistry.onChange(function () {
+            renderSidebar();
+          });
+        }
+
+        window.addEventListener('hashchange', function () {
+          var next = routeFromHash();
+          if (next !== _activeRoute) {
+            navigateTo(next);
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          if (window.VoyageView && typeof window.VoyageView.invalidateMapSize === 'function') {
+            window.VoyageView.invalidateMapSize();
+          }
+        });
+
+        if (!_clockTimer) {
+          _clockTimer = window.setInterval(updateClock, 1000);
+        }
+
+        var initialRoute = routeFromHash();
+        var initialImo = '';
+        if (window.WidgetHostContext) {
+          var hostParams = window.WidgetHostContext.getParams();
+          if (hostParams && hostParams.selectedVesselImo) {
+            initialImo = hostParams.selectedVesselImo;
+          }
+        }
+        navigateTo(initialRoute, initialImo ? { imo: initialImo } : {});
+      }
+
+      window.CockpitApp = {
+        navigateTo: navigateTo,
+        toggleSidebar: toggleSidebar
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
+    })(window);
+  </script>
+</body>
+</html>

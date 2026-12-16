@@ -17,14 +17,14 @@
     "vessel": "NEW CAMELLIA",
     "imo": "IMO9304497",
     "ping_count": 20043,
-    "idle_pings": 3572,
+    "idle_pings": 3569,
     "voyages_segmented": 60
   },
   "newcamellia_multi_silver.csv": {
     "vessel": "NEW CAMELLIA",
     "imo": "IMO9288019",
     "ping_count": 492,
-    "idle_pings": 53,
+    "idle_pings": 54,
     "voyages_segmented": 2
   },
   "newcamellia_single_silver.csv": {
