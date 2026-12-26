@@ -1,0 +1,144 @@
+================================================================================
+BUSAN FERRY FLEET SYNTHETIC AIS DATASET - FORENSIC ANSWER KEY
+================================================================================
+Generator Seed   : 20261201
+UTC Window       : 2026-12-01T00:00:00Z to 2027-01-31T23:59:59Z (62 days)
+Daily CSV Files  : 62 (busan_ferry_fleet_20261201.csv .. busan_ferry_fleet_20270131.csv)
+Total AIS Pings  : 225,316
+CSV Schema       : 10-column canonical (DateTime,LAT,LON,SOG,COG,Heading,Name,IMO,Type,Status)
+
+--------------------------------------------------------------------------------
+FLEET ROSTER (6 FICTIONAL VESSELS)
+--------------------------------------------------------------------------------
+- EASTERN CAMELLIA | IMO: IMO9896440 | Type: 60 | Sailings: 124 | Pings: 44,646
+  Route: Busan <-> Hakata (Fukuoka) (Daily round-trip)
+- HORIZON MIRACLE | IMO: IMO9022611 | Type: 60 | Sailings: 54 | Pings: 46,321
+  Route: Busan <-> Osaka (3x weekly overnight)
+- KOREA SUNRISE | IMO: IMO9622588 | Type: 60 | Sailings: 62 | Pings: 37,776
+  Route: Busan <-> Shimonoseki (Alternating overnight (every 2 days))
+- YAMAGUCHI PEARL | IMO: IMO9966269 | Type: 60 | Sailings: 62 | Pings: 37,266
+  Route: Busan <-> Shimonoseki (Alternating overnight (every 2 days))
+- STRAIT FALCON | IMO: IMO9725067 | Type: 40 | Sailings: 124 | Pings: 24,256
+  Route: Busan <-> Tsushima (Hitakatsu / Izuhara) (Mon/Wed/Fri/Sat/Sun Hitakatsu; Tue/Thu Izuhara)
+- SOUTHERN STAR 7 | IMO: IMO9323857 | Type: 60 | Sailings: 53 | Pings: 35,051
+  Route: Busan <-> Jeju (3x weekly overnight)
+
+================================================================================
+SECTION 1: DECEPTIVE / ANOMALOUS SAILINGS (9 EVENTS)
+================================================================================
+
+[01] OFF_CORRIDOR_DETOUR - STRAIT FALCON (IMO9725067)
+     Route      : IZUHARA -> BUSAN (78.5 NM)
+     Leg Window : 2026-12-15T06:32:00Z .. 2026-12-15T10:22:45Z
+                  (2026-12-15 15:32:00 KST .. 2026-12-15 19:22:45 KST)
+     CSV File(s): busan_ferry_fleet_20261215.csv
+     Offshore Pt: (34.882, 129.065)
+     Loiter Span: 2026-12-15T08:36:07Z .. 2026-12-15T09:16:07Z (40.0 min, 17 pings @ ~0.2 kt)
+                  (2026-12-15 17:36:07 KST .. 2026-12-15 18:16:07 KST)
+     Clue       : Cross-track deviation outside corridor forming non-port IDLE (<2 kt, >30 min).
+
+[02] IDENTITY_MULTIPLEXING - KOREA SUNRISE (IMO9622588)
+     Route      : BUSAN -> SHIMONOSEKI (118.2 NM)
+     Leg Window : 2026-12-20T11:52:00Z .. 2026-12-20T23:18:35Z
+                  (2026-12-20 20:52:00 KST .. 2026-12-21 08:18:35 KST)
+     CSV File(s): busan_ferry_fleet_20261220.csv
+     Ghost Span : 2026-12-20T11:52:00Z .. 2026-12-20T23:18:35Z (458 multiplexed Ghost pings)
+                  (2026-12-20 20:52:00 KST .. 2026-12-21 08:18:35 KST)
+     Clue       : Same IMO broadcasts simultaneously on two ~14 NM separated tracks (780 ping transitions >45 kt, max implied 72930.0 kt).
+
+[03] DARK_AIS_GAP - EASTERN CAMELLIA (IMO9896440)
+     Route      : BUSAN -> HAKATA (117.2 NM)
+     Leg Window : 2026-12-29T13:27:00Z .. 2026-12-29T22:37:29Z
+                  (2026-12-29 22:27:00 KST .. 2026-12-30 07:37:29 KST)
+     CSV File(s): busan_ferry_fleet_20261229.csv
+     Dark Gap   : 82.1 min silent blackout (17.8 NM unmonitored gap)
+     Blackout   : 2026-12-29T15:43:17Z -> 2026-12-29T17:05:21Z
+                  (2026-12-30 00:43:17 KST -> 2026-12-30 02:05:21 KST)
+     Coords     : Last ping (34.795589, 129.462814) -> Reappear (34.591846, 129.724769)
+     Clue       : Consecutive ping delta >> 60 min underway while advancing along strait.
+
+[04] OFF_CORRIDOR_DETOUR - YAMAGUCHI PEARL (IMO9966269)
+     Route      : SHIMONOSEKI -> BUSAN (118.2 NM)
+     Leg Window : 2027-01-03T10:35:00Z .. 2027-01-03T23:51:14Z
+                  (2027-01-03 19:35:00 KST .. 2027-01-04 08:51:14 KST)
+     CSV File(s): busan_ferry_fleet_20270103.csv
+     Offshore Pt: (34.8196, 129.0483)
+     Loiter Span: 2027-01-03T20:46:51Z .. 2027-01-03T21:31:51Z (45.0 min, 19 pings @ ~0.2 kt)
+                  (2027-01-04 05:46:51 KST .. 2027-01-04 06:31:51 KST)
+     Clue       : Cross-track deviation outside corridor forming non-port IDLE (<2 kt, >30 min).
+
+[05] DARK_AIS_GAP - SOUTHERN STAR 7 (IMO9323857)
+     Route      : BUSAN -> JEJU (163.2 NM)
+     Leg Window : 2027-01-06T10:06:00Z .. 2027-01-06T21:47:04Z
+                  (2027-01-06 19:06:00 KST .. 2027-01-07 06:47:04 KST)
+     CSV File(s): busan_ferry_fleet_20270106.csv
+     Dark Gap   : 139.1 min silent blackout (32.88 NM unmonitored gap)
+     Blackout   : 2027-01-06T13:00:14Z -> 2027-01-06T15:19:18Z
+                  (2027-01-06 22:00:14 KST -> 2027-01-07 00:19:18 KST)
+     Coords     : Last ping (34.607579, 128.591063) -> Reappear (34.338161, 128.012678)
+     Clue       : Consecutive ping delta >> 60 min underway while advancing along strait.
+
+[06] DARK_AIS_GAP - YAMAGUCHI PEARL (IMO9966269)
+     Route      : BUSAN -> SHIMONOSEKI (118.2 NM)
+     Leg Window : 2027-01-12T11:52:00Z .. 2027-01-12T23:02:17Z
+                  (2027-01-12 20:52:00 KST .. 2027-01-13 08:02:17 KST)
+     CSV File(s): busan_ferry_fleet_20270112.csv
+     Dark Gap   : 91.6 min silent blackout (16.4 NM unmonitored gap)
+     Blackout   : 2027-01-12T14:38:51Z -> 2027-01-12T16:10:26Z
+                  (2027-01-12 23:38:51 KST -> 2027-01-13 01:10:26 KST)
+     Coords     : Last ping (34.786827, 129.47408) -> Reappear (34.599082, 129.715466)
+     Clue       : Consecutive ping delta >> 60 min underway while advancing along strait.
+
+[07] GNSS_SPOOFING - SOUTHERN STAR 7 (IMO9323857)
+     Route      : JEJU -> BUSAN (163.2 NM)
+     Leg Window : 2027-01-21T09:30:00Z .. 2027-01-21T21:11:06Z
+                  (2027-01-21 18:30:00 KST .. 2027-01-22 06:11:06 KST)
+     CSV File(s): busan_ferry_fleet_20270121.csv
+     Spoof Span : 2027-01-21T10:24:16Z .. 2027-01-21T20:15:16Z (395 spoofed pings)
+                  (2027-01-21 19:24:16 KST .. 2027-01-22 05:15:16 KST)
+     Jump #1    : 2027-01-21T10:24:16Z | 10.84 NM step | implied 600.4 kt ((33.69373, 126.623254) -> (33.526, 126.543))
+     Jump #2    : 2027-01-21T20:16:27Z | 11.7 NM step | implied 593.2 kt ((35.1, 129.0333) -> (34.912585, 128.968259))
+     Clue       : Parallel false track with >45 kt teleport jumps at spoof onset/recovery & corridor drift.
+
+[08] GNSS_SPOOFING - HORIZON MIRACLE (IMO9022611)
+     Route      : OSAKA -> BUSAN (374.9 NM)
+     Leg Window : 2027-01-22T06:09:00Z .. 2027-01-23T01:12:15Z
+                  (2027-01-22 15:09:00 KST .. 2027-01-23 10:12:15 KST)
+     CSV File(s): busan_ferry_fleet_20270122.csv, busan_ferry_fleet_20270123.csv
+     Spoof Span : 2027-01-22T07:42:09Z .. 2027-01-22T23:39:49Z (641 spoofed pings)
+                  (2027-01-22 16:42:09 KST .. 2027-01-23 08:39:49 KST)
+     Jump #1    : 2027-01-22T07:42:09Z | 41.73 NM step | implied 2347.5 kt ((34.59404, 134.903862) -> (33.9, 134.95))
+     Jump #2    : 2027-01-22T23:41:20Z | 32.73 NM step | implied 1294.9 kt ((34.35, 129.85) -> (34.793687, 129.46526))
+     Clue       : Parallel false track with >45 kt teleport jumps at spoof onset/recovery & corridor drift.
+
+[09] OFF_CORRIDOR_DETOUR - EASTERN CAMELLIA (IMO9896440)
+     Route      : BUSAN -> HAKATA (117.2 NM)
+     Leg Window : 2027-01-27T13:24:00Z .. 2027-01-28T01:13:13Z
+                  (2027-01-27 22:24:00 KST .. 2027-01-28 10:13:13 KST)
+     CSV File(s): busan_ferry_fleet_20270127.csv, busan_ferry_fleet_20270128.csv
+     Offshore Pt: (34.8081, 129.0336)
+     Loiter Span: 2027-01-27T14:54:49Z .. 2027-01-27T15:44:49Z (50.0 min, 21 pings @ ~0.2 kt)
+                  (2027-01-27 23:54:49 KST .. 2027-01-28 00:44:49 KST)
+     Clue       : Cross-track deviation outside corridor forming non-port IDLE (<2 kt, >30 min).
+
+================================================================================
+SECTION 2: BENIGN OPERATIONAL DECOYS (2 EVENTS - NON-DECEPTIVE)
+================================================================================
+
+[D01] BENIGN_WEATHER_DELAY - HORIZON MIRACLE (IMO9022611)
+      Route      : OSAKA -> BUSAN (374.9 NM)
+      Planned Dep: 2026-12-04T06:07:00Z -> Actual Dep: 2026-12-04T09:07:00Z (+3.0h)
+      Leg Window : 2026-12-04T09:07:00Z .. 2026-12-05T09:28:24Z
+                   (2026-12-04 18:07:00 KST .. 2026-12-05 18:28:24 KST)
+      Speed Mult : 0.78x (avg 15.4 kt)
+      CSV File(s): busan_ferry_fleet_20261204.csv, busan_ferry_fleet_20261205.csv
+      Note       : Weather-related departure delay / reduced speed on nominal corridor; NOT illicit.
+
+[D02] BENIGN_WEATHER_DELAY - SOUTHERN STAR 7 (IMO9323857)
+      Route      : JEJU -> BUSAN (163.2 NM)
+      Planned Dep: 2026-12-10T09:27:00Z -> Actual Dep: 2026-12-10T12:57:00Z (+3.5h)
+      Leg Window : 2026-12-10T12:57:00Z .. 2026-12-11T00:38:45Z
+                   (2026-12-10 21:57:00 KST .. 2026-12-11 09:38:45 KST)
+      Speed Mult : 1.0x (avg 14.2 kt)
+      CSV File(s): busan_ferry_fleet_20261210.csv, busan_ferry_fleet_20261211.csv
+      Note       : Weather-related departure delay / reduced speed on nominal corridor; NOT illicit.

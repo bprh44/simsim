@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Markov Chain & ML Guide — AIS-Gap Probability Grid</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #0c101d;
+      --bg-surface: #101627;
+      --bg-elevated: #161e35;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #f1f5f9;
+      --text-secondary: #b0bccf;
+      --text-muted: #7886a3;
+      --gold: #f5b963;
+      --coral: #e06c50;
+      --violet: #7c5cc4;
+      --sky: #7dd3fc;
+      --green: #4ade80;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      scrollbar-color: #36415e #0c101d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      accent-color: var(--gold);
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Solid Grounded Sidebar with Tactile Moving Hover Items */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      flex: 0 0 264px;
+      width: 264px;
+      height: 100vh;
+      margin: 0;
+      border-radius: 0;
+      background: #0c101d;
+      border-right: 1px solid var(--border-subtle);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .brand {
+      padding: 0 4px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-title { font-size: 15px; font-weight: 700; color: #fff; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .sidebar-nav-item {
+      --item-accent-color: #f5b963;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 12.2px;
+      font-weight: 600;
+      transform: translateX(0);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
+    }
+
+    .sidebar-nav-item:hover {
+      transform: translateX(6px);
+      background: var(--bg-elevated);
+      border-color: var(--item-accent-color);
+      box-shadow: 0 6px 20px -2px rgba(245, 185, 99, 0.16), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+    }
+
+    .item-icon-box {
+      width: 24px; height: 24px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      flex-shrink: 0;
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease;
+    }
+
+    .sidebar-nav-item:hover .item-icon-box {
+      transform: scale(1.1) rotate(1deg);
+      box-shadow: 0 0 10px var(--item-accent-color);
+    }
+
+    .back-link {
+      margin-top: auto;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      background: rgba(125, 211, 252, 0.08);
+      color: var(--sky);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .back-link:hover { background: rgba(125, 211, 252, 0.16); }
+
+    /* Main Content */
+    .main {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 1120px;
+      padding: 32px 38px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: #fff;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--text-secondary);
+      max-width: 780px;
+      font-size: 14.5px;
+    }
+
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .sec-title {
+      margin: 2px 0 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .sec-desc {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 13.2px;
+      max-width: 820px;
+    }
+
+    /* Transparency Grid */
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-panel {
+      background: rgba(255, 255, 255, 0.028);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .info-panel h3 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .pill-live { background: rgba(74, 222, 128, 0.14); border: 1px solid rgba(74, 222, 128, 0.45); color: var(--green); }
+    .pill-next { background: rgba(125, 211, 252, 0.14); border: 1px solid rgba(125, 211, 252, 0.45); color: var(--sky); }
+
+    .info-panel ul { margin: 6px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 12.6px; }
+    .info-panel li { margin-bottom: 4px; }
+
+    /* Markov Simulator */
+    .controls-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+    .btn-gold { background: rgba(245, 185, 99, 0.18); border-color: rgba(245, 185, 99, 0.55); color: #fde6b8; }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .sim-card {
+      background: #0b0f1b;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sim-card-head {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sim-card canvas { display: block; width: 100%; height: 280px; }
+
+    .sim-stat {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Blend Lab */
+    .lab-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .lab-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .srow label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.8px;
+      color: var(--text-secondary);
+    }
+
+    .srow span { font-family: var(--font-mono); color: #fff; font-weight: 600; }
+
+    input[type="range"] {
+      --slider-track-size: 0.34rem;
+      --slider-thumb-size: 0.92rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: #27314d;
+      --slider-fill-color: #f5b963;
+      --slider-thumb-color: #f8fafc;
+      --slider-direction: to right;
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 50);
+      --slider-progress: calc(progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%);
+      appearance: none;
+      inline-size: 100%;
+      block-size: 1.55rem;
+      margin: 0; padding: 0; border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"] {
+        --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+      }
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(var(--slider-direction), var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border: 2px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+    input[type="range"]::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+    input[type="range"]::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+    input[type="range"]::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+    input[type="range"]:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+    .curve-box {
+      background: #0b0f1b;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .curve-box canvas { display: block; width: 100%; height: 210px; }
+
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stage-tile {
+      background: #0b0f1b;
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stage-tile canvas { display: block; width: 100%; height: 112px; margin-bottom: 4px; }
+    .stage-tile .st-lbl { font-size: 11px; font-weight: 700; color: #f1f5f9; }
+    .stage-tile .st-sub { font-size: 10px; font-family: var(--font-mono); color: var(--text-muted); }
+
+    /* Real state comparison table */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .data-table th, .data-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+    .data-table th { color: var(--text-muted); font-weight: 600; }
+
+    .code-box {
+      background: #090d18;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #dbeafe;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tier-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 12px 14px;
+    }
+    .tier-card h4 { margin: 0 0 4px; font-size: 13px; color: var(--gold); }
+    .tier-card p { margin: 0; font-size: 12px; color: var(--text-secondary); }
+
+    @media (max-width: 980px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { position: relative; width: 100%; height: auto; flex: 0 0 auto; }
+      .split-2, .sim-grid, .lab-layout, .pipeline-strip, .tiers-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Guide sections">
+      <div class="brand">
+        <div class="brand-title">Markov & ML Guide</div>
+        <div class="brand-sub">HORIZON MIRACLE · H3 R8 → R6</div>
+      </div>
+
+      <nav class="nav-list">
+        <a class="sidebar-nav-item" href="#sec-transparency">
+          <div class="item-icon-box">01</div>
+          <div>What Runs Today vs. ML</div>
+        </a>
+        <a class="sidebar-nav-item" href="#sec-markov">
+          <div class="item-icon-box">02</div>
+          <div>1st vs. 2nd-Order Markov</div>
+        </a>
+        <a class="sidebar-nav-item" href="#sec-blend">
+          <div class="item-icon-box">03</div>
+          <div>Hybrid DR + Markov Lab</div>
+        </a>
+        <a class="sidebar-nav-item" href="#sec-sustain">
+          <div class="item-icon-box">04</div>
+          <div>Sustainment & Retraining</div>
+        </a>
+      </nav>
+
+      <a class="back-link" href="ais_gap_cone_r6.html">← Open Res-6 Gap Cone</a>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <h1>How the AIS-Gap Probability Cone Works</h1>
+        <p>
+          An interactive breakdown of the exact math behind our H3 Res-6 probability cone—using real 62-day transitions from <strong>HORIZON MIRACLE</strong> through Kanmon Strait, side-by-side failure testing, and how to keep the model accurate in production.
+        </p>
+      </header>
+
+      <!-- Section 1: Transparency -->
+      <section class="section-card" id="sec-transparency">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Section 01 · Architecture Honesty</div>
+            <h2 class="sec-title">What Runs Today vs. Where ML Plugs In</h2>
+          </div>
+        </div>
+        <p class="sec-desc">
+          Today's AIS-gap cone does <strong>not</strong> use a black-box neural network. It uses a fast, auditable <strong>hybrid probabilistic model</strong> combining kinematic physics with an empirical Markov transition graph—ideal when you have AIS history but no historical claims labels yet.
+        </p>
+        <div class="split-2">
+          <div class="info-panel">
+            <h3><span class="pill pill-live">Live Today</span> Probabilistic Hybrid Engine</h3>
+            <ul>
+              <li><strong>Kinematic Dead Reckoning (DR):</strong> Oriented 2D Gaussian projected forward from last confirmed <code>SOG</code> &amp; <code>COG</code>.</li>
+              <li><strong>2nd-Order Directed Markov Chain:</strong> Real observed cell-to-cell probabilities <code>P(next | prev, cur)</code> trained on 46,321 Res-8 pings (~1.53 min median hop).</li>
+              <li><strong>Convex Blend <code>α(t)</code>:</strong> Shifts smoothly from physics (short gap) to historical lane (longer gap), clamped by support and optional heading gate <code>ΔCOG</code>.</li>
+              <li><strong>GSHHG Land Mask + Res-6 Rollup:</strong> Blocks inland cells and sums <code>Res 8 → Res 6</code> via <code>cellToParent</code> in a single pass (~21.6 ms Python / ~12.3 ms JS).</li>
+            </ul>
+          </div>
+          <div class="info-panel">
+            <h3><span class="pill pill-next">Phase 2</span> Where Supervised ML Fits Later</h3>
+            <ul>
+              <li><strong>Route-Choice Classifier (GBDT / Softmax):</strong> Predicts branch probability at junctions (e.g., Osaka vs. Hakata) using cargo, draft, destination port, weather, and time of day.</li>
+              <li><strong>Learned Calibration:</strong> Replaces fixed <code>σ_along</code>, <code>σ_cross</code>, <code>α_max</code>, and <code>τ</code> by fitting against millions of real re-acquisition gaps.</li>
+              <li><strong>Actuarial Pricing (GLM / D-FSBoost / CANN):</strong> Once claims history exists, consumes gap metrics as underwriting risk features—separate from spatial tracking.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive 1st-Order vs 2nd-Order Markov Explorer -->
+      <section class="section-card" id="sec-markov">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Section 02 · Real Kanmon Strait Transitions</div>
+            <h2 class="sec-title">Why 2nd-Order Directed Markov Beat 1st-Order</h2>
+          </div>
+          <div class="controls-bar">
+            <button type="button" class="btn btn-gold" id="btnStep">Step +1 Hop</button>
+            <button type="button" class="btn" id="btnPlay">▶ Play 18 Hops</button>
+            <button type="button" class="btn" id="btnReset">↺ Reset</button>
+          </div>
+        </div>
+        <p class="sec-desc">
+          A <strong>1st-order</strong> table <code>P(next | cur)</code> pools outbound (Busan → Osaka) and inbound (Osaka → Busan) voyages inside the same strait cell—so after 1 step the probability cloud splits and <strong>bounces backward</strong>. Propagating the <strong>directed pair <code>(prev, cur)</code></strong> keeps outbound momentum locked cleanly onto the lane.
+        </p>
+
+        <div class="sim-grid">
+          <div class="sim-card">
+            <div class="sim-card-head">
+              <span style="color:#fca5a5;">1st-Order Markov · P(next | cur)</span>
+              <span style="font-family:var(--font-mono);color:#fca5a5;">0% in 50% @ T+45m</span>
+            </div>
+            <canvas id="canvasMk1"></canvas>
+            <div class="sim-stat">
+              <span id="mk1Step">Hop 0</span>
+              <span id="mk1Leak">Backward bounce: 0%</span>
+            </div>
+          </div>
+          <div class="sim-card">
+            <div class="sim-card-head">
+              <span style="color:#86efac;">2nd-Order Directed · P(next | prev, cur)</span>
+              <span style="font-family:var(--font-mono);color:#86efac;">94.8% in 90% @ T+45m</span>
+            </div>
+            <canvas id="canvasMk2"></canvas>
+            <div class="sim-stat">
+              <span id="mk2Step">Hop 0</span>
+              <span id="mk2Leak">On-lane forward: 100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="bidirReadout" class="info-panel" style="padding:10px 14px;"></div>
+      </section>
+
+      <!-- Section 3: Hybrid Blend Lab -->
+      <section class="section-card" id="sec-blend">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Section 03 · Interactive Formula Lab</div>
+            <h2 class="sec-title">DR + Markov Blend, Sparse Fallback &amp; New-Port Divergence</h2>
+          </div>
+          <button type="button" class="btn btn-gold" id="btnDivPreset">Simulate Hakata Divergence (ΔCOG = 55°)</button>
+        </div>
+        <div class="code-box" id="formulaBox">α(t) = α_max × (1 − e^(−t / τ)) × min(1, support / 5) × e^(−(ΔCOG / 35°)²)</div>
+
+        <div class="lab-layout">
+          <div class="lab-controls">
+            <div class="srow">
+              <label for="slT">Silence Duration t <span id="valT">45 min</span></label>
+              <input type="range" id="slT" min="1" max="180" step="1" value="45" />
+            </div>
+            <div class="srow">
+              <label for="slAmax">α_max (Markov ceiling) <span id="valAmax">0.80</span></label>
+              <input type="range" id="slAmax" min="0" max="0.95" step="0.05" value="0.80" />
+            </div>
+            <div class="srow">
+              <label for="slTau">τ (Decay constant) <span id="valTau">12 min</span></label>
+              <input type="range" id="slTau" min="4" max="30" step="1" value="12" />
+            </div>
+            <div class="srow">
+              <label for="slSup">Local cell support <span id="valSup">12 visits</span></label>
+              <input type="range" id="slSup" min="0" max="12" step="1" value="12" />
+            </div>
+            <div class="srow">
+              <label for="slDcog">Heading divergence ΔCOG <span id="valDcog">0°</span></label>
+              <input type="range" id="slDcog" min="0" max="90" step="1" value="0" />
+            </div>
+            <div style="font-family:var(--font-mono);font-size:11.5px;padding-top:6px;border-top:1px solid var(--border-subtle);" id="alphaResult">--</div>
+          </div>
+
+          <div>
+            <div class="curve-box">
+              <canvas id="canvasAlpha"></canvas>
+            </div>
+            <div class="pipeline-strip">
+              <div class="stage-tile">
+                <canvas id="stDR"></canvas>
+                <div class="st-lbl">1. Dead Reckoning</div>
+                <div class="st-sub">Physics Gaussian</div>
+              </div>
+              <div class="stage-tile">
+                <canvas id="stMK"></canvas>
+                <div class="st-lbl">2. Directed Markov</div>
+                <div class="st-sub">Observed Lane</div>
+              </div>
+              <div class="stage-tile">
+                <canvas id="stMix"></canvas>
+                <div class="st-lbl">3. Hybrid Blend</div>
+                <div class="st-sub" id="stMixSub">α = 0.78</div>
+              </div>
+              <div class="stage-tile">
+                <canvas id="stMask"></canvas>
+                <div class="st-lbl">4. Mask &amp; Res-6</div>
+                <div class="st-sub">Water-Only Cone</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Sustainment & Retraining -->
+      <section class="section-card" id="sec-sustain">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Section 04 · Production Sustainment &amp; Retraining</div>
+            <h2 class="sec-title">How to Sustain This &amp; How Often to Retrain</h2>
+          </div>
+        </div>
+        <p class="sec-desc">
+          A Markov transition table has a huge operational advantage over deep learning: <strong>it trains by counting</strong>. You don't need GPU retraining—you just merge incremental <code>COUNT(prev_c8, cur_c8, next_c8)</code> batches into a rolling <strong>180-day</strong> window with exponential decay so seasonal lanes adapt automatically while rare historical routes stay gently weighted.
+        </p>
+
+        <div class="tiers-grid">
+          <div class="tier-card">
+            <h4>Tier 1 · Vessel (IMO)</h4>
+            <p>Used when local cell support ≥ 5 hops. Captures ferry schedules and exact berth approaches for repeat vessels.</p>
+          </div>
+          <div class="tier-card">
+            <h4>Tier 2 · Vessel Class / Type</h4>
+            <p>Cold-start fallback when an IMO visits a new port or has &lt; 5 hops—borrows transitions from similar ships (e.g., Ro-Ro, tanker).</p>
+          </div>
+          <div class="tier-card">
+            <h4>Tier 3 · Dead Reckoning Only</h4>
+            <p>Open-ocean or brand-new lane fallback (<code>support = 0</code> or <code>ΔCOG &gt; 45°</code>). Forces <code>α → 0</code> so physics stays honest.</p>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Update Cadence</th>
+              <th>How It Updates</th>
+              <th>Drift Trigger</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Markov transition counts</strong></td>
+              <td>Daily / Weekly batch</td>
+              <td>Incremental SQL/PySpark merge of <code>(prev, cur, next)</code> over rolling 180d + optional 90d half-life decay</td>
+              <td>New route launches / typhoon detours</td>
+            </tr>
+            <tr>
+              <td><strong>Res-6 precomputed gap buckets</strong></td>
+              <td>On gap trigger (event-driven)</td>
+              <td>Single forward pass (~21.6 ms Py / ~12.3 ms JS); cache 15–180m slices until valid AIS ping clears</td>
+              <td>Silence &gt; threshold (3–15m)</td>
+            </tr>
+            <tr>
+              <td><strong>Hyperparameters (<code>α_max, τ, σ, ΔCOG</code>)</strong></td>
+              <td>Quarterly (or drift-triggered)</td>
+              <td>Backtest against automatically collected closed AIS gaps (free ground truth—no manual labels needed!)</td>
+              <td>Rolling 90% containment drops &lt; 80%</td>
+            </tr>
+            <tr>
+              <td><strong>Land mask &amp; port radii</strong></td>
+              <td>Semi-annually / On change</td>
+              <td>Versioned GSHHG / ENC coastline snapshot + WPI/custom port registry updates</td>
+              <td>New terminal/reclamation project</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-box">-- Foundry / DuckDB incremental Markov update (rolling 180-day window)
+SELECT prev_c8, cur_c8, next_c8,
+       SUM(EXP(-DATEDIFF('day', event_date, :as_of_date) / 90.0)) AS decayed_count
+FROM silver_ais_hops
+WHERE event_date &gt;= DATEADD('day', -180, :as_of_date) AND sog_kts &gt;= 2.0
+GROUP BY 1, 2, 3;</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  const D = __EXPLAINER_PAYLOAD__;
+
+  (() => {
+    "use strict";
+
+    // Projection for Kanmon Strait patch
+    const [latMin, latMax, lonMin, lonMax] = D.bbox;
+    function lonToX(lon) { return (lon - lonMin) / (lonMax - lonMin); }
+    function latToY(lat) { return 1 - (lat - latMin) / (latMax - latMin); }
+
+    const mk1Map = new Map();
+    for (const [k, v] of Object.entries(D.mk1)) mk1Map.set(+k, v);
+    const mk2Map = new Map();
+    for (const [k, v] of Object.entries(D.mk2)) mk2Map.set(k, v);
+
+    // Bidirectional real example card
+    if (D.bidir_example) {
+      const be = D.bidir_example;
+      const fmtList = arr => arr.map(x => `<code>${x.cell.slice(-6)}</code>: <b>${(x.prob * 100).toFixed(1)}%</b> (${x.count}×)`).join(" · ");
+      document.getElementById("bidirReadout").innerHTML =
+        `<strong>Real Observed Strait Cell <code>${be.cur_cell}</code></strong> (entered from <code>${be.prev_cell}</code>):<br>` +
+        `<span style="color:#fca5a5;">• 1st-order pooled:</span> ${fmtList(be.first_order)}<br>` +
+        `<span style="color:#86efac;">• 2nd-order directed:</span> ${fmtList(be.second_order)}`;
+    }
+
+    // Markov step simulator state
+    let hop = 0;
+    let dist1 = new Map([[D.start_cur, 1.0]]);
+    let state2 = new Map([[`${D.start_prev},${D.start_cur}`, 1.0]]);
+    let playTimer = null;
+
+    function marg2() {
+      const out = new Map();
+      for (const [k, m] of state2) {
+        const cc = +k.slice(k.indexOf(",") + 1);
+        out.set(cc, (out.get(cc) || 0) + m);
+      }
+      return out;
+    }
+
+    function stepOnce() {
+      hop++;
+      // 1st order
+      const n1 = new Map();
+      for (const [ci, m] of dist1) {
+        const tr = mk1Map.get(ci);
+        if (tr) for (const [di, , p] of tr) n1.set(di, (n1.get(di) || 0) + m * p);
+        else n1.set(ci, (n1.get(ci) || 0) + m);
+      }
+      dist1 = n1;
+
+      // 2nd order directed (prev, cur)
+      const n2 = new Map();
+      for (const [k, m] of state2) {
+        const cm = k.indexOf(",");
+        const pc = +k.slice(0, cm), cc = +k.slice(cm + 1);
+        let tr = mk2Map.get(k);
+        if (tr) {
+          for (const [di, , p] of tr) {
+            const sk = `${cc},${di}`;
+            n2.set(sk, (n2.get(sk) || 0) + m * p);
+          }
+        } else {
+          const tr1 = mk1Map.get(cc);
+          if (tr1) {
+            const fwd = tr1.filter(x => x[0] !== pc);
+            const sum = fwd.reduce((a, b) => a + b[2], 0);
+            if (fwd.length > 0 && sum > 0) {
+              for (const [di, , p] of fwd) {
+                const sk = `${cc},${di}`;
+                n2.set(sk, (n2.get(sk) || 0) + m * (p / sum));
+              }
+            } else n2.set(k, (n2.get(k) || 0) + m);
+          } else n2.set(k, (n2.get(k) || 0) + m);
+        }
+      }
+      state2 = n2;
+      drawSims();
+    }
+
+    function drawPatch(canvasId, cellDist, isSecond) {
+      const cv = document.getElementById(canvasId);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = cv.getBoundingClientRect();
+      const w = Math.max(200, Math.floor(rect.width)), h = 280;
+      cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = "#0b0f1b";
+      ctx.fillRect(0, 0, w, h);
+
+      // Coastline
+      ctx.fillStyle = "#141c31";
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const ring of D.land_rings) {
+        ctx.moveTo(lonToX(ring[0][1]) * w, latToY(ring[0][0]) * h);
+        for (let i = 1; i < ring.length; i++) ctx.lineTo(lonToX(ring[i][1]) * w, latToY(ring[i][0]) * h);
+        ctx.closePath();
+      }
+      ctx.fill(); ctx.stroke();
+
+      // Background lattice hexes
+      let maxP = 0.05;
+      for (const v of cellDist.values()) if (v > maxP) maxP = v;
+      for (let i = 0; i < D.cells.length; i++) {
+        if (D.land[i] === 1) continue;
+        const p = cellDist.get(i) || 0;
+        const v = D.verts[i];
+        ctx.beginPath();
+        ctx.moveTo(lonToX(v[0][1]) * w, latToY(v[0][0]) * h);
+        for (let k = 1; k < 6; k++) ctx.lineTo(lonToX(v[k][1]) * w, latToY(v[k][0]) * h);
+        ctx.closePath();
+        if (p >= 0.005) {
+          const u = Math.pow(p / maxP, 0.5);
+          ctx.fillStyle = isSecond
+            ? `rgba(${Math.round(90 + 157 * u)},${Math.round(62 + 139 * u)},${Math.round(150 - 43 * u)},${(0.35 + 0.6 * u).toFixed(2)})`
+            : `rgba(${Math.round(140 + 95 * u)},${Math.round(52 + 40 * u)},${Math.round(90 - 20 * u)},${(0.35 + 0.58 * u).toFixed(2)})`;
+          ctx.fill();
+          ctx.strokeStyle = "#0b0f1b";
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = "rgba(255,255,255,0.045)";
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+
+      // Actual outbound track reference line
+      ctx.beginPath();
+      for (let i = 0; i < D.actual_seq.length; i++) {
+        const ci = D.actual_seq[i];
+        const x = lonToX(D.lons[ci]) * w, y = latToY(D.lats[ci]) * h;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(125,211,252,0.45)";
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Start marker
+      const sx = lonToX(D.lons[D.start_cur]) * w, sy = latToY(D.lats[D.start_cur]) * h;
+      ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f5b963"; ctx.fill();
+    }
+
+    function drawSims() {
+      const m2 = marg2();
+      drawPatch("canvasMk1", dist1, false);
+      drawPatch("canvasMk2", m2, true);
+
+      const startPos = D.actual_seq.indexOf(D.start_cur);
+      let back1 = 0, fwd2 = 0;
+      for (const [ci, p] of dist1) {
+        const idx = D.actual_seq.indexOf(ci);
+        if (idx >= 0 && idx < startPos) back1 += p;
+      }
+      for (const [ci, p] of m2) {
+        const idx = D.actual_seq.indexOf(ci);
+        if (idx >= startPos) fwd2 += p;
+      }
+      document.getElementById("mk1Step").textContent = `Hop ${hop} (~${(hop * D.median_hop_min).toFixed(0)}m)`;
+      document.getElementById("mk1Leak").textContent = `Backward bounce: ${(back1 * 100).toFixed(1)}%`;
+      document.getElementById("mk2Step").textContent = `Hop ${hop} (~${(hop * D.median_hop_min).toFixed(0)}m)`;
+      document.getElementById("mk2Leak").textContent = `On-lane forward: ${(fwd2 * 100).toFixed(1)}%`;
+    }
+
+    document.getElementById("btnStep").addEventListener("click", stepOnce);
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; document.getElementById("btnPlay").textContent = "▶ Play 18 Hops"; }
+      hop = 0;
+      dist1 = new Map([[D.start_cur, 1.0]]);
+      state2 = new Map([[`${D.start_prev},${D.start_cur}`, 1.0]]);
+      drawSims();
+    });
+    document.getElementById("btnPlay").addEventListener("click", () => {
+      const btn = document.getElementById("btnPlay");
+      if (playTimer) { clearInterval(playTimer); playTimer = null; btn.textContent = "▶ Play 18 Hops"; return; }
+      btn.textContent = "⏸ Pause";
+      let count = 0;
+      playTimer = setInterval(() => {
+        stepOnce(); count++;
+        if (count >= 18) { clearInterval(playTimer); playTimer = null; btn.textContent = "▶ Play 18 Hops"; }
+      }, 280);
+    });
+
+    // Hybrid Blend Lab
+    const slT = document.getElementById("slT");
+    const slAmax = document.getElementById("slAmax");
+    const slTau = document.getElementById("slTau");
+    const slSup = document.getElementById("slSup");
+    const slDcog = document.getElementById("slDcog");
+
+    function syncRange(inp) {
+      inp.style.setProperty("--attr-min", inp.min || "0");
+      inp.style.setProperty("--attr-max", inp.max || "100");
+      inp.style.setProperty("--control-value", inp.value);
+    }
+
+    function calcAlpha(t, amax, tau, sup, dcog) {
+      const sf = Math.min(1, sup / 5);
+      const hg = Math.exp(-((dcog / 35) ** 2));
+      return amax * (1 - Math.exp(-t / tau)) * sf * hg;
+    }
+
+    function drawLab() {
+      const t = +slT.value, amax = +slAmax.value, tau = +slTau.value, sup = +slSup.value, dcog = +slDcog.value;
+      [slT, slAmax, slTau, slSup, slDcog].forEach(syncRange);
+      document.getElementById("valT").textContent = `${t} min`;
+      document.getElementById("valAmax").textContent = amax.toFixed(2);
+      document.getElementById("valTau").textContent = `${tau} min`;
+      document.getElementById("valSup").textContent = `${sup} visits`;
+      document.getElementById("valDcog").textContent = `${dcog}°`;
+
+      const alpha = calcAlpha(t, amax, tau, sup, dcog);
+      const dr = 1 - alpha;
+      document.getElementById("alphaResult").innerHTML =
+        `Markov weight: <b style="color:#f5b963">${(alpha * 100).toFixed(1)}%</b> · DR weight: <b style="color:#7dd3fc">${(dr * 100).toFixed(1)}%</b>`;
+      document.getElementById("stMixSub").textContent = `α = ${alpha.toFixed(2)}`;
+
+      // Alpha(t) curve
+      const cv = document.getElementById("canvasAlpha");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(260, Math.floor(cv.getBoundingClientRect().width)), h = 210;
+      cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#0b0f1b"; ctx.fillRect(0, 0, w, h);
+
+      const pl = 42, pr = 16, pt = 18, pb = 28;
+      const pw = w - pl - pr, ph = h - pt - pb;
+
+      ctx.strokeStyle = "rgba(255,255,255,0.09)"; ctx.lineWidth = 1;
+      for (const yv of [0, 0.25, 0.5, 0.75, 1.0]) {
+        const y = pt + ph * (1 - yv);
+        ctx.beginPath(); ctx.moveTo(pl, y); ctx.lineTo(w - pr, y); ctx.stroke();
+        ctx.fillStyle = "#7886a3"; ctx.font = "10px ui-monospace, monospace";
+        ctx.fillText(yv.toFixed(2), 6, y + 3);
+      }
+      // Baseline curve (ΔCOG = 0, full support)
+      ctx.beginPath();
+      for (let m = 0; m <= 180; m += 2) {
+        const x = pl + (m / 180) * pw;
+        const y = pt + ph * (1 - calcAlpha(m, amax, tau, 10, 0));
+        if (m === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(125,211,252,0.38)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+
+      // Active curve
+      ctx.beginPath();
+      for (let m = 0; m <= 180; m += 2) {
+        const x = pl + (m / 180) * pw;
+        const y = pt + ph * (1 - calcAlpha(m, amax, tau, sup, dcog));
+        if (m === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#f5b963"; ctx.lineWidth = 2.4; ctx.stroke();
+
+      // Current point marker
+      const mx = pl + (t / 180) * pw;
+      const my = pt + ph * (1 - alpha);
+      ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f5b963"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.8; ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, monospace";
+      for (const m of [0, 30, 60, 90, 120, 150, 180]) {
+        ctx.fillText(`${m}m`, pl + (m / 180) * pw - 8, h - 8);
+      }
+      ctx.fillStyle = "#7dd3fc"; ctx.fillText("dashed = full support, ΔCOG=0°", pl + 8, pt + 12);
+
+      // 4 mini conceptual stage canvases
+      const drawMini = (id, mode) => {
+        const mc = document.getElementById(id);
+        const mw = Math.max(110, Math.floor(mc.getBoundingClientRect().width)), mh = 112;
+        mc.width = mw * dpr; mc.height = mh * dpr;
+        const c = mc.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.fillStyle = "#0b0f1b"; c.fillRect(0, 0, mw, mh);
+
+        // Simple angled coast blob on top
+        const drawCoast = () => {
+          c.fillStyle = "#141d34";
+          c.beginPath(); c.moveTo(0, 0); c.lineTo(mw, 0); c.lineTo(mw, mh * 0.34);
+          c.quadraticCurveTo(mw * 0.55, mh * 0.25, 0, mh * 0.42); c.closePath(); c.fill();
+        };
+        if (mode === "mask") drawCoast();
+
+        // DR blob (moves down with ΔCOG!)
+        const drX = mw * 0.58, drY = mh * (0.55 + (dcog / 90) * 0.28);
+        const mkX = mw * 0.72, mkY = mh * 0.40;
+        if (mode === "dr" || mode === "mix" || mode === "mask") {
+          const g = c.createRadialGradient(drX, drY, 2, drX, drY, 28);
+          const a = mode === "dr" ? 0.85 : Math.max(0.12, dr * 0.9);
+          g.addColorStop(0, `rgba(125,211,252,${a})`); g.addColorStop(1, "rgba(125,211,252,0)");
+          c.fillStyle = g; c.beginPath(); c.arc(drX, drY, 28, 0, Math.PI * 2); c.fill();
+        }
+        if (mode === "mk" || mode === "mix" || mode === "mask") {
+          const g = c.createRadialGradient(mkX, mkY, 2, mkX, mkY, 26);
+          const a = mode === "mk" ? 0.9 : Math.max(0.08, alpha * 0.95);
+          g.addColorStop(0, `rgba(245,185,99,${a})`); g.addColorStop(1, "rgba(224,108,80,0)");
+          c.fillStyle = g; c.beginPath(); c.arc(mkX, mkY, 26, 0, Math.PI * 2); c.fill();
+        }
+        if (mode === "mask") {
+          drawCoast(); // Re-mask land cleanly!
+          c.strokeStyle = "#ffffff"; c.lineWidth = 1.4;
+          c.beginPath();
+          const cx = alpha > dr ? mkX : drX, cy = Math.max(mh * 0.45, alpha > dr ? mkY : drY);
+          c.arc(cx, cy, 10, 0, Math.PI * 2); c.stroke();
+        }
+        // Origin dot
+        c.beginPath(); c.arc(mw * 0.16, mh * 0.62, 3.5, 0, Math.PI * 2);
+        c.fillStyle = "#fff"; c.fill();
+      };
+      drawMini("stDR", "dr");
+      drawMini("stMK", "mk");
+      drawMini("stMix", "mix");
+      drawMini("stMask", "mask");
+    }
+
+    [slT, slAmax, slTau, slSup, slDcog].forEach(el => el.addEventListener("input", drawLab));
+    document.getElementById("btnDivPreset").addEventListener("click", () => {
+      slT.value = "60"; slSup.value = "12"; slDcog.value = "55";
+      drawLab();
+    });
+
+    window.addEventListener("resize", () => { drawSims(); drawLab(); });
+    drawSims();
+    drawLab();
+  })();
+  </script>
+</body>
+</html>

@@ -101,6 +101,17 @@ def get_connection(read_only: bool = False) -> duckdb.DuckDBPyConnection:
     return con
 
 
+def _get_serving_connection() -> duckdb.DuckDBPyConnection:
+    """Returns a Parquet-lakehouse DuckDB connection when `data/lake/` exists, else `datalake.duckdb`."""
+    try:
+        from pipelines.serving_views import connect_lake_duckdb, has_parquet_lake
+        if has_parquet_lake(DATA_DIR):
+            return connect_lake_duckdb(DATA_DIR)
+    except Exception:
+        pass
+    return get_connection(read_only=True)
+
+
 def _fetchall_dicts(con: duckdb.DuckDBPyConnection, query: str, params: Optional[ Sequence] = None) -> List[Dict[str, Any]]:
     """Executes a SQL query and returns rows as a list of dictionaries without requiring pandas."""
     cur = con.execute(query, params) if params is not None else con.execute(query)
@@ -858,7 +869,7 @@ def enrich_silver_and_gold():
                 else:
                     motion_state = "CRUISING"
 
-                # Point safety score (0 - 100)
+                # DEMO HEURISTIC ONLY — not used for underwriting or insurance scoring (0 - 100)
                 p_spd = max(0.0, min(15.0, (calc_sog - 22.0) * 3.0)) if calc_sog > 22.0 else 0.0
                 p_acc = min(20.0, abs(calc_accel) * 8.0) if abs(calc_accel) > 0.8 else 0.0
                 p_rot = min(20.0, abs(calc_rot) * 0.8) if abs(calc_rot) > 20.0 else 0.0
@@ -1586,7 +1597,7 @@ def query_corridor_kpis() -> List[Dict[str, Any]]:
 
 def query_gold_analytics_catalog() -> List[Dict[str, Any]]:
     """Returns catalog of Gold analytic streams in gold_analytic_events."""
-    con = get_connection(read_only=True)
+    con = _get_serving_connection()
     try:
         return _fetchall_dicts(con, """
             SELECT
@@ -1612,7 +1623,7 @@ def query_gold_analytic_page(
     """Returns a paginated slice of standardized Gold analytic events for an analytic_type."""
     safe_limit = max(1, min(1000, int(limit)))
     safe_offset = max(0, int(offset))
-    con = get_connection(read_only=True)
+    con = _get_serving_connection()
     try:
         clauses = ["analytic_type = ?"]
         params: List[Any] = [analytic_type]
@@ -1669,7 +1680,7 @@ def aggregate_gold_analytic(
     entity_key: Optional[str] = None
 ) -> Dict[str, Any]:
     """Returns aggregated summary metrics for a Gold analytic_type (optionally filtered by entity_key)."""
-    con = get_connection(read_only=True)
+    con = _get_serving_connection()
     try:
         clauses = ["analytic_type = ?"]
         params: List[Any] = [analytic_type]
@@ -1719,7 +1730,7 @@ def query_fleet_page(
     """Returns paginated fleet vessels from gold_fleet_state with search and status filters."""
     safe_limit = max(1, min(1000, int(limit)))
     safe_offset = max(0, int(offset))
-    con = get_connection(read_only=True)
+    con = _get_serving_connection()
     try:
         clauses: List[str] = []
         params: List[Any] = []
@@ -1797,7 +1808,7 @@ def query_fleet_page(
 
 def aggregate_fleet() -> Dict[str, Any]:
     """Returns fleet-wide aggregate KPIs from gold_fleet_state."""
-    con = get_connection(read_only=True)
+    con = _get_serving_connection()
     try:
         row = con.execute("""
             SELECT
@@ -1836,7 +1847,7 @@ def query_voyages_page(
     """Returns paginated Silver voyages with pure Silver transit duration metrics."""
     safe_limit = max(1, min(1000, int(limit)))
     safe_offset = max(0, int(offset))
-    con = get_connection(read_only=True)
+    con = _get_serving_connection()
     try:
         clauses: List[str] = []
         params: List[Any] = []
@@ -1906,7 +1917,7 @@ def query_voyage_track(
 ) -> List[Dict[str, Any]]:
     """Returns chronological Silver kinematics pings for a voyage (DateTime ASC)."""
     safe_limit = max(1, min(50000, int(limit)))
-    con = get_connection(read_only=True)
+    con = _get_serving_connection()
     try:
         if source_file is not None and str(source_file).strip() != "":
             return _fetchall_dicts(con, """

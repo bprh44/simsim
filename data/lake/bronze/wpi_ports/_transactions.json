@@ -1,0 +1,17 @@
+{
+  "transactions": [
+    {
+      "txn_id": "000001_20261217T173835Z_438b089a",
+      "mode": "SNAPSHOT",
+      "files": [
+        "part-000001_20261217T173835Z_438b089a.parquet"
+      ],
+      "row_count": 3804,
+      "created_utc": "2026-12-17T17:38:35Z",
+      "source_batches": [
+        "wpi_nga_ports.csv"
+      ],
+      "policy_version": "v1"
+    }
+  ]
+}

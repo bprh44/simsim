@@ -1,0 +1,17 @@
+{
+  "policy_version": "v1",
+  "lookback_days": 180,
+  "idle": {
+    "speed_kts_lt": 2.0,
+    "min_duration_s": 1800,
+    "h3_resolution": 8
+  },
+  "port_radius_nm_by_harbor_size": {
+    "Large": 5.0,
+    "Medium": 3.0,
+    "Small": 1.5,
+    "Very Small": 1.0,
+    "Default": 1.5
+  },
+  "unresolved_port_h3_resolution": 7
+}

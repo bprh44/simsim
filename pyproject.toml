@@ -1,0 +1,32 @@
+[build-system]
+requires = []
+build-backend = "_build_backend"
+backend-path = ["route_studio"]
+
+[project]
+name = "route-studio"
+version = "0.1.0"
+description = "Pure-Python global maritime sea-lane router and synthetic AIS trajectory studio."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+]
+
+[project.optional-dependencies]
+dataframe = ["pandas>=1.5", "pyarrow>=10.0"]
+all = ["pandas>=1.5", "pyarrow>=10.0"]
+
+[project.scripts]
+route-studio = "route_studio.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["route_studio*"]
+
+[tool.setuptools.package-data]
+route_studio = ["data/*.json", "web/**/*", "web/.nojekyll"]

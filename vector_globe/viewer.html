@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Vector Globe Layer Comparator — Offline Maritime GIS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #060a12;
+      --bg-surface: #0d1117;
+      --bg-elevated: #141b25;
+      --bg-subtle: rgba(255, 255, 255, 0.035);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #e5eaf2;
+      --text-secondary: #9aa7ba;
+      --text-muted: #66758c;
+      --brand-primary: #38bdf8;
+      --brand-light: rgba(56, 189, 248, 0.12);
+      --accent-danger: #f43f5e;
+      --accent-ok: #10b981;
+      --accent-warn: #f59e0b;
+      --scrollbar-thumb: #4b5a70;
+      --scrollbar-track: #0d1117;
+      --sidebar-w: 304px;
+      --sidebar-rail-w: 64px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      accent-color: var(--brand-primary);
+    }
+
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Solid Grounded Sidebar + Tactile Moving Hover Items (UI Standard) */
+    .sidebar {
+      position: relative;
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      height: 100%;
+      margin: 0;
+      border-radius: 0;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      transition: flex-basis 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.sidebar-collapsed .sidebar {
+      flex-basis: var(--sidebar-rail-w);
+      width: var(--sidebar-rail-w);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 12px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--brand-primary);
+    }
+
+    .brand-text {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    body.sidebar-collapsed .brand-text,
+    body.sidebar-collapsed .collapse-hide {
+      display: none !important;
+    }
+
+    body.sidebar-collapsed .sidebar-header {
+      justify-content: center;
+      padding: 12px 8px 10px;
+      flex-direction: column;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--brand-primary);
+      outline-offset: 2px;
+    }
+
+    /* Controls panel inside sidebar */
+    .sidebar-controls {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+    }
+
+    .seg-btn {
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--brand-light);
+      color: var(--brand-primary);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .swipe-pickers {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 7px;
+    }
+
+    .swipe-pickers.visible {
+      display: flex;
+    }
+
+    .swipe-picker-row {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    select {
+      width: 100%;
+      background: #090d14;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+    }
+
+    /* Custom Scrollbar (Modern Web Guidance) */
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 12px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    body.sidebar-collapsed .sidebar-scroll {
+      padding: 10px 8px;
+      overflow: visible;
+    }
+
+    @supports not (scrollbar-color: auto) {
+      .sidebar-scroll,
+      .telemetry-body {
+        scrollbar-width: auto;
+      }
+      .sidebar-scroll::-webkit-scrollbar,
+      .telemetry-body::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      .sidebar-scroll::-webkit-scrollbar-thumb,
+      .telemetry-body::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 4px;
+      }
+      .sidebar-scroll::-webkit-scrollbar-track,
+      .telemetry-body::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    /* Accent-color fallback for older browsers */
+    @supports not (accent-color: auto) {
+      input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        cursor: pointer;
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 5px;
+        background: #2b3648;
+        border-radius: 3px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--brand-primary);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--brand-primary);
+      }
+    }
+
+    .layer-group {
+      margin-bottom: 12px;
+    }
+
+    .group-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 2px 4px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-nav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 8px;
+      margin-bottom: 5px;
+      border-radius: 7px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      transform: translateX(0);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.24s ease,
+                  border-color 0.24s ease,
+                  background-color 0.24s ease;
+    }
+
+    .sidebar-nav-item:hover {
+      transform: translateX(6px);
+      background-color: var(--bg-elevated);
+      border-color: var(--item-accent-color, var(--brand-primary));
+      box-shadow: 0 6px 20px -2px rgba(56, 189, 248, 0.16), 0 2px 6px -1px rgba(0, 0, 0, 0.25);
+    }
+
+    .sidebar-nav-item.active {
+      transform: translateX(4px);
+      background-color: rgba(20, 27, 37, 0.92);
+      border-color: color-mix(in srgb, var(--item-accent-color, var(--brand-primary)) 65%, transparent);
+    }
+
+    .sidebar-nav-item.active:hover {
+      transform: translateX(8px);
+    }
+
+    body.sidebar-collapsed .sidebar-nav-item {
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      margin-bottom: 6px;
+    }
+
+    body.sidebar-collapsed .sidebar-nav-item:hover,
+    body.sidebar-collapsed .sidebar-nav-item.active:hover {
+      transform: translateX(4px) scale(1.08);
+      z-index: 50;
+    }
+
+    .layer-top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .item-icon-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: #06101b;
+      background-color: var(--item-accent-color, var(--brand-primary));
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sidebar-nav-item:hover .item-icon-box {
+      transform: scale(1.1) rotate(1deg);
+      box-shadow: 0 0 12px var(--item-accent-color, var(--brand-primary));
+    }
+
+    .layer-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .layer-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .layer-sub {
+      font-size: 9.5px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .layer-status {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .layer-status.loading {
+      color: var(--accent-warn);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .layer-status.ready {
+      color: var(--accent-ok);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .layer-status.error {
+      color: var(--accent-danger);
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .layer-opacity-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 30px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .layer-opacity-row input[type="range"] {
+      flex: 1;
+      height: 4px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Flyout tooltip for collapsed rail */
+    .rail-tooltip {
+      display: none;
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: #0d1420;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 8px;
+      white-space: nowrap;
+      font-size: 11px;
+      color: var(--text-primary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    body.sidebar-collapsed .sidebar-nav-item:hover .rail-tooltip {
+      display: block;
+    }
+
+    /* Sidebar Footer Presets */
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-size: 10.5px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--brand-light);
+      color: var(--brand-primary);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Viewport & Canvas */
+    .viewport {
+      position: relative;
+      flex: 1 1 auto;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0c1728 0%, #060a12 75%);
+    }
+
+    #map-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #map-canvas.grabbing {
+      cursor: grabbing;
+    }
+
+    /* Swipe A/B Divider */
+    .swipe-divider {
+      display: none;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--brand-primary);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .swipe-divider.visible {
+      display: block;
+    }
+
+    .swipe-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 44px;
+      border-radius: 15px;
+      background: #0d1420;
+      border: 1.5px solid var(--brand-primary);
+      color: var(--brand-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+      cursor: ew-resize;
+      user-select: none;
+    }
+
+    .swipe-label {
+      display: none;
+      position: absolute;
+      top: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(13, 17, 23, 0.88);
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    .swipe-label.visible {
+      display: block;
+    }
+
+    .swipe-label.left { left: 12px; }
+    .swipe-label.right { right: 12px; }
+
+    /* Telemetry Panel (Top Right) */
+    .telemetry-panel {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 490px;
+      max-width: calc(100% - 24px);
+      background: rgba(13, 17, 23, 0.90);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    .swipe-mode .telemetry-panel {
+      top: 46px;
+    }
+
+    .telemetry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .telemetry-body {
+      max-height: 210px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    .telemetry-panel.collapsed .telemetry-body {
+      display: none;
+    }
+
+    table.telemetry-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    table.telemetry-table th {
+      text-align: left;
+      padding: 5px 8px;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.02);
+      position: sticky;
+      top: 0;
+    }
+
+    table.telemetry-table td {
+      padding: 4px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    table.telemetry-table td.num,
+    table.telemetry-table th.num {
+      text-align: right;
+    }
+
+    .swatch-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Bottom-left HUD */
+    .hud-bottom {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(13, 17, 23, 0.90);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      z-index: 15;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .hud-val {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .scale-bar-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .scale-bar-line {
+      height: 5px;
+      border: 1.5px solid var(--brand-primary);
+      border-top: 0;
+      min-width: 40px;
+    }
+
+    /* file:// warning banner */
+    .file-warning {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 460px;
+      padding: 18px 20px;
+      border-radius: 10px;
+      background: rgba(13, 17, 23, 0.96);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      z-index: 30;
+    }
+
+    .file-warning.visible {
+      display: block;
+    }
+
+    .file-warning h2 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--accent-warn);
+    }
+
+    .file-warning code {
+      display: block;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #060a12;
+      border: 1px solid var(--border-subtle);
+      color: var(--brand-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      user-select: all;
+    }
+
+    /* Zoom buttons bottom-right */
+    .zoom-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 15;
+    }
+
+    .zoom-controls .icon-btn {
+      width: 32px;
+      height: 32px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      background: rgba(13, 17, 23, 0.9);
+    }
+
+    .zero-cdn-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-family: var(--font-mono);
+      color: var(--accent-ok);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Vector Layer Controls">
+      <div class="sidebar-header">
+        <div class="brand-group">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3 12h18"></path>
+              <path d="M12 3a14 14 0 0 1 0 18"></path>
+              <path d="M12 3a14 14 0 0 0 0 18"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">Vector Globe Comparator</div>
+            <div class="brand-sub"><span class="zero-cdn-pill">ZERO CDN · OFFLINE</span></div>
+          </div>
+        </div>
+        <button id="btn-collapse" class="icon-btn" type="button" title="Collapse / Expand sidebar" aria-label="Collapse or expand sidebar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-controls collapse-hide">
+        <div class="segmented" role="group" aria-label="Comparison mode">
+          <button id="mode-overlay" class="seg-btn active" type="button">Overlay</button>
+          <button id="mode-swipe" class="seg-btn" type="button">Swipe A / B</button>
+        </div>
+
+        <div id="swipe-pickers" class="swipe-pickers">
+          <div class="swipe-picker-row">
+            <label for="swipe-left-select">Left (A)</label>
+            <select id="swipe-left-select"></select>
+          </div>
+          <div class="swipe-picker-row">
+            <label for="swipe-right-select">Right (B)</label>
+            <select id="swipe-right-select"></select>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label class="check-pill" for="chk-fill">
+            <input id="chk-fill" type="checkbox" checked />
+            <span>Fill Polygons</span>
+          </label>
+          <label class="check-pill" for="chk-vertices">
+            <input id="chk-vertices" type="checkbox" />
+            <span>Show Vertices</span>
+          </label>
+          <label class="check-pill" for="chk-graticule">
+            <input id="chk-graticule" type="checkbox" checked />
+            <span>Lat/Lon Grid</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="layer-list" class="sidebar-scroll" aria-label="Available vector layers"></div>
+
+      <div class="sidebar-footer collapse-hide">
+        <div class="group-title"><span>Jump to Region</span></div>
+        <div id="preset-grid" class="preset-grid"></div>
+      </div>
+    </aside>
+
+    <main id="viewport" class="viewport">
+      <canvas id="map-canvas" aria-label="Interactive vector map canvas"></canvas>
+
+      <div id="swipe-label-left" class="swipe-label left"></div>
+      <div id="swipe-label-right" class="swipe-label right"></div>
+      <div id="swipe-divider" class="swipe-divider">
+        <div id="swipe-handle" class="swipe-handle" role="slider" aria-label="Comparison curtain divider" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0">‹›</div>
+      </div>
+
+      <section id="telemetry-panel" class="telemetry-panel" aria-label="Active Layer Telemetry">
+        <div id="telemetry-toggle" class="telemetry-header">
+          <span>Active Layer Telemetry</span>
+          <span id="telemetry-chevron">▾</span>
+        </div>
+        <div class="telemetry-body">
+          <table class="telemetry-table">
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th class="num">Feats</th>
+                <th class="num">Verts</th>
+                <th class="num">In View</th>
+                <th class="num">Size</th>
+                <th>Lic</th>
+              </tr>
+            </thead>
+            <tbody id="telemetry-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="hud-bottom" aria-live="polite">
+        <span>POS <span id="hud-pos" class="hud-val">35.8500°N, 127.8500°E</span></span>
+        <span>Z <span id="hud-zoom" class="hud-val">6.80</span></span>
+        <div class="scale-bar-wrap">
+          <div id="scale-bar-label" class="hud-val" style="font-size:9.5px;">100 km / 54 NM</div>
+          <div id="scale-bar-line" class="scale-bar-line" style="width:80px;"></div>
+        </div>
+        <span>FRAME <span id="hud-ms" class="hud-val">0.0 ms</span></span>
+      </div>
+
+      <div class="zoom-controls">
+        <button id="btn-zoom-in" class="icon-btn" type="button" title="Zoom in (+)">+</button>
+        <button id="btn-zoom-out" class="icon-btn" type="button" title="Zoom out (-)">−</button>
+        <button id="btn-zoom-reset" class="icon-btn" type="button" title="Reset view (0)">⟲</button>
+      </div>
+
+      <div id="file-warning" class="file-warning" role="alert">
+        <h2>Serve via HTTP to load local GeoJSON / TypeScript files</h2>
+        <p style="margin:0;color:var(--text-secondary);font-size:12px;">
+          Browsers block <code>fetch()</code> requests from <code>file://</code> URLs for security. Start the included zero-dependency local server from <code>D:\Vibe\simsim</code>:
+        </p>
+        <code>D:\Vibe\simsim\.venv\Scripts\python.exe vector_globe\serve_viewer.py</code>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const GROUPS = [
+        { id: 'land', label: 'Landmasses & Islands' },
+        { id: 'bathy', label: 'Bathymetry Depth Tiers' }
+      ];
+
+      const LAYER_DEFS = [
+        {
+          id: 'ea_indepth',
+          group: 'land',
+          name: 'In-Depth JP → AU (Islands)',
+          shortTag: 'EA',
+          sub: 'GSHHG Full 46°S–50°N · 2,882 rings',
+          path: 'foundry_ts/eastAsiaGeography.ts',
+          tsConst: 'EAST_ASIA_LANDMASSES',
+          isBathy: false,
+          color: '#f43f5e',
+          sizeText: '1.50 MB',
+          license: 'LGPLv3',
+          defaultEnabled: true,
+          defaultOpacity: 0.85,
+          zOrder: 30
+        },
+        {
+          id: 'global_fast',
+          group: 'land',
+          name: 'Fast Global (+ Islands)',
+          shortTag: 'GL',
+          sub: 'NE 1:10m + Minor Islands · 2,716',
+          path: 'foundry_ts/globalGeography.ts',
+          tsConst: 'GLOBAL_LANDMASSES',
+          isBathy: false,
+          color: '#38bdf8',
+          sizeText: '872 KB',
+          license: 'CC0',
+          defaultEnabled: true,
+          defaultOpacity: 0.65,
+          zOrder: 20
+        },
+        {
+          id: 'bathy_200',
+          group: 'bathy',
+          name: 'Bathymetry 200 m (Shelf)',
+          shortTag: '200',
+          sub: 'globalBathymetry.ts · 351 rings',
+          path: 'foundry_ts/globalBathymetry.ts',
+          tsConst: 'GLOBAL_BATHYMETRY_200M',
+          isBathy: true,
+          color: '#0ea5e9',
+          sizeText: '374 KB*',
+          license: 'CC0',
+          defaultEnabled: true,
+          defaultOpacity: 0.58,
+          zOrder: 10
+        },
+        {
+          id: 'bathy_1000',
+          group: 'bathy',
+          name: 'Bathymetry 1,000 m (Slope)',
+          shortTag: '1K',
+          sub: 'globalBathymetry.ts · 107 rings',
+          path: 'foundry_ts/globalBathymetry.ts',
+          tsConst: 'GLOBAL_BATHYMETRY_1000M',
+          isBathy: true,
+          color: '#6366f1',
+          sizeText: '374 KB*',
+          license: 'CC0',
+          defaultEnabled: true,
+          defaultOpacity: 0.50,
+          zOrder: 6
+        },
+        {
+          id: 'bathy_2000',
+          group: 'bathy',
+          name: 'Bathymetry 2,000 m (Deep)',
+          shortTag: '2K',
+          sub: 'globalBathymetry.ts · 141 rings',
+          path: 'foundry_ts/globalBathymetry.ts',
+          tsConst: 'GLOBAL_BATHYMETRY_2000M',
+          isBathy: true,
+          color: '#4338ca',
+          sizeText: '374 KB*',
+          license: 'CC0',
+          defaultEnabled: true,
+          defaultOpacity: 0.44,
+          zOrder: 3
+        }
+      ];
+
+      // Shared fetch text cache so all 3 bathymetry tiers fetch globalBathymetry.ts only once
+      const tsTextCache = new Map();
+
+      const PRESETS = [
+        { label: 'Korea (Whole)', lat: 35.85, lon: 127.85, zoom: 6.8 },
+        { label: 'Korea Strait', lat: 34.70, lon: 129.10, zoom: 8.0 },
+        { label: 'Busan Harbor', lat: 35.09, lon: 129.06, zoom: 11.5 },
+        { label: 'Hokkaido / N. JP', lat: 43.20, lon: 143.00, zoom: 6.2 },
+        { label: 'Malacca / SG', lat: 1.30, lon: 103.85, zoom: 9.0 },
+        { label: 'Indonesia / Java', lat: -5.50, lon: 114.00, zoom: 5.5 },
+        { label: 'Australia (Whole)', lat: -25.50, lon: 134.00, zoom: 4.4 },
+        { label: 'Global View', lat: 20.00, lon: 15.00, zoom: 2.0 }
+      ];
+
+      // State
+      const layerState = new Map();
+      for (const def of LAYER_DEFS) {
+        layerState.set(def.id, {
+          def,
+          enabled: def.defaultEnabled,
+          opacity: def.defaultOpacity,
+          status: 'idle', // idle | loading | ready | error
+          errorMsg: '',
+          data: null,
+          inViewVerts: 0
+        });
+      }
+
+      const camera = {
+        lat: 35.85,
+        lon: 127.85,
+        zoom: 6.8,
+        minZoom: 1.4,
+        maxZoom: 14.5
+      };
+
+      const ui = {
+        mode: 'overlay', // overlay | swipe
+        swipeLeftId: 'global_fast',
+        swipeRightId: 'ea_indepth',
+        swipeRatio: 0.5,
+        fillPolygons: true,
+        showVertices: false,
+        showGraticule: true,
+        rafPending: false
+      };
+
+      // DOM refs
+      const canvas = document.getElementById('map-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const viewportEl = document.getElementById('viewport');
+      const layerListEl = document.getElementById('layer-list');
+      const presetGridEl = document.getElementById('preset-grid');
+      const swipeLeftSel = document.getElementById('swipe-left-select');
+      const swipeRightSel = document.getElementById('swipe-right-select');
+      const swipePickersEl = document.getElementById('swipe-pickers');
+      const swipeDividerEl = document.getElementById('swipe-divider');
+      const swipeHandleEl = document.getElementById('swipe-handle');
+      const swipeLabelLeftEl = document.getElementById('swipe-label-left');
+      const swipeLabelRightEl = document.getElementById('swipe-label-right');
+      const telemetryBodyEl = document.getElementById('telemetry-tbody');
+      const telemetryPanelEl = document.getElementById('telemetry-panel');
+      const telemetryChevronEl = document.getElementById('telemetry-chevron');
+      const hudPosEl = document.getElementById('hud-pos');
+      const hudZoomEl = document.getElementById('hud-zoom');
+      const hudMsEl = document.getElementById('hud-ms');
+      const scaleBarLabelEl = document.getElementById('scale-bar-label');
+      const scaleBarLineEl = document.getElementById('scale-bar-line');
+      const fileWarningEl = document.getElementById('file-warning');
+
+      let canvasW = 1;
+      let canvasH = 1;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Web Mercator projection helpers
+      function clampLat(lat) {
+        return Math.max(-85.05112878, Math.min(85.05112878, lat));
+      }
+
+      function worldScale(zoom) {
+        return 256 * Math.pow(2, zoom);
+      }
+
+      function lonToWorldX(lon, scale) {
+        return ((lon + 180) / 360) * scale;
+      }
+
+      function latToWorldY(lat, scale) {
+        const phi = clampLat(lat) * Math.PI / 180;
+        const s = Math.sin(phi);
+        return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * scale;
+      }
+
+      function screenToLatLon(sx, sy) {
+        const scale = worldScale(camera.zoom);
+        const cx = lonToWorldX(camera.lon, scale);
+        const cy = latToWorldY(camera.lat, scale);
+        const wx = cx + (sx - canvasW / 2);
+        const wy = cy + (sy - canvasH / 2);
+        const lon = ((wx / scale) * 360) - 180;
+        const n = Math.PI - (2 * Math.PI * wy) / scale;
+        const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+        return { lat, lon };
+      }
+
+      function getViewBBox() {
+        const tl = screenToLatLon(0, 0);
+        const br = screenToLatLon(canvasW, canvasH);
+        return [
+          Math.max(-180, Math.min(tl.lon, br.lon) - 0.1),
+          Math.max(-85.1, Math.min(tl.lat, br.lat) - 0.1),
+          Math.min(180, Math.max(tl.lon, br.lon) + 0.1),
+          Math.min(85.1, Math.max(tl.lat, br.lat) + 0.1)
+        ];
+      }
+
+      function computeBoundsLonLat(coords) {
+        let minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
+        for (let i = 0; i < coords.length; i++) {
+          const lon = coords[i][0];
+          const lat = coords[i][1];
+          if (lon < minLon) minLon = lon;
+          if (lon > maxLon) maxLon = lon;
+          if (lat < minLat) minLat = lat;
+          if (lat > maxLat) maxLat = lat;
+        }
+        return [minLon, minLat, maxLon, maxLat];
+      }
+
+      function swapLatLonArray(latLonArr) {
+        const out = new Array(latLonArr.length);
+        for (let i = 0; i < latLonArr.length; i++) {
+          out[i] = [latLonArr[i][1], latLonArr[i][0]];
+        }
+        return out;
+      }
+
+      // Parse strict-CSP GeoJSON into normalized bounding-boxed render items
+      function parseGeoJsonLayer(fc) {
+        const polygons = [];
+        const lines = [];
+        const points = [];
+        let totalVerts = 0;
+        const features = fc.features || [];
+
+        for (let f = 0; f < features.length; f++) {
+          const feat = features[f];
+          const geom = feat && feat.geometry;
+          if (!geom) continue;
+          const t = geom.type;
+          const coords = geom.coordinates;
+          if (!coords) continue;
+
+          if (t === 'Polygon') {
+            const rings = [];
+            for (let r = 0; r < coords.length; r++) {
+              if (coords[r].length >= 3) {
+                rings.push(coords[r]);
+                totalVerts += coords[r].length;
+              }
+            }
+            if (rings.length) {
+              polygons.push({ rings, bbox: computeBoundsLonLat(rings[0]) });
+            }
+          } else if (t === 'MultiPolygon') {
+            for (let p = 0; p < coords.length; p++) {
+              const poly = coords[p];
+              const rings = [];
+              for (let r = 0; r < poly.length; r++) {
+                if (poly[r].length >= 3) {
+                  rings.push(poly[r]);
+                  totalVerts += poly[r].length;
+                }
+              }
+              if (rings.length) {
+                polygons.push({ rings, bbox: computeBoundsLonLat(rings[0]) });
+              }
+            }
+          } else if (t === 'LineString') {
+            if (coords.length >= 2) {
+              lines.push({ coords, bbox: computeBoundsLonLat(coords), tier: (feat.properties && feat.properties.Type) || '' });
+              totalVerts += coords.length;
+            }
+          } else if (t === 'MultiLineString') {
+            const tier = (feat.properties && feat.properties.Type) || '';
+            for (let l = 0; l < coords.length; l++) {
+              if (coords[l].length >= 2) {
+                lines.push({ coords: coords[l], bbox: computeBoundsLonLat(coords[l]), tier });
+                totalVerts += coords[l].length;
+              }
+            }
+          } else if (t === 'Point') {
+            if (coords.length >= 2) {
+              const name = (feat.properties && (feat.properties.name || feat.properties.NAME)) || '';
+              points.push({ lon: coords[0], lat: coords[1], name });
+              totalVerts += 1;
+            }
+          }
+        }
+        return { polygons, lines, points, featureCount: features.length, totalVerts };
+      }
+
+      // Safe strict-CSP parser for auto-generated foundry_ts/*.ts (NO eval / NO new Function)
+      function extractTsJsonArray(src, constName) {
+        const marker = 'export const ' + constName;
+        const startDef = src.indexOf(marker);
+        if (startDef === -1) return null;
+        const eqIdx = src.indexOf('=', startDef);
+        if (eqIdx === -1) return null;
+        const arrStart = src.indexOf('[', eqIdx);
+        if (arrStart === -1) return null;
+        let depth = 0;
+        let inStr = false;
+        let esc = false;
+        for (let i = arrStart; i < src.length; i++) {
+          const ch = src.charCodeAt(i);
+          if (inStr) {
+            if (esc) { esc = false; }
+            else if (ch === 92) { esc = true; }
+            else if (ch === 34) { inStr = false; }
+          } else {
+            if (ch === 34) { inStr = true; }
+            else if (ch === 91) { depth++; }
+            else if (ch === 93) {
+              depth--;
+              if (depth === 0) {
+                let raw = src.slice(arrStart, i + 1);
+                raw = raw.replace(/,(\s*[\]}])/g, '$1');
+                return raw;
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function latLonToUnitMercator(lat, lon) {
+        const phi = clampLat(lat) * Math.PI / 180;
+        const s = Math.sin(phi);
+        const u = (lon + 180) / 360;
+        const v = 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
+        return [u, v];
+      }
+
+      function parseFoundryTsConst(src, constName) {
+        const raw = extractTsJsonArray(src, constName);
+        if (!raw) {
+          throw new Error('Export not found: ' + constName);
+        }
+        const ringsLatLon = JSON.parse(raw);
+        const polygons = [];
+        let totalVerts = 0;
+
+        for (let i = 0; i < ringsLatLon.length; i++) {
+          const ring = ringsLatLon[i];
+          const n = ring.length;
+          if (n < 3) continue;
+          const uv = new Float32Array(n * 2);
+          let minU = Infinity, minV = Infinity, maxU = -Infinity, maxV = -Infinity;
+          for (let k = 0; k < n; k++) {
+            const m = latLonToUnitMercator(ring[k][0], ring[k][1]);
+            const u = m[0];
+            const v = m[1];
+            uv[k * 2] = u;
+            uv[k * 2 + 1] = v;
+            if (u < minU) minU = u;
+            if (u > maxU) maxU = u;
+            if (v < minV) minV = v;
+            if (v > maxV) maxV = v;
+          }
+          polygons.push({ uv, count: n, minU, minV, maxU, maxV });
+          totalVerts += n;
+        }
+        return { polygons, lines: [], points: [], featureCount: polygons.length, totalVerts };
+      }
+
+      async function fetchTsTextCached(path) {
+        if (!tsTextCache.has(path)) {
+          tsTextCache.set(
+            path,
+            fetch(path).then((resp) => {
+              if (!resp.ok) throw new Error('HTTP ' + resp.status);
+              return resp.text();
+            })
+          );
+        }
+        return tsTextCache.get(path);
+      }
+
+      async function loadLayer(id) {
+        const st = layerState.get(id);
+        if (!st || st.status === 'ready' || st.status === 'loading') return;
+        st.status = 'loading';
+        st.errorMsg = '';
+        updateLayerRowUI(id);
+        renderTelemetryTable();
+
+        try {
+          const text = await fetchTsTextCached(st.def.path);
+          st.data = parseFoundryTsConst(text, st.def.tsConst);
+          st.status = 'ready';
+          fileWarningEl.classList.remove('visible');
+        } catch (err) {
+          tsTextCache.delete(st.def.path);
+          st.status = 'error';
+          st.errorMsg = String(err && err.message ? err.message : err);
+          if (location.protocol === 'file:') {
+            fileWarningEl.classList.add('visible');
+          }
+        }
+        updateLayerRowUI(id);
+        renderTelemetryTable();
+        requestRender();
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16);
+        const g = parseInt(clean.substring(2, 4), 16);
+        const b = parseInt(clean.substring(4, 6), 16);
+        return `rgba(${r},${g},${b},${alpha})`;
+      }
+
+      function getGraticuleStep(span) {
+        if (span < 1.5) return 0.25;
+        if (span < 4) return 0.5;
+        if (span < 10) return 1;
+        if (span < 25) return 2;
+        if (span < 50) return 5;
+        if (span < 110) return 10;
+        return 20;
+      }
+
+      function drawGraticuleLines(scale, cx, cy) {
+        const vb = getViewBBox();
+        const step = getGraticuleStep(Math.max(vb[2] - vb[0], vb[3] - vb[1]));
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+
+        const startLon = Math.floor(vb[0] / step) * step;
+        const endLon = Math.ceil(vb[2] / step) * step;
+        for (let lon = startLon; lon <= endLon; lon += step) {
+          if (lon < -180 || lon > 180) continue;
+          const sx = Math.round(lonToWorldX(lon, scale) - cx + canvasW / 2) + 0.5;
+          if (sx < 0 || sx > canvasW) continue;
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, canvasH);
+        }
+
+        const startLat = Math.floor(vb[1] / step) * step;
+        const endLat = Math.ceil(vb[3] / step) * step;
+        for (let lat = startLat; lat <= endLat; lat += step) {
+          if (lat < -85 || lat > 85) continue;
+          const sy = Math.round(latToWorldY(lat, scale) - cy + canvasH / 2) + 0.5;
+          if (sy < 0 || sy > canvasH) continue;
+          ctx.moveTo(0, sy);
+          ctx.lineTo(canvasW, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDegreePill(text, x, y) {
+        const padX = 5;
+        const h = 18;
+        const tw = Math.ceil(ctx.measureText(text).width);
+        const w = tw + padX * 2;
+        const r = 4;
+
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+
+        ctx.fillStyle = 'rgba(9, 14, 23, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2f1ff';
+        ctx.fillText(text, x + padX, y + 12.5);
+        return w;
+      }
+
+      function drawGraticuleEdgeLabels(scale, cx, cy) {
+        const vb = getViewBBox();
+        const step = getGraticuleStep(Math.max(vb[2] - vb[0], vb[3] - vb[1]));
+        const vpRect = viewportEl.getBoundingClientRect();
+        const telRect = telemetryPanelEl.getBoundingClientRect();
+        const rightBlockedX = telRect.left - vpRect.left - 8;
+        const rightBlockedBottom = telRect.bottom - vpRect.top;
+        const lonY = ui.mode === 'swipe' ? 42 : 7;
+
+        ctx.save();
+        ctx.font = '600 11px ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace';
+
+        // Bright edge tick marks
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.78)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+
+        const lonLabels = [];
+        const startLon = Math.floor(vb[0] / step) * step;
+        const endLon = Math.ceil(vb[2] / step) * step;
+        for (let lon = startLon; lon <= endLon; lon += step) {
+          if (lon < -180 || lon > 180) continue;
+          const sx = Math.round(lonToWorldX(lon, scale) - cx + canvasW / 2) + 0.5;
+          if (sx < 0 || sx > canvasW) continue;
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, 6);
+          const lbl = `${Math.abs(lon).toFixed(step < 1 ? 2 : 0)}°${lon >= 0 ? 'E' : 'W'}`;
+          lonLabels.push({ sx, lbl });
+        }
+
+        const latLabels = [];
+        const startLat = Math.floor(vb[1] / step) * step;
+        const endLat = Math.ceil(vb[3] / step) * step;
+        for (let lat = startLat; lat <= endLat; lat += step) {
+          if (lat < -85 || lat > 85) continue;
+          const sy = Math.round(latToWorldY(lat, scale) - cy + canvasH / 2) + 0.5;
+          if (sy < 0 || sy > canvasH) continue;
+          ctx.moveTo(0, sy);
+          ctx.lineTo(6, sy);
+          const lbl = `${Math.abs(lat).toFixed(step < 1 ? 2 : 0)}°${lat >= 0 ? 'N' : 'S'}`;
+          latLabels.push({ sy, lbl });
+        }
+        ctx.stroke();
+
+        // Top longitude degree pills
+        for (const item of lonLabels) {
+          const tw = Math.ceil(ctx.measureText(item.lbl).width) + 10;
+          const x = Math.round(item.sx - tw / 2);
+          if (x < 74 || x + tw > canvasW - 6) continue;
+          if (lonY < rightBlockedBottom && x + tw > rightBlockedX) continue;
+          drawDegreePill(item.lbl, x, lonY);
+        }
+
+        // Left latitude degree pills
+        for (const item of latLabels) {
+          const y = Math.round(item.sy - 9);
+          if (y < 34 || y + 18 > canvasH - 52) continue;
+          if (ui.mode === 'swipe' && y < 44) continue;
+          drawDegreePill(item.lbl, 9, y);
+        }
+        ctx.restore();
+      }
+
+      // Fast 60 FPS draw using pre-projected unit-Mercator Float32Array (zero sin/log per frame)
+      function drawLayer(st, scale, cx, cy, viewUV) {
+        if (!st || st.status !== 'ready' || !st.data) return 0;
+        const data = st.data;
+        const color = st.def.color;
+        const alpha = ui.mode === 'swipe' ? 1.0 : st.opacity;
+        const vminU = viewUV[0];
+        const vminV = viewUV[1];
+        const vmaxU = viewUV[2];
+        const vmaxV = viewUV[3];
+        const offX = canvasW / 2 - cx;
+        const offY = canvasH / 2 - cy;
+        let inViewVerts = 0;
+
+        if (data.polygons.length) {
+          const isBathy = Boolean(st.def.isBathy);
+          const fillAlpha = ui.fillPolygons ? (isBathy ? alpha * 0.24 : alpha * 0.20) : 0;
+          const strokeWidth = isBathy ? 0.95 : (st.def.id === 'ea_indepth' ? 1.35 : 1.15);
+
+          ctx.beginPath();
+          for (let i = 0; i < data.polygons.length; i++) {
+            const poly = data.polygons[i];
+            if (poly.maxU < vminU || poly.minU > vmaxU || poly.maxV < vminV || poly.minV > vmaxV) continue;
+            const uv = poly.uv;
+            const n = poly.count;
+            let lastX = NaN, lastY = NaN;
+            for (let k = 0; k < n; k++) {
+              const sx = uv[k * 2] * scale + offX;
+              const sy = uv[k * 2 + 1] * scale + offY;
+              if (k === 0) {
+                ctx.moveTo(sx, sy);
+                lastX = sx; lastY = sy;
+                inViewVerts++;
+              } else if (ui.showVertices || Math.abs(sx - lastX) >= 0.6 || Math.abs(sy - lastY) >= 0.6) {
+                ctx.lineTo(sx, sy);
+                lastX = sx; lastY = sy;
+                inViewVerts++;
+              }
+            }
+            ctx.closePath();
+          }
+          if (fillAlpha > 0) {
+            ctx.fillStyle = hexToRgba(color, fillAlpha);
+            ctx.fill('evenodd');
+          }
+          ctx.strokeStyle = hexToRgba(color, alpha * 0.95);
+          ctx.lineWidth = strokeWidth;
+          ctx.stroke();
+        }
+
+        if (ui.showVertices && inViewVerts <= 90000) {
+          ctx.save();
+          ctx.fillStyle = hexToRgba(color, 0.95);
+          for (let i = 0; i < data.polygons.length; i++) {
+            const poly = data.polygons[i];
+            if (poly.maxU < vminU || poly.minU > vmaxU || poly.maxV < vminV || poly.minV > vmaxV) continue;
+            const uv = poly.uv;
+            const n = poly.count;
+            for (let k = 0; k < n; k++) {
+              const sx = uv[k * 2] * scale + offX;
+              const sy = uv[k * 2 + 1] * scale + offY;
+              if (sx >= -4 && sx <= canvasW + 4 && sy >= -4 && sy <= canvasH + 4) {
+                ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+              }
+            }
+          }
+          ctx.restore();
+        }
+
+        st.inViewVerts = inViewVerts;
+        return inViewVerts;
+      }
+
+      function updateScaleBar() {
+        const metersPerPx = (156543.03392 * Math.cos(camera.lat * Math.PI / 180)) / Math.pow(2, camera.zoom);
+        const targetMeters = metersPerPx * 100;
+        const niceStepsKm = [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
+        let km = niceStepsKm[0];
+        for (const s of niceStepsKm) {
+          if (s * 1000 >= targetMeters * 0.55) { km = s; break; }
+          km = s;
+        }
+        const px = Math.max(36, Math.min(180, (km * 1000) / metersPerPx));
+        const nm = km / 1.852;
+        scaleBarLineEl.style.width = px.toFixed(0) + 'px';
+        scaleBarLabelEl.textContent = `${km >= 10 ? km.toFixed(0) : km} km / ${nm >= 10 ? nm.toFixed(0) : nm.toFixed(1)} NM`;
+      }
+
+      function renderFrame() {
+        ui.rafPending = false;
+        const t0 = performance.now();
+
+        ctx.fillStyle = '#060a12';
+        ctx.fillRect(0, 0, canvasW, canvasH);
+
+        const scale = worldScale(camera.zoom);
+        const cx = lonToWorldX(camera.lon, scale);
+        const cy = latToWorldY(camera.lat, scale);
+        const halfW = canvasW / 2;
+        const halfH = canvasH / 2;
+        const viewUV = [
+          (cx - halfW) / scale - 0.002,
+          (cy - halfH) / scale - 0.002,
+          (cx + halfW) / scale + 0.002,
+          (cy + halfH) / scale + 0.002
+        ];
+
+        if (ui.showGraticule) {
+          drawGraticuleLines(scale, cx, cy);
+        }
+
+        // Reset in-view counts for all layers
+        for (const st of layerState.values()) st.inViewVerts = 0;
+
+        if (ui.mode === 'swipe') {
+          const splitX = Math.round(canvasW * ui.swipeRatio);
+          const leftSt = layerState.get(ui.swipeLeftId);
+          const rightSt = layerState.get(ui.swipeRightId);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, splitX, canvasH);
+          ctx.clip();
+          if (leftSt) drawLayer(leftSt, scale, cx, cy, viewUV);
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(splitX, 0, canvasW - splitX, canvasH);
+          ctx.clip();
+          if (rightSt) drawLayer(rightSt, scale, cx, cy, viewUV);
+          ctx.restore();
+
+          swipeDividerEl.style.left = splitX + 'px';
+          swipeHandleEl.setAttribute('aria-valuenow', String(Math.round(ui.swipeRatio * 100)));
+        } else {
+          const sorted = Array.from(layerState.values())
+            .filter(st => st.enabled && st.status === 'ready')
+            .sort((a, b) => a.def.zOrder - b.def.zOrder);
+          for (const st of sorted) {
+            drawLayer(st, scale, cx, cy, viewUV);
+          }
+        }
+
+        if (ui.showGraticule) {
+          drawGraticuleEdgeLabels(scale, cx, cy);
+        }
+
+        const dt = performance.now() - t0;
+        hudZoomEl.textContent = camera.zoom.toFixed(2);
+        hudMsEl.textContent = dt.toFixed(1) + ' ms';
+        updateScaleBar();
+        renderTelemetryTable();
+      }
+
+      function requestRender() {
+        if (ui.rafPending) return;
+        ui.rafPending = true;
+        window.requestAnimationFrame(renderFrame);
+      }
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = viewportEl.getBoundingClientRect();
+        canvasW = Math.max(1, Math.floor(rect.width));
+        canvasH = Math.max(1, Math.floor(rect.height));
+        canvas.width = Math.floor(canvasW * dpr);
+        canvas.height = Math.floor(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        requestRender();
+      }
+
+      // Build UI
+      function formatInt(n) {
+        return Number(n || 0).toLocaleString();
+      }
+
+      function updateLayerRowUI(id) {
+        const st = layerState.get(id);
+        const row = document.getElementById('layer-row-' + id);
+        if (!row) return;
+        row.classList.toggle('active', st.enabled || (ui.mode === 'swipe' && (ui.swipeLeftId === id || ui.swipeRightId === id)));
+        const chk = document.getElementById('layer-chk-' + id);
+        if (chk) chk.checked = st.enabled;
+        const badge = document.getElementById('layer-status-' + id);
+        if (badge) {
+          badge.className = 'layer-status';
+          if (st.status === 'loading') {
+            badge.classList.add('loading');
+            badge.textContent = 'LOAD…';
+          } else if (st.status === 'ready') {
+            badge.classList.add('ready');
+            badge.textContent = 'OK';
+          } else if (st.status === 'error') {
+            badge.classList.add('error');
+            badge.textContent = 'ERR';
+            badge.title = st.errorMsg;
+          } else {
+            badge.textContent = 'LAZY';
+          }
+        }
+      }
+
+      function renderTelemetryTable() {
+        const active = Array.from(layerState.values()).filter(st => {
+          if (ui.mode === 'swipe') return st.def.id === ui.swipeLeftId || st.def.id === ui.swipeRightId;
+          return st.enabled || st.status === 'loading' || st.status === 'error';
+        });
+        telemetryBodyEl.innerHTML = '';
+        if (!active.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.style.color = 'var(--text-muted)';
+          td.textContent = 'No layers active. Toggle a layer in the sidebar.';
+          tr.appendChild(td);
+          telemetryBodyEl.appendChild(tr);
+          return;
+        }
+        for (const st of active) {
+          const tr = document.createElement('tr');
+          const feats = st.data ? formatInt(st.data.featureCount) : (st.status === 'loading' ? '…' : '—');
+          const verts = st.data ? formatInt(st.data.totalVerts) : (st.status === 'loading' ? '…' : '—');
+          const inv = st.data ? formatInt(st.inViewVerts) : '—';
+          tr.innerHTML =
+            `<td><span class="swatch-dot" style="background:${st.def.color}"></span>${st.def.name}</td>` +
+            `<td class="num">${feats}</td>` +
+            `<td class="num">${verts}</td>` +
+            `<td class="num">${inv}</td>` +
+            `<td class="num">${st.def.sizeText}</td>` +
+            `<td>${st.def.license}</td>`;
+          telemetryBodyEl.appendChild(tr);
+        }
+      }
+
+      function updateSwipeLabels() {
+        const lDef = layerState.get(ui.swipeLeftId).def;
+        const rDef = layerState.get(ui.swipeRightId).def;
+        swipeLabelLeftEl.innerHTML = `<span class="swatch-dot" style="background:${lDef.color}"></span>A · ${lDef.name}`;
+        swipeLabelRightEl.innerHTML = `<span class="swatch-dot" style="background:${rDef.color}"></span>B · ${rDef.name}`;
+      }
+
+      function setMode(nextMode) {
+        ui.mode = nextMode;
+        const isSwipe = nextMode === 'swipe';
+        document.getElementById('mode-overlay').classList.toggle('active', !isSwipe);
+        document.getElementById('mode-swipe').classList.toggle('active', isSwipe);
+        swipePickersEl.classList.toggle('visible', isSwipe);
+        swipeDividerEl.classList.toggle('visible', isSwipe);
+        swipeLabelLeftEl.classList.toggle('visible', isSwipe);
+        swipeLabelRightEl.classList.toggle('visible', isSwipe);
+        viewportEl.classList.toggle('swipe-mode', isSwipe);
+        if (isSwipe) {
+          updateSwipeLabels();
+          loadLayer(ui.swipeLeftId);
+          loadLayer(ui.swipeRightId);
+        }
+        for (const def of LAYER_DEFS) updateLayerRowUI(def.id);
+        requestRender();
+      }
+
+      function buildSidebar() {
+        layerListEl.innerHTML = '';
+        for (const grp of GROUPS) {
+          const defs = LAYER_DEFS.filter(d => d.group === grp.id);
+          const sec = document.createElement('div');
+          sec.className = 'layer-group';
+          const title = document.createElement('div');
+          title.className = 'group-title collapse-hide';
+          title.textContent = grp.label;
+          sec.appendChild(title);
+
+          for (const def of defs) {
+            const st = layerState.get(def.id);
+            const item = document.createElement('div');
+            item.id = 'layer-row-' + def.id;
+            item.className = 'sidebar-nav-item' + (st.enabled ? ' active' : '');
+            item.style.setProperty('--item-accent-color', def.color);
+
+            const top = document.createElement('label');
+            top.className = 'layer-top-row';
+            top.htmlFor = 'layer-chk-' + def.id;
+
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.id = 'layer-chk-' + def.id;
+            chk.className = 'collapse-hide';
+            chk.checked = st.enabled;
+            chk.addEventListener('change', () => {
+              st.enabled = chk.checked;
+              if (st.enabled && st.status === 'idle') loadLayer(def.id);
+              updateLayerRowUI(def.id);
+              requestRender();
+            });
+
+            const iconBox = document.createElement('span');
+            iconBox.className = 'item-icon-box';
+            iconBox.textContent = def.shortTag;
+
+            const meta = document.createElement('span');
+            meta.className = 'layer-meta collapse-hide';
+            meta.innerHTML = `<div class="layer-name">${def.name}</div><div class="layer-sub"><span>${def.sub}</span></div>`;
+
+            const badge = document.createElement('span');
+            badge.id = 'layer-status-' + def.id;
+            badge.className = 'layer-status collapse-hide';
+            badge.textContent = 'LAZY';
+
+            const tip = document.createElement('span');
+            tip.className = 'rail-tooltip';
+            tip.innerHTML = `<span class="swatch-dot" style="background:${def.color}"></span>${def.name} (${def.sizeText})`;
+
+            top.appendChild(chk);
+            top.appendChild(iconBox);
+            top.appendChild(meta);
+            top.appendChild(badge);
+            item.appendChild(top);
+            item.appendChild(tip);
+
+            const opRow = document.createElement('div');
+            opRow.className = 'layer-opacity-row collapse-hide';
+            const opLbl = document.createElement('span');
+            opLbl.textContent = Math.round(st.opacity * 100) + '%';
+            const opSlider = document.createElement('input');
+            opSlider.type = 'range';
+            opSlider.min = '10';
+            opSlider.max = '100';
+            opSlider.value = String(Math.round(st.opacity * 100));
+            opSlider.setAttribute('aria-label', def.name + ' opacity');
+            opSlider.addEventListener('input', () => {
+              st.opacity = Number(opSlider.value) / 100;
+              opLbl.textContent = opSlider.value + '%';
+              requestRender();
+            });
+            opRow.appendChild(opSlider);
+            opRow.appendChild(opLbl);
+            item.appendChild(opRow);
+
+            sec.appendChild(item);
+          }
+          layerListEl.appendChild(sec);
+        }
+
+        // Populate Swipe A/B dropdowns
+        for (const def of LAYER_DEFS) {
+          const optL = document.createElement('option');
+          optL.value = def.id;
+          optL.textContent = def.name;
+          if (def.id === ui.swipeLeftId) optL.selected = true;
+          swipeLeftSel.appendChild(optL);
+
+          const optR = document.createElement('option');
+          optR.value = def.id;
+          optR.textContent = def.name;
+          if (def.id === ui.swipeRightId) optR.selected = true;
+          swipeRightSel.appendChild(optR);
+        }
+
+        // Populate Camera Presets
+        for (const p of PRESETS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn';
+          btn.textContent = p.label;
+          btn.addEventListener('click', () => {
+            camera.lat = p.lat;
+            camera.lon = p.lon;
+            camera.zoom = p.zoom;
+            requestRender();
+          });
+          presetGridEl.appendChild(btn);
+        }
+      }
+
+      // Pointer interactions (standard cross-browser pointer events)
+      let dragging = false;
+      let dragLastX = 0;
+      let dragLastY = 0;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        dragLastX = e.clientX;
+        dragLastY = e.clientY;
+        canvas.classList.add('grabbing');
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const ll = screenToLatLon(sx, sy);
+        const latDir = ll.lat >= 0 ? 'N' : 'S';
+        const lonDir = ll.lon >= 0 ? 'E' : 'W';
+        hudPosEl.textContent = `${Math.abs(ll.lat).toFixed(4)}°${latDir}, ${Math.abs(ll.lon).toFixed(4)}°${lonDir}`;
+
+        if (!dragging) return;
+        const dx = e.clientX - dragLastX;
+        const dy = e.clientY - dragLastY;
+        dragLastX = e.clientX;
+        dragLastY = e.clientY;
+
+        const scale = worldScale(camera.zoom);
+        const cx = lonToWorldX(camera.lon, scale) - dx;
+        const cy = latToWorldY(camera.lat, scale) - dy;
+        let newLon = ((cx / scale) * 360) - 180;
+        if (newLon > 180) newLon -= 360;
+        if (newLon < -180) newLon += 360;
+        const n = Math.PI - (2 * Math.PI * cy) / scale;
+        const newLat = clampLat((180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))));
+        camera.lat = newLat;
+        camera.lon = newLon;
+        requestRender();
+      });
+
+      function endDrag() {
+        dragging = false;
+        canvas.classList.remove('grabbing');
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const before = screenToLatLon(sx, sy);
+        const delta = e.deltaY < 0 ? 0.45 : -0.45;
+        camera.zoom = Math.max(camera.minZoom, Math.min(camera.maxZoom, camera.zoom + delta));
+        const after = screenToLatLon(sx, sy);
+        camera.lat = clampLat(camera.lat + (before.lat - after.lat));
+        camera.lon += (before.lon - after.lon);
+        if (camera.lon > 180) camera.lon -= 360;
+        if (camera.lon < -180) camera.lon += 360;
+        requestRender();
+      }, { passive: false });
+
+      canvas.addEventListener('dblclick', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const target = screenToLatLon(e.clientX - rect.left, e.clientY - rect.top);
+        camera.lat = clampLat(target.lat);
+        camera.lon = target.lon;
+        camera.zoom = Math.min(camera.maxZoom, camera.zoom + 1.0);
+        requestRender();
+      });
+
+      // Swipe curtain handle drag + keyboard
+      let swipeDragging = false;
+      swipeHandleEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        swipeDragging = true;
+        swipeHandleEl.setPointerCapture(e.pointerId);
+      });
+      swipeHandleEl.addEventListener('pointermove', (e) => {
+        if (!swipeDragging) return;
+        const rect = viewportEl.getBoundingClientRect();
+        ui.swipeRatio = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+        requestRender();
+      });
+      swipeHandleEl.addEventListener('pointerup', () => { swipeDragging = false; });
+      swipeHandleEl.addEventListener('pointercancel', () => { swipeDragging = false; });
+      swipeHandleEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { ui.swipeRatio = Math.max(0.05, ui.swipeRatio - 0.04); requestRender(); }
+        if (e.key === 'ArrowRight') { ui.swipeRatio = Math.min(0.95, ui.swipeRatio + 0.04); requestRender(); }
+      });
+
+      // Controls wiring
+      document.getElementById('mode-overlay').addEventListener('click', () => setMode('overlay'));
+      document.getElementById('mode-swipe').addEventListener('click', () => setMode('swipe'));
+      swipeLeftSel.addEventListener('change', () => {
+        ui.swipeLeftId = swipeLeftSel.value;
+        updateSwipeLabels();
+        loadLayer(ui.swipeLeftId);
+        for (const def of LAYER_DEFS) updateLayerRowUI(def.id);
+        requestRender();
+      });
+      swipeRightSel.addEventListener('change', () => {
+        ui.swipeRightId = swipeRightSel.value;
+        updateSwipeLabels();
+        loadLayer(ui.swipeRightId);
+        for (const def of LAYER_DEFS) updateLayerRowUI(def.id);
+        requestRender();
+      });
+
+      document.getElementById('chk-fill').addEventListener('change', (e) => { ui.fillPolygons = e.target.checked; requestRender(); });
+      document.getElementById('chk-vertices').addEventListener('change', (e) => { ui.showVertices = e.target.checked; requestRender(); });
+      document.getElementById('chk-graticule').addEventListener('change', (e) => { ui.showGraticule = e.target.checked; requestRender(); });
+
+      document.getElementById('btn-collapse').addEventListener('click', () => {
+        document.body.classList.toggle('sidebar-collapsed');
+        window.setTimeout(resizeCanvas, 240);
+      });
+
+      document.getElementById('telemetry-toggle').addEventListener('click', () => {
+        const collapsed = telemetryPanelEl.classList.toggle('collapsed');
+        telemetryChevronEl.textContent = collapsed ? '▸' : '▾';
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        camera.zoom = Math.min(camera.maxZoom, camera.zoom + 0.8);
+        requestRender();
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        camera.zoom = Math.max(camera.minZoom, camera.zoom - 0.8);
+        requestRender();
+      });
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+        camera.lat = 35.85; camera.lon = 127.85; camera.zoom = 6.8;
+        requestRender();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+        if (e.key === '+' || e.key === '=') { camera.zoom = Math.min(camera.maxZoom, camera.zoom + 0.6); requestRender(); }
+        else if (e.key === '-' || e.key === '_') { camera.zoom = Math.max(camera.minZoom, camera.zoom - 0.6); requestRender(); }
+        else if (e.key === '0') { camera.lat = 35.85; camera.lon = 127.85; camera.zoom = 6.8; requestRender(); }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Boot
+      buildSidebar();
+      resizeCanvas();
+      if (location.protocol === 'file:') {
+        fileWarningEl.classList.add('visible');
+      } else {
+        for (const def of LAYER_DEFS) {
+          if (def.defaultEnabled) loadLayer(def.id);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

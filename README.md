@@ -78,7 +78,13 @@ simsim/
 ├── viewer.html                             # Stitch v2 Voyage Telemetry Cockpit & Inspector
 ├── ports.html                              # Asian Ports & H3 Spatial Grid Explorer
 ├── analytics.html                          # Redirects to spatA Analytics Workbench
-├── DATA_DICTIONARY.md                      # DuckDB Lakehouse schema & Medallion specifications
+├── app.html                                # Phase 1 Lean Core Spine SPA Cockpit
+├── docs/                                   # Consolidated documentation & Foundry /flow handoff
+│   ├── AI_FDE_HANDOFF.md
+│   ├── DATA_CONCEPTS.md
+│   ├── DATA_DICTIONARY.md
+│   ├── VISUAL_SPEC.md
+│   └── VALIDATION_EVIDENCE.md
 ├── duckdb_engine.py                        # Production-grade DuckDB columnar OLAP engine (100GB+ scale)
 ├── lakehouse_pipeline.py                   # Automated Medallion ELT pipeline (Raw -> Bronze -> Silver -> Gold)
 ├── simulator_engine.py                     # Trajectory synthesis engine (10-column canonical schema)

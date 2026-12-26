@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Progressive H3 AIS-Gap Probability Grid — HORIZON MIRACLE</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #060a12;
+      --bg-surface: #0f1520;
+      --bg-elevated: #161f2e;
+      --bg-subtle: rgba(255, 255, 255, 0.045);
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #eef2f8;
+      --text-secondary: #b0bccf;
+      --text-muted: #7b8aa1;
+      --brand-primary: #e05a47;
+      --brand-light: rgba(224, 90, 71, 0.16);
+      --accent-sky: #38bdf8;
+      --accent-ok: #22c55e;
+      --accent-warn: #f59e0b;
+      --accent-coral: #ef5a4a;
+      --sidebar-w: 336px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      scrollbar-color: #4b5a70 #0f1520;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.4;
+      accent-color: var(--brand-primary);
+    }
+
+    ::selection {
+      background: rgba(224, 90, 71, 0.35);
+      color: #ffffff;
+    }
+
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       Solid Grounded Sidebar + Tactile Moving Hover Items (Standard)
+       ============================================================ */
+    .sidebar {
+      position: relative;
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      height: 100%;
+      margin: 0;
+      border-radius: 0;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, rgba(224, 90, 71, 0.25), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(224, 90, 71, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ff8e7a;
+      font-weight: 800;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-block:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .badge-coral {
+      background: rgba(224, 90, 71, 0.16);
+      border-color: rgba(224, 90, 71, 0.45);
+      color: #ff9c8a;
+    }
+
+    .badge-sky {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+    }
+
+    .badge-ok {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.42);
+      color: #86efac;
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fcd34d;
+    }
+
+    /* Tactile moving hover items */
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sidebar-nav-item {
+      --item-accent-color: #e05a47;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 7px 9px;
+      text-align: left;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transform: translateX(0);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.24s ease,
+                  border-color 0.24s ease,
+                  background-color 0.24s ease;
+    }
+
+    .sidebar-nav-item:hover {
+      transform: translateX(6px);
+      background-color: var(--bg-elevated);
+      border-color: var(--item-accent-color);
+      box-shadow: 0 6px 20px -2px rgba(224, 90, 71, 0.18), 0 2px 6px -1px rgba(0, 0, 0, 0.28);
+    }
+
+    .sidebar-nav-item.active {
+      transform: translateX(4px);
+      background-color: var(--brand-light);
+      border-color: var(--brand-primary);
+    }
+
+    .sidebar-nav-item.active:hover {
+      transform: translateX(8px);
+    }
+
+    .sidebar-nav-item:focus-visible {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: 2px;
+    }
+
+    .item-icon-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease;
+    }
+
+    .sidebar-nav-item:hover .item-icon-box {
+      transform: scale(1.1) rotate(1deg);
+      box-shadow: 0 0 12px var(--item-accent-color);
+    }
+
+    .sidebar-nav-item.active .item-icon-box {
+      background: var(--item-accent-color);
+      border-color: var(--item-accent-color);
+      color: #fff;
+    }
+
+    .item-body {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .item-title {
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-meta {
+      font-size: 10.3px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: var(--font-mono);
+    }
+
+    /* Native range sliders (Modern Web Guidance) */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.2px;
+      color: var(--text-secondary);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    input[type="range"] {
+      --slider-track-size: 0.36rem;
+      --slider-thumb-size: 0.95rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: #364154;
+      --slider-fill-color: #e05a47;
+      --slider-thumb-color: #f8fafc;
+      --slider-direction: to right;
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 50);
+      --slider-progress: calc(
+        progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+      );
+
+      appearance: none;
+      inline-size: 100%;
+      block-size: 1.7rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"] {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border: 2px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    input[type="range"]::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+
+    input[type="range"]::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: 2px;
+    }
+
+    /* Controls & buttons */
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1 1 auto;
+      padding: 6px 9px;
+      font-size: 11.2px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn:hover {
+      background: #1f2b3f;
+      border-color: var(--accent-sky);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: rgba(224, 90, 71, 0.22);
+      border-color: rgba(224, 90, 71, 0.65);
+      color: #ffd0c8;
+    }
+
+    .btn-primary:hover {
+      background: rgba(224, 90, 71, 0.34);
+      border-color: #ff8e7a;
+    }
+
+    .btn-ok {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #bbf7d0;
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-group-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .seg-btn:focus-visible {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: 1px;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      font-size: 11.4px;
+      color: var(--text-secondary);
+    }
+
+    .toggle-item:hover {
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text-primary);
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* Alpha blend bar */
+    .blend-bar {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: #3b6ea5;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+    }
+
+    .blend-dr {
+      height: 100%;
+      background: #64748b;
+      transition: width 0.2s ease;
+    }
+
+    .blend-mk {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #e05a47);
+      transition: width 0.2s ease;
+    }
+
+    .blend-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.3px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    /* Bucket step pills */
+    .bucket-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .bucket-pill {
+      padding: 5px 4px;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .bucket-pill strong {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .bucket-pill.active {
+      background: rgba(224, 90, 71, 0.2);
+      border-color: var(--brand-primary);
+      color: #ffd5ce;
+    }
+
+    .bucket-pill.active strong {
+      color: #fff;
+    }
+
+    /* Event log */
+    .event-log {
+      max-height: 92px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 5px 7px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .log-entry {
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .log-entry.ok { color: #86efac; }
+    .log-entry.drop { color: #fcd34d; }
+    .log-entry.info { color: #7dd3fc; }
+
+    /* ============================================================
+       Map Stage
+       ============================================================ */
+    .map-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #b9dce6;
+    }
+
+    canvas#mapCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    canvas#mapCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Top-right floating legend & telemetry bar */
+    .hud-top-left {
+      position: absolute;
+      top: 12px;
+      left: 52px;
+      max-width: calc(100% - 340px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-chip {
+      pointer-events: auto;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: rgba(15, 21, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f1f5f9;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef5a4a;
+      flex-shrink: 0;
+    }
+
+    .hud-dot.ok { background: #22c55e; }
+    .hud-dot.warn { background: #f59e0b; }
+
+    .hud-top-right {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .map-tool-btn {
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: rgba(15, 21, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .map-tool-btn:hover {
+      border-color: var(--accent-sky);
+      background: rgba(24, 34, 52, 0.94);
+    }
+
+    /* Bottom-right color ramp legend */
+    .map-legend {
+      position: absolute;
+      bottom: 30px;
+      right: 14px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(15, 21, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      z-index: 10;
+      min-width: 215px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(6px);
+    }
+
+    .legend-title {
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .ramp-bar {
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, rgba(78, 118, 158, 0.28) 0%, rgba(132, 152, 174, 0.44) 32%, rgba(234, 142, 88, 0.56) 50%, rgba(228, 86, 58, 0.72) 68%, rgba(220, 38, 38, 0.82) 84%, rgba(185, 18, 28, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 3px;
+    }
+
+    .ramp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: #b0bccf;
+      margin-bottom: 6px;
+    }
+
+    .legend-rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      font-size: 10px;
+      color: #cbd5e1;
+    }
+
+    .legend-key {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-line {
+      width: 16px;
+      height: 0;
+      border-top: 2px solid #b91c1c;
+    }
+
+    .swatch-line.dashed {
+      border-top: 2px dashed #991b1b;
+    }
+
+    .swatch-line.track {
+      border-top: 2px dotted #1e293b;
+    }
+
+    .swatch-line.cone {
+      border-top: 2px dashed #475569;
+    }
+
+    .swatch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      border: 1px solid #fff;
+    }
+
+    /* Hex hover inspector */
+    .hex-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 25;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: rgba(11, 16, 26, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f1f5f9;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      min-width: 185px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .hex-tooltip .ht-head {
+      font-weight: 700;
+      color: #ff9c8a;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hex-tooltip .ht-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #cbd5e1;
+    }
+
+    /* Bottom-left Compute Telemetry Drawer */
+    .bench-drawer {
+      position: absolute;
+      left: 52px;
+      bottom: 52px;
+      width: min(740px, calc(100% - 290px));
+      max-height: 48vh;
+      background: rgba(13, 19, 30, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: #eef2f8;
+      z-index: 18;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+    }
+
+    .bench-drawer.open {
+      display: flex;
+    }
+
+    .bench-head {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .bench-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .bench-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .metric-card.span2 {
+      grid-column: 1 / -1;
+    }
+
+    .mc-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .mc-big {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 3px;
+    }
+
+    .mc-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .stage-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .sbar-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 56px;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .sbar-track {
+      height: 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+
+    .sbar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #38bdf8, #e05a47);
+    }
+
+    .bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 10.3px;
+      margin-top: 4px;
+    }
+
+    .bench-table th, .bench-table td {
+      padding: 3px 6px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bench-table th {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .verdict-box {
+      padding: 7px 9px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 11px;
+      color: #dbeafe;
+      line-height: 1.45;
+    }
+
+    .hint-bar {
+      position: absolute;
+      bottom: 26px;
+      left: 52px;
+      max-width: calc(100% - 290px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: var(--font-mono);
+      font-size: 9.8px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(15, 21, 32, 0.78);
+      color: #cbd5e1;
+      pointer-events: none;
+      z-index: 9;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Solid Grounded Sidebar -->
+    <aside class="sidebar" aria-label="Gap probability controls">
+      <div class="sidebar-header">
+        <div class="brand-mark">H3</div>
+        <div>
+          <div class="brand-title">AIS-Gap Probability Grid</div>
+          <div class="brand-sub">HORIZON MIRACLE · IMO9022611</div>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- 5 Scenarios -->
+        <section class="section-block">
+          <div class="section-label">
+            <span>5 Gap Scenarios</span>
+            <span class="badge badge-coral">Busan → Osaka</span>
+          </div>
+          <div class="scenario-list" id="scenarioList"></div>
+        </section>
+
+        <!-- Silence Timer & Progressive H3 Stepping -->
+        <section class="section-block">
+          <div class="section-label">
+            <span>AIS Silence Timer</span>
+            <span class="badge badge-sky" id="bucketBadge">Res 7 · Bucket 2</span>
+          </div>
+
+          <div class="bucket-pills" id="bucketPills">
+            <button type="button" class="bucket-pill" data-t="15"><strong>B1 · 3–15m</strong>H3 Res 8</button>
+            <button type="button" class="bucket-pill active" data-t="45"><strong>B2 · 15–60m</strong>H3 Res 7</button>
+            <button type="button" class="bucket-pill" data-t="120"><strong>B3 · 60–180m</strong><span id="b3Label">H3 Res 6</span></button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="gapSlider">Elapsed Silence (t)</label>
+              <span class="slider-val" id="gapVal">45 min</span>
+            </div>
+            <input type="range" id="gapSlider" min="0" max="180" step="1" value="45" aria-valuetext="45 minutes elapsed" />
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="playBtn">▶ Play Gap</button>
+            <button type="button" class="btn" id="resetTimerBtn">↺ 0m</button>
+          </div>
+
+          <div>
+            <div class="blend-legend">
+              <span id="drWeightLbl">DR 21.6%</span>
+              <span id="mkWeightLbl">Markov 78.4%</span>
+            </div>
+            <div class="blend-bar" aria-label="Dead reckoning versus Markov blend weight">
+              <div class="blend-dr" id="blendDrBar" style="width:22%"></div>
+              <div class="blend-mk" id="blendMkBar" style="width:78%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Any-Point Route Scrubber -->
+        <section class="section-block">
+          <div class="section-label">
+            <span>Any-Point Cone Analysis</span>
+            <span class="badge" id="sourceModeBadge">CACHE</span>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="trackSlider">Track Ping (Click map or scrub)</label>
+              <span class="slider-val" id="trackVal">Ping #120</span>
+            </div>
+            <input type="range" id="trackSlider" min="0" max="100" step="1" value="10" />
+          </div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary);" id="pingMetaLine">
+            --
+          </div>
+        </section>
+
+        <!-- Model & Chart Settings -->
+        <section class="section-block">
+          <div class="section-label">
+            <span>Hybrid Model & Display</span>
+          </div>
+
+          <div class="seg-group seg-group-3" role="group" aria-label="Visualization mode">
+            <button type="button" class="seg-btn active" id="modeBlended">Blended Cone</button>
+            <button type="button" class="seg-btn" id="modeSlice">Slice Only</button>
+            <button type="button" class="seg-btn" id="modeOutline">Cone Outline</button>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="Chart theme">
+            <button type="button" class="seg-btn active" id="themeJtwc">JTWC Chart</button>
+            <button type="button" class="seg-btn" id="themeDark">Dark ECDIS</button>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="Coarse bucket resolution">
+            <button type="button" class="seg-btn active" id="coarseR6">Bucket 3: Res 6</button>
+            <button type="button" class="seg-btn" id="coarseR5">Bucket 3: Res 5</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="alphaMaxSlider">α_max (Markov Ceiling)</label>
+              <span class="slider-val" id="alphaMaxVal">0.80</span>
+            </div>
+            <input type="range" id="alphaMaxSlider" min="0" max="0.95" step="0.05" value="0.80" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="tauSlider">τ (Decay Constant)</label>
+              <span class="slider-val" id="tauVal">12 min</span>
+            </div>
+            <input type="range" id="tauSlider" min="4" max="30" step="1" value="12" />
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-item"><span>50% & 90% Outer Contour Rings</span><input type="checkbox" id="chkContours" checked /></label>
+            <label class="toggle-item"><span>JTWC Forecast Callouts & Nodes</span><input type="checkbox" id="chkCallouts" checked /></label>
+            <label class="toggle-item"><span>Coastal Land-Mask Diff (Masked)</span><input type="checkbox" id="chkLandDiff" /></label>
+            <label class="toggle-item"><span>Reveal Actual Re-acquisition Ping</span><input type="checkbox" id="chkActual" checked /></label>
+            <label class="toggle-item"><span>Prefer Precomputed Cache (S1–S5)</span><input type="checkbox" id="chkUseCache" checked /></label>
+          </div>
+        </section>
+
+        <!-- Ping Reset & Debounce Simulator -->
+        <section class="section-block">
+          <div class="section-label">
+            <span>Ping Reset & Debounce Test</span>
+            <span class="badge">10s guard</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ok" id="simValidBtn">✓ Valid AIS Ping</button>
+            <button type="button" class="btn btn-warn" id="simDupBtn">⚠ Dup / Late Ping</button>
+          </div>
+          <div class="event-log" id="eventLog" aria-live="polite"></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Map Canvas Stage -->
+    <main class="map-stage" id="mapStage">
+      <canvas id="mapCanvas" aria-label="Progressive H3 AIS gap probability map"></canvas>
+
+      <div class="hud-top-left">
+        <div class="hud-chip" id="statusChip">
+          <span class="hud-dot" id="statusDot"></span>
+          <span id="statusText">AIS gap: 45m · Res 7</span>
+        </div>
+        <div class="hud-chip" id="latencyChip">
+          <span id="latencyText">Compute: -- ms</span>
+        </div>
+        <div class="hud-chip" id="containChip">
+          <span id="containText">90% Ring: --</span>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <button type="button" class="map-tool-btn" id="openBenchBtn" title="Open compute vs precompute metrics">📊 Benchmarks</button>
+        <button type="button" class="map-tool-btn" id="zoomInBtn" title="Zoom in">+</button>
+        <button type="button" class="map-tool-btn" id="zoomOutBtn" title="Zoom out">−</button>
+        <button type="button" class="map-tool-btn" id="fitCorridorBtn" title="Fit entire Busan-Osaka route">Corridor</button>
+        <button type="button" class="map-tool-btn" id="fitConeBtn" title="Zoom to active gap cone">Cone</button>
+      </div>
+
+      <div class="hex-tooltip" id="hexTooltip"></div>
+
+      <!-- Color & Overlay Legend -->
+      <div class="map-legend">
+        <div class="legend-title">Posterior Likelihood P(cell | t)</div>
+        <div class="ramp-bar"></div>
+        <div class="ramp-labels">
+          <span>Low</span>
+          <span>50%–90%</span>
+          <span>Most Likely</span>
+        </div>
+        <div class="legend-rows">
+          <div class="legend-key"><span class="swatch-line"></span>50% Contour</div>
+          <div class="legend-key"><span class="swatch-line dashed"></span>90% Contour</div>
+          <div class="legend-key"><span class="swatch-line cone"></span>3h Cone Edge</div>
+          <div class="legend-key"><span class="swatch-dot"></span>Actual Ping</div>
+        </div>
+      </div>
+
+      <!-- Compute & Containment Benchmark Drawer -->
+      <section class="bench-drawer" id="benchDrawer" aria-label="Compute time and precompute benchmark">
+        <div class="bench-head">
+          <div class="bench-title">Compute Latency & Precompute Feasibility Report (All Eligible Route Points)</div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-primary" id="runJsBenchBtn" style="flex:0 0 auto;padding:4px 8px;">⚡ Benchmark All Points (JS)</button>
+            <button type="button" class="btn" id="closeBenchBtn" style="flex:0 0 auto;padding:4px 8px;">✕</button>
+          </div>
+        </div>
+        <div class="bench-body">
+          <div class="metric-card">
+            <div class="mc-label">Python Full-Voyage Batch (Reference)</div>
+            <div class="mc-big" id="pyMeanVal">-- ms/pt</div>
+            <div class="mc-sub" id="pyStatsSub">--</div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Browser JS On-the-Fly (Current / Sweep)</div>
+            <div class="mc-big" id="jsMeanVal">Click Run</div>
+            <div class="mc-sub" id="jsStatsSub">Single-point live timing updates automatically.</div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Python Stage Breakdown (Mean ms / 5 Horizons)</div>
+            <div class="stage-bars" id="pyStageBars"></div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Full-Voyage Historical Containment (Held-Out Pings)</div>
+            <table class="bench-table" id="containTable">
+              <thead><tr><th>Horizon</th><th>Res</th><th>In 50%</th><th>In 90%</th><th>Water</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="metric-card span2">
+            <div class="mc-label">Ahead-of-Time Precompute vs. On-the-Fly Decision</div>
+            <div class="verdict-box" id="verdictBox">Computing recommendation...</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="hint-bar">Drag to pan · Scroll to zoom · Click any dot on the Busan → Osaka route to move the AIS gap onset · Hover hexes to inspect DR/Markov breakdown</div>
+    </main>
+  </div>
+
+  <script>
+  // Embedded offline dataset (generated by ais_gap_cone/build_gap_cone.py)
+  const DATA = __AIS_GAP_PAYLOAD__;
+
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // Constants & Projection Helpers (Unit Mercator for crisp fast Canvas)
+    // =========================================================================
+    const EARTH_RADIUS_NM = 3440.065;
+    const VSCALE = DATA.meta.vertex_scale;
+    const BBOX = DATA.meta.bbox; // [latMin, latMax, lonMin, lonMax]
+    const ELIGIBLE = DATA.meta.eligible_indices;
+    const VOYAGE = DATA.voyage; // [t, ep, lat, lon, sog, cog, i8, pi8, i7, i6, i5]
+    const HOP_DIST_NM = DATA.meta.hop_dist_nm;
+    const HORIZONS = DATA.meta.horizons; // [{key, t_min, res}, ...]
+
+    function lonToX(lon) { return (lon + 180) / 360; }
+    function latToY(lat) {
+      const s = Math.sin(lat * Math.PI / 180);
+      const clamped = Math.max(-0.9999, Math.min(0.9999, s));
+      return 0.5 - Math.log((1 + clamped) / (1 - clamped)) / (4 * Math.PI);
+    }
+    function xToLon(x) { return x * 360 - 180; }
+    function yToLat(y) {
+      const n = Math.PI - 2 * Math.PI * y;
+      return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    }
+
+    function haversineNm(lat1, lon1, lat2, lon2) {
+      const p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+      const dp = p2 - p1, dl = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+      return 2 * EARTH_RADIUS_NM * Math.asin(Math.min(1, Math.sqrt(Math.max(0, a))));
+    }
+
+    function destPoint(lat, lon, bearingDeg, distNm) {
+      const ang = distNm / EARTH_RADIUS_NM;
+      const br = bearingDeg * Math.PI / 180;
+      const lat1 = lat * Math.PI / 180;
+      const lon1 = lon * Math.PI / 180;
+      const sinLat2 = Math.max(-1, Math.min(1, Math.sin(lat1) * Math.cos(ang) + Math.cos(lat1) * Math.sin(ang) * Math.cos(br)));
+      const lat2 = Math.asin(sinLat2);
+      const y = Math.sin(br) * Math.sin(ang) * Math.cos(lat1);
+      const x = Math.cos(ang) - Math.sin(lat1) * Math.sin(lat2);
+      return [lat2 * 180 / Math.PI, (lon1 + Math.atan2(y, x)) * 180 / Math.PI];
+    }
+
+    // Pre-project land rings once for 60 FPS pan/zoom
+    const landRingsXY = DATA.land_rings.map(ring => {
+      const arr = new Float32Array(ring.length * 2);
+      for (let i = 0; i < ring.length; i++) {
+        arr[i * 2] = lonToX(ring[i][1]);
+        arr[i * 2 + 1] = latToY(ring[i][0]);
+      }
+      return arr;
+    });
+
+    // Pre-project voyage pings & H3 cell boundaries as Float32Arrays
+    const voyageXY = new Float32Array(VOYAGE.length * 2);
+    for (let i = 0; i < VOYAGE.length; i++) {
+      voyageXY[i * 2] = lonToX(VOYAGE[i][3]);
+      voyageXY[i * 2 + 1] = latToY(VOYAGE[i][2]);
+    }
+
+    const h3XY = {}; // res -> Float32Array(nCells * 12)
+    const h3CenterXY = {}; // res -> Float32Array(nCells * 2)
+    const drGrid = {}; // res -> Map("ix,iy" -> int[])
+    const drStep = { 8: 0.08, 7: 0.16, 6: 0.32, 5: 0.60 };
+
+    for (const r of [8, 7, 6, 5]) {
+      const m = DATA.h3[r];
+      const n = m.lats.length;
+      const bXY = new Float32Array(n * 12);
+      const cXY = new Float32Array(n * 2);
+      const g = new Map();
+      const st = drStep[r];
+      for (let i = 0; i < n; i++) {
+        const v = m.verts[i];
+        for (let k = 0; k < 6; k++) {
+          bXY[i * 12 + k * 2] = lonToX(v[k * 2 + 1] / VSCALE);
+          bXY[i * 12 + k * 2 + 1] = latToY(v[k * 2] / VSCALE);
+        }
+        cXY[i * 2] = lonToX(m.lons[i]);
+        cXY[i * 2 + 1] = latToY(m.lats[i]);
+        const key = `${Math.floor(m.lons[i] / st)},${Math.floor(m.lats[i] / st)}`;
+        let arr = g.get(key);
+        if (!arr) { arr = []; g.set(key, arr); }
+        arr.push(i);
+      }
+      h3XY[r] = bXY;
+      h3CenterXY[r] = cXY;
+      drGrid[r] = g;
+    }
+
+    // Fast integer-keyed Markov lookups in JS
+    const mk1Map = new Map();
+    for (const [k, v] of Object.entries(DATA.mk1)) mk1Map.set(+k, v);
+    const mk2Map = new Map();
+    for (const [k, v] of Object.entries(DATA.mk2)) mk2Map.set(k, v);
+
+    const p8to7 = DATA.h3[8].parent;
+    const p7to6 = DATA.h3[7].parent;
+    const p6to5 = DATA.h3[6].parent;
+    const nbrs8 = DATA.nbrs8;
+    const support8 = DATA.support8;
+
+    function parentAt(idx8, targetRes) {
+      if (targetRes === 8) return idx8;
+      const i7 = p8to7[idx8];
+      if (targetRes === 7) return i7;
+      const i6 = p7to6[i7];
+      if (targetRes === 6) return i6;
+      return p6to5[i6];
+    }
+
+    // =========================================================================
+    // Identical Hybrid DR + Markov + Land-Mask + Contour Engine (Browser JS)
+    // =========================================================================
+    function stepMarkovR8(startIdx8, prevIdx8, nSteps, spreadFrac = 0.06) {
+      // Directed 2nd-order state (prev, cur) prevents outbound/inbound lane oscillation
+      let stateDist = new Map();
+      stateDist.set(`${prevIdx8},${startIdx8}`, 1.0);
+
+      for (let step = 0; step < nSteps; step++) {
+        const nextStates = new Map();
+        for (const [key, mass] of stateDist) {
+          if (mass < 0.0005) continue;
+          const comma = key.indexOf(",");
+          const pc = +key.slice(0, comma);
+          const cc = +key.slice(comma + 1);
+          let tr = mk2Map.get(key);
+          if (!tr) {
+            const tr1 = mk1Map.get(cc);
+            if (tr1) {
+              let s = 0;
+              const fwd = [];
+              for (let j = 0; j < tr1.length; j++) {
+                if (tr1[j][0] !== pc) { fwd.push(tr1[j]); s += tr1[j][1]; }
+              }
+              if (fwd.length > 0) {
+                tr = s > 0 ? fwd.map(([d, p]) => [d, p / s]) : fwd;
+              }
+            }
+          }
+          if (tr) {
+            const mainMass = mass * (1 - spreadFrac);
+            for (let j = 0; j < tr.length; j++) {
+              const sk = `${cc},${tr[j][0]}`;
+              nextStates.set(sk, (nextStates.get(sk) || 0) + mainMass * tr[j][1]);
+            }
+            const rawNbs = nbrs8[cc] || [];
+            const nbs = [];
+            for (let j = 0; j < rawNbs.length; j++) if (rawNbs[j] !== pc) nbs.push(rawNbs[j]);
+            if (nbs.length > 0) {
+              const share = (mass * spreadFrac) / nbs.length;
+              for (let j = 0; j < nbs.length; j++) {
+                const sk = `${cc},${nbs[j]}`;
+                nextStates.set(sk, (nextStates.get(sk) || 0) + share);
+              }
+            } else {
+              nextStates.set(key, (nextStates.get(key) || 0) + mass * spreadFrac);
+            }
+          } else {
+            const rawNbs = nbrs8[cc] || [];
+            const nbs = [];
+            for (let j = 0; j < rawNbs.length; j++) if (rawNbs[j] !== pc) nbs.push(rawNbs[j]);
+            if (nbs.length > 0) {
+              const share = mass / nbs.length;
+              for (let j = 0; j < nbs.length; j++) {
+                const sk = `${cc},${nbs[j]}`;
+                nextStates.set(sk, (nextStates.get(sk) || 0) + share);
+              }
+            } else {
+              nextStates.set(key, (nextStates.get(key) || 0) + mass);
+            }
+          }
+        }
+        if (nextStates.size > 400) {
+          const items = Array.from(nextStates.entries()).sort((a, b) => b[1] - a[1]).slice(0, 300);
+          let tot = 0;
+          for (const [, v] of items) tot += v;
+          stateDist = new Map();
+          for (const [k, v] of items) stateDist.set(k, tot > 0 ? v / tot : v);
+        } else {
+          let tot = 0;
+          for (const v of nextStates.values()) tot += v;
+          if (tot > 0) {
+            for (const [k, v] of nextStates) nextStates.set(k, v / tot);
+          }
+          stateDist = nextStates;
+        }
+      }
+
+      const out = new Map();
+      for (const [key, mass] of stateDist) {
+        const cc = +key.slice(key.indexOf(",") + 1);
+        out.set(cc, (out.get(cc) || 0) + mass);
+      }
+      return out;
+    }
+
+    function computeDR(lat, lon, sog, cog, tMin, targetRes) {
+      const effSog = Math.max(sog, 3.0);
+      const dNm = effSog * (tMin / 60);
+      const [predLat, predLon] = destPoint(lat, lon, cog, dNm);
+
+      const sigmaAlong = Math.max(0.60, 0.16 * dNm + 0.14 * Math.sqrt(tMin));
+      const sigmaCross = Math.max(0.50, 0.24 * dNm + 0.18 * Math.sqrt(tMin));
+      const maxRNm = Math.max(sigmaAlong, sigmaCross) * 3.1;
+
+      const cosLat = Math.cos(predLat * Math.PI / 180);
+      const radCog = cog * Math.PI / 180;
+      const sinC = Math.sin(radCog), cosC = Math.cos(radCog);
+
+      const st = drStep[targetRes];
+      const dlatMax = maxRNm / 60;
+      const dlonMax = maxRNm / (60 * Math.max(0.2, cosLat));
+      const ix0 = Math.floor((predLon - dlonMax) / st);
+      const ix1 = Math.floor((predLon + dlonMax) / st);
+      const iy0 = Math.floor((predLat - dlatMax) / st);
+      const iy1 = Math.floor((predLat + dlatMax) / st);
+
+      const g = drGrid[targetRes];
+      const lats = DATA.h3[targetRes].lats;
+      const lons = DATA.h3[targetRes].lons;
+      const inv2sa2 = 0.5 / (sigmaAlong * sigmaAlong);
+      const inv2sc2 = 0.5 / (sigmaCross * sigmaCross);
+
+      const raw = new Map();
+      const seen = new Set();
+      let tot = 0;
+      for (let ix = ix0; ix <= ix1; ix++) {
+        for (let iy = iy0; iy <= iy1; iy++) {
+          const cands = g.get(`${ix},${iy}`);
+          if (!cands) continue;
+          for (let j = 0; j < cands.length; j++) {
+            const ci = cands[j];
+            if (seen.has(ci)) continue;
+            seen.add(ci);
+            const dn = (lats[ci] - predLat) * 60;
+            const de = (lons[ci] - predLon) * 60 * cosLat;
+            const along = de * sinC + dn * cosC;
+            const cross = de * cosC - dn * sinC;
+            const q = along * along * inv2sa2 + cross * cross * inv2sc2;
+            if (q <= 5.0) {
+              const w = Math.exp(-q);
+              if (w > 0.002) {
+                raw.set(ci, w);
+                tot += w;
+              }
+            }
+          }
+        }
+      }
+      if (tot > 0) {
+        for (const [k, v] of raw) raw.set(k, v / tot);
+      }
+      return raw;
+    }
+
+    function extractOuterContourEdgesJS(cellIndices, vertsList) {
+      const counts = new Map();
+      for (let i = 0; i < cellIndices.length; i++) {
+        const v = vertsList[cellIndices[i]];
+        for (let k = 0; k < 6; k++) {
+          const la1 = v[k * 2], lo1 = v[k * 2 + 1];
+          const nk = (k + 1) % 6;
+          const la2 = v[nk * 2], lo2 = v[nk * 2 + 1];
+          const swap = la1 > la2 || (la1 === la2 && lo1 > lo2);
+          const key = swap ? `${la2},${lo2}|${la1},${lo1}` : `${la1},${lo1}|${la2},${lo2}`;
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+      }
+      const edges = [];
+      for (const [key, cnt] of counts) {
+        if (cnt !== 1) continue;
+        const [a, b] = key.split("|");
+        const [la1, lo1] = a.split(",").map(Number);
+        const [la2, lo2] = b.split(",").map(Number);
+        edges.push([la1 / VSCALE, lo1 / VSCALE, la2 / VSCALE, lo2 / VSCALE]);
+      }
+      return edges;
+    }
+
+    function findActualPingNear(startPi, targetMin) {
+      const tTarget = VOYAGE[startPi][1] + targetMin * 60;
+      let bestI = -1, bestD = Infinity;
+      for (let i = startPi; i < VOYAGE.length; i++) {
+        const d = Math.abs(VOYAGE[i][1] - tTarget);
+        if (d < bestD) { bestD = d; bestI = i; }
+        else if (VOYAGE[i][1] > tTarget + 300) break;
+      }
+      return bestI >= 0 && bestD <= 360 ? bestI : -1;
+    }
+
+    function computeHorizonJS(pingIdx, tMin, targetRes, alphaMax, tauMin) {
+      const vp = VOYAGE[pingIdx];
+      const lat = vp[2], lon = vp[3], sog = vp[4], cog = vp[5], c8 = vp[6], prev8 = vp[7];
+
+      const t0 = performance.now();
+      const pDr = computeDR(lat, lon, sog, cog, tMin, targetRes);
+      const t1 = performance.now();
+
+      const effSog = Math.max(sog, 3.0);
+      const dNm = effSog * (tMin / 60);
+      const nSteps = Math.max(1, Math.round(dNm / HOP_DIST_NM));
+      const pMk8 = stepMarkovR8(c8, prev8, nSteps);
+      const t2 = performance.now();
+
+      let pMk;
+      if (targetRes === 8) {
+        pMk = pMk8;
+      } else {
+        pMk = new Map();
+        for (const [ci8, mass] of pMk8) {
+          const pi = parentAt(ci8, targetRes);
+          pMk.set(pi, (pMk.get(pi) || 0) + mass);
+        }
+      }
+      const t3 = performance.now();
+
+      const support = support8[c8] || 0;
+      const supportFactor = Math.min(1, support / 5);
+      const alpha = alphaMax * (1 - Math.exp(-tMin / tauMin)) * supportFactor;
+
+      const allKeys = new Set();
+      for (const k of pDr.keys()) allKeys.add(k);
+      for (const k of pMk.keys()) allKeys.add(k);
+
+      const landArr = DATA.h3[targetRes].land;
+      const waterEntries = [];
+      const masked = [];
+      let landSpill = 0, wTot = 0;
+      for (const ci of allKeys) {
+        const val = (1 - alpha) * (pDr.get(ci) || 0) + alpha * (pMk.get(ci) || 0);
+        if (val <= 1e-6) continue;
+        if (landArr[ci] === 1) {
+          landSpill += val;
+          if (masked.length < 80) masked.push(ci);
+        } else {
+          waterEntries.push([ci, pDr.get(ci) || 0, pMk.get(ci) || 0, val]);
+          wTot += val;
+        }
+      }
+      if (wTot > 0) {
+        for (let i = 0; i < waterEntries.length; i++) waterEntries[i][3] /= wTot;
+      }
+      waterEntries.sort((a, b) => b[3] - a[3]);
+      const t4 = performance.now();
+
+      const set50 = [], set90 = [];
+      let cum = 0, cLat = 0, cLon = 0;
+      const lats = DATA.h3[targetRes].lats;
+      const lons = DATA.h3[targetRes].lons;
+      for (let i = 0; i < waterEntries.length; i++) {
+        const [ci, , , p] = waterEntries[i];
+        if (cum < 0.50) set50.push(ci);
+        if (cum < 0.90) set90.push(ci);
+        cum += p;
+        cLat += lats[ci] * p;
+        cLon += lons[ci] * p;
+      }
+      let spreadNm = 0;
+      for (let i = 0; i < set90.length; i++) {
+        const ci = set90[i];
+        const d = haversineNm(cLat, cLon, lats[ci], lons[ci]);
+        if (d > spreadNm) spreadNm = d;
+      }
+      const verts = DATA.h3[targetRes].verts;
+      const edges50 = extractOuterContourEdgesJS(set50, verts);
+      const edges90 = extractOuterContourEdgesJS(set90, verts);
+      const t5 = performance.now();
+
+      // Actual re-acquisition containment check
+      let actual = null;
+      const actI = findActualPingNear(pingIdx, tMin);
+      if (actI >= 0) {
+        const ap = VOYAGE[actI];
+        const resIdxMap = { 8: 6, 7: 8, 6: 9, 5: 10 };
+        const acIdx = ap[resIdxMap[targetRes]];
+        const s50 = new Set(set50);
+        const s90 = new Set(set90);
+        actual = {
+          pi: actI, t: ap[0], lat: ap[2], lon: ap[3], sog: ap[4],
+          in50: s50.has(acIdx), in90: s90.has(acIdx),
+        };
+      }
+
+      const cells = [];
+      for (let i = 0; i < waterEntries.length; i++) {
+        if (waterEntries[i][3] >= 0.0005) cells.push(waterEntries[i]);
+      }
+
+      return {
+        res: targetRes, t_min: tMin, alpha, support, land_spill: landSpill,
+        n_water: waterEntries.length, n_masked: masked.length,
+        n_50: set50.length, n_90: set90.length,
+        c_lat: cLat, c_lon: cLon, spread_nm: spreadNm,
+        cells, masked, edges50, edges90, actual,
+        timings_ms: { dr: t1 - t0, markov: t2 - t1, rollup: t3 - t2, mask: t4 - t3, contour: t5 - t4, total: t5 - t0 },
+      };
+    }
+
+    function computeAllHorizonsForPing(pingIdx, alphaMax, tauMin, useCache) {
+      const isDefaultParams = Math.abs(alphaMax - DATA.meta.default_alpha_max) < 1e-4 &&
+                              Math.abs(tauMin - DATA.meta.default_tau_min) < 1e-4;
+      if (useCache && isDefaultParams) {
+        const sc = DATA.scenarios.find(s => s.ping_idx === pingIdx);
+        if (sc) {
+          const t0 = performance.now();
+          const out = sc.horizons;
+          const swapMs = performance.now() - t0;
+          return { source: "CACHE", totalMs: swapMs, horizons: out, scenario: sc };
+        }
+      }
+      const out = {};
+      let tot = 0;
+      const stages = { dr: 0, markov: 0, rollup: 0, mask: 0, contour: 0 };
+      for (const h of HORIZONS) {
+        const r = computeHorizonJS(pingIdx, h.t_min, h.res, alphaMax, tauMin);
+        out[h.key] = r;
+        tot += r.timings_ms.total;
+        for (const k of Object.keys(stages)) stages[k] += r.timings_ms[k];
+      }
+      return { source: "LIVE JS", totalMs: tot, stages, horizons: out, scenario: null };
+    }
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const state = {
+      scenarioIdx: 1, // Default: S2 Korea Strait Open Water (classic cone)
+      pingIdx: DATA.scenarios[1].ping_idx,
+      gapMin: 45,
+      playing: false,
+      playLastTs: 0,
+      alphaMax: DATA.meta.default_alpha_max,
+      tauMin: DATA.meta.default_tau_min,
+      coarseRes: 6, // 6 or 5
+      theme: "jtwc", // "jtwc" or "dark"
+      showContours: true,
+      showCallouts: true,
+      showLandDiff: false,
+      showActual: true,
+      useCache: true,
+      viewMode: "blended", // "blended" | "slice" | "outline"
+      blendedCone: null,
+      // Bucket cross-fade state
+      activeBucketKey: "b2",
+      fadeFromBucketKey: null,
+      fadeStartTs: 0,
+      fadeDurMs: 360,
+      // Ping reset fade-out overlay
+      gridOpacityMult: 1.0,
+      resetAnimating: false,
+      resetStartTs: 0,
+      lastConfirmedEp: VOYAGE[DATA.scenarios[1].ping_idx][1],
+      lastPacketWallTs: 0,
+      // Current computed forecast bundle
+      currentBundle: null,
+      // Camera state (center unit mercator x, y & pixels per unit mercator)
+      camX: 0, camY: 0, camScale: 1,
+      dragging: false, dragMoved: false, dragX: 0, dragY: 0,
+      hoverCell: null,
+      mouseX: 0, mouseY: 0,
+    };
+
+    function pickBucketKey(tMin) {
+      if (tMin <= 0) return "b1";
+      if (tMin <= 15) return "b1";
+      if (tMin <= 60) return "b2";
+      if (state.coarseRes === 5) return "b3c";
+      return tMin <= 115 ? "b3a" : "b3b";
+    }
+
+    function bucketLabel(bkey) {
+      const map = {
+        b1: "Res 8 · Bucket 1 (3–15m)",
+        b2: "Res 7 · Bucket 2 (15–60m)",
+        b3a: "Res 6 · Bucket 3 (60–115m)",
+        b3b: "Res 6 · Bucket 3 (115–180m)",
+        b3c: "Res 5 · Bucket 3 (60–180m)",
+      };
+      return map[bkey] || bkey;
+    }
+
+    // =========================================================================
+    // Canvas Setup & Camera Fitting
+    // =========================================================================
+    const canvas = document.getElementById("mapCanvas");
+    const ctx = canvas.getContext("2d");
+    const mapStage = document.getElementById("mapStage");
+    let viewW = 900, viewH = 600, dpr = 1;
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = mapStage.getBoundingClientRect();
+      viewW = Math.max(320, Math.floor(rect.width));
+      viewH = Math.max(240, Math.floor(rect.height));
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      canvas.style.width = `${viewW}px`;
+      canvas.style.height = `${viewH}px`;
+      render();
+    }
+
+    function fitBounds(latMin, latMax, lonMin, lonMax, pad = 0.08) {
+      const x0 = lonToX(lonMin), x1 = lonToX(lonMax);
+      const y0 = latToY(latMax), y1 = latToY(latMin);
+      const dx = Math.max(1e-6, x1 - x0);
+      const dy = Math.max(1e-6, y1 - y0);
+      state.camX = (x0 + x1) * 0.5;
+      state.camY = (y0 + y1) * 0.5;
+      state.camScale = Math.min((viewW * (1 - pad * 2)) / dx, (viewH * (1 - pad * 2)) / dy);
+      render();
+    }
+
+    function fitCorridor() {
+      fitBounds(32.8, 35.65, 128.45, 135.85, 0.06);
+    }
+
+    function fitActiveCone() {
+      if (!state.currentBundle) return fitCorridor();
+      const vp = VOYAGE[state.pingIdx];
+      let mnLat = vp[2], mxLat = vp[2], mnLon = vp[3], mxLon = vp[3];
+      if (state.viewMode !== "slice" && state.blendedCone && state.blendedCone.bounds) {
+        const b = state.blendedCone.bounds;
+        mnLat = Math.min(mnLat, b.minLat); mxLat = Math.max(mxLat, b.maxLat);
+        mnLon = Math.min(mnLon, b.minLon); mxLon = Math.max(mxLon, b.maxLon);
+      } else {
+        const h = state.currentBundle.horizons[state.activeBucketKey];
+        const lats = DATA.h3[h.res].lats, lons = DATA.h3[h.res].lons;
+        for (const [ci] of h.cells) {
+          if (lats[ci] < mnLat) mnLat = lats[ci];
+          if (lats[ci] > mxLat) mxLat = lats[ci];
+          if (lons[ci] < mnLon) mnLon = lons[ci];
+          if (lons[ci] > mxLon) mxLon = lons[ci];
+        }
+      }
+      if (state.showActual && state.currentBundle.horizons[state.activeBucketKey]?.actual) {
+        const a = state.currentBundle.horizons[state.activeBucketKey].actual;
+        mnLat = Math.min(mnLat, a.lat); mxLat = Math.max(mxLat, a.lat);
+        mnLon = Math.min(mnLon, a.lon); mxLon = Math.max(mxLon, a.lon);
+      }
+      const padLat = Math.max(0.18, (mxLat - mnLat) * 0.28);
+      const padLon = Math.max(0.24, (mxLon - mnLon) * 0.28);
+      fitBounds(mnLat - padLat, mxLat + padLat, mnLon - padLon, mxLon + padLon, 0.08);
+    }
+
+    function projX(ux) { return (ux - state.camX) * state.camScale + viewW * 0.5; }
+    function projY(uy) { return (uy - state.camY) * state.camScale + viewH * 0.5; }
+    function screenToLatLon(sx, sy) {
+      const ux = (sx - viewW * 0.5) / state.camScale + state.camX;
+      const uy = (sy - viewH * 0.5) / state.camScale + state.camY;
+      return [yToLat(uy), xToLon(ux)];
+    }
+
+    // =========================================================================
+    // Color Ramp (Muted Warm Coral/Red -> Translucent Slate-Blue, No Glare)
+    // =========================================================================
+    function probColor(score, isJtwc) {
+      // score in [0, 1]: 0.0–0.32 outer tail (>90%), 0.32–0.68 mid cone (50%–90%), 0.68–1.0 core (most likely)
+      const s = Math.max(0, Math.min(1, score));
+      let r, g, b, a;
+      if (s < 0.32) {
+        // Low Tail (>90%): translucent slate-blue
+        const u = s / 0.32;
+        r = 78 + (132 - 78) * u;
+        g = 118 + (152 - 118) * u;
+        b = 158 + (174 - 158) * u;
+        a = 0.18 + (0.44 - 0.18) * u;
+      } else if (s < 0.68) {
+        // Mid Cone (50%–90%): warm coral-orange
+        const u = (s - 0.32) / 0.36;
+        r = 234 + (228 - 234) * u;
+        g = 142 + (86 - 142) * u;
+        b = 88 + (58 - 88) * u;
+        a = 0.46 + (0.72 - 0.46) * u;
+      } else {
+        // Core / Most Likely (<=50%): vivid crimson-red
+        const u = (s - 0.68) / 0.32;
+        if (isJtwc) {
+          r = 220 + (185 - 220) * u;
+          g = 38 + (18 - 38) * u;
+          b = 38 + (28 - 38) * u;
+        } else {
+          r = 239 + (205 - 239) * u;
+          g = 68 + (28 - 68) * u;
+          b = 68 + (36 - 68) * u;
+        }
+        a = 0.72 + (0.90 - 0.72) * u;
+      }
+      return `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(3)})`;
+    }
+
+    // =========================================================================
+    // Map Rendering
+    // =========================================================================
+    // =========================================================================
+    // Continuous Blended 3h Cone of Uncertainty (Multi-Res H3 Mosaic)
+    // =========================================================================
+    function buildBlendedCone(bundle, pingIdx, coarseRes) {
+      if (!bundle) return null;
+      const t0 = performance.now();
+      const vp = VOYAGE[pingIdx];
+      const h1 = bundle.horizons.b1;
+      const h2 = bundle.horizons.b2;
+      const h3a = bundle.horizons.b3a;
+      const h3end = coarseRes === 5 ? bundle.horizons.b3c : bundle.horizons.b3b;
+      if (!h1 || !h2 || !h3end) return null;
+
+      // Smooth monotonic cone radius (NM) widening like a JTWC hurricane track cone
+      const r1 = Math.max(1.8, Math.min(5.0, h1.spread_nm || 2.5));
+      const r2 = Math.max(r1 + 1.4, Math.min(8.5, h2.spread_nm || 4.8));
+      const r3a = Math.max(r2 + 2.0, Math.min(13.5, (h3a?.spread_nm || 8.0)));
+      const rEnd = Math.max(r3a + 2.5, Math.min(19.0, h3end.spread_nm || 12.5));
+
+      const spine = [
+        { lat: vp[2], lon: vp[3], t: 0, r: 0.9 },
+        { lat: h1.c_lat, lon: h1.c_lon, t: h1.t_min, r: r1 },
+        { lat: h2.c_lat, lon: h2.c_lon, t: h2.t_min, r: r2 },
+      ];
+      if (coarseRes === 6 && h3a) {
+        spine.push({ lat: h3a.c_lat, lon: h3a.c_lon, t: h3a.t_min, r: r3a });
+      }
+      spine.push({ lat: h3end.c_lat, lon: h3end.c_lon, t: h3end.t_min, r: rEnd });
+
+      // Spatial envelope bounds for fast grid lookup
+      let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+      for (let i = 0; i < spine.length; i++) {
+        const s = spine[i];
+        const dLat = s.r / 60;
+        const dLon = s.r / (60 * Math.max(0.25, Math.cos(s.lat * Math.PI / 180)));
+        if (s.lat - dLat < minLat) minLat = s.lat - dLat;
+        if (s.lat + dLat > maxLat) maxLat = s.lat + dLat;
+        if (s.lon - dLon < minLon) minLon = s.lon - dLon;
+        if (s.lon + dLon > maxLon) maxLon = s.lon + dLon;
+      }
+
+      // Compute nearest point on spine in local tangent NM coordinates
+      const refLat = (minLat + maxLat) * 0.5;
+      const cosRef = Math.cos(refLat * Math.PI / 180);
+      const spX = spine.map(s => s.lon * 60 * cosRef);
+      const spY = spine.map(s => s.lat * 60);
+
+      function projectToSpine(lat, lon) {
+        const px = lon * 60 * cosRef;
+        const py = lat * 60;
+        let bestNorm = Infinity, bestEta = 0, bestDist = Infinity, bestR = 1;
+        for (let i = 0; i < spine.length - 1; i++) {
+          const ax = spX[i], ay = spY[i];
+          const dx = spX[i + 1] - ax, dy = spY[i + 1] - ay;
+          const l2 = dx * dx + dy * dy;
+          let u = l2 > 1e-9 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0;
+          if (u < 0) u = 0; else if (u > 1) u = 1;
+          const qx = ax + u * dx, qy = ay + u * dy;
+          const d = Math.hypot(px - qx, py - qy);
+          const r = spine[i].r + (spine[i + 1].r - spine[i].r) * u;
+          const norm = d / r;
+          if (norm < bestNorm) {
+            bestNorm = norm;
+            bestDist = d;
+            bestR = r;
+            bestEta = spine[i].t + (spine[i + 1].t - spine[i].t) * u;
+          }
+        }
+        return { norm: bestNorm, dist: bestDist, radius: bestR, eta: bestEta };
+      }
+
+      // Progressive non-overlapping H3 bands (mirrors TravelTime multi-res + PRD R8->R7->R6/5)
+      const bandDefs = [
+        { res: 8, etaMin: 0, etaMax: 18 },
+        { res: 7, etaMin: 18, etaMax: 68 },
+        { res: coarseRes, etaMin: 68, etaMax: 181 },
+      ];
+
+      const bands = [];
+      for (const bd of bandDefs) {
+        const res = bd.res;
+        const g = drGrid[res];
+        const st = drStep[res];
+        const lats = DATA.h3[res].lats;
+        const lons = DATA.h3[res].lons;
+        const land = DATA.h3[res].land;
+        const verts = DATA.h3[res].verts;
+
+        const ix0 = Math.floor(minLon / st), ix1 = Math.floor(maxLon / st);
+        const iy0 = Math.floor(minLat / st), iy1 = Math.floor(maxLat / st);
+        const seen = new Set();
+        const cells = []; // { ci, etaMin, etaMean, etaMax, radialNorm, intensity }
+        const cellIdxList = [];
+
+        for (let ix = ix0; ix <= ix1; ix++) {
+          for (let iy = iy0; iy <= iy1; iy++) {
+            const cands = g.get(`${ix},${iy}`);
+            if (!cands) continue;
+            for (let j = 0; j < cands.length; j++) {
+              const ci = cands[j];
+              if (seen.has(ci)) continue;
+              seen.add(ci);
+              if (land[ci] === 1) continue; // Zero land spill!
+              const pr = projectToSpine(lats[ci], lons[ci]);
+              if (pr.norm <= 1.0 && pr.eta >= bd.etaMin && pr.eta < bd.etaMax) {
+                const etaMean = pr.eta;
+                const spreadMin = Math.max(2, etaMean * 0.15);
+                const intensity = (1 - pr.norm * 0.85) * (0.95 - (etaMean / 180) * 0.35);
+                cells.push({
+                  ci,
+                  etaMin: Math.max(0, etaMean - spreadMin),
+                  etaMean,
+                  etaMax: Math.min(210, etaMean + spreadMin),
+                  radialNorm: pr.norm,
+                  intensity,
+                });
+                cellIdxList.push(ci);
+              }
+            }
+          }
+        }
+        const edges = extractOuterContourEdgesJS(cellIdxList, verts);
+        bands.push({ res, etaMin: bd.etaMin, etaMax: bd.etaMax, cells, edges });
+      }
+
+      return {
+        bands,
+        spine,
+        bounds: { minLat, maxLat, minLon, maxLon },
+        computeMs: performance.now() - t0,
+      };
+    }
+
+    function coneMosaicColor(cell, isJtwc) {
+      // Muted background mosaic so the active vivid-red probability slice pops unmistakably
+      const radial = cell.radialNorm; // 0 centerline -> 1 outer cone edge
+      const along = Math.max(0, Math.min(1, cell.etaMean / 180));
+      const core = Math.pow(1 - radial, 1.15);
+      if (isJtwc) {
+        // Soft slate-blue outer -> muted dusty amber-coral near centerline
+        const r = 92 + (208 - 92) * core;
+        const g = 132 + (150 - 132) * core - along * 10;
+        const b = 168 + (122 - 168) * core;
+        const a = 0.14 + 0.18 * core + 0.04 * (1 - along);
+        return `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(3)})`;
+      } else {
+        // TravelTime-inspired dark translucent slate-teal -> muted warm amber-ochre along spine
+        const r = 38 + (168 - 38) * core;
+        const g = 74 + (112 - 74) * core;
+        const b = 108 + (66 - 108) * core;
+        const a = 0.26 + 0.26 * core + 0.05 * (1 - along);
+        return `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(3)})`;
+      }
+    }
+
+    function drawBlendedCone(cone, isJtwc, fillHexes) {
+      if (!cone) return;
+      ctx.save();
+      ctx.globalAlpha = state.gridOpacityMult;
+
+      const borderCol = isJtwc ? "rgba(20, 30, 42, 0.26)" : "rgba(4, 7, 12, 0.72)";
+      const envCol = isJtwc ? "rgba(30, 41, 59, 0.56)" : "rgba(148, 163, 184, 0.52)";
+
+      for (let b = 0; b < cone.bands.length; b++) {
+        const band = cone.bands[b];
+        const bXY = h3XY[band.res];
+        if (band.cells.length === 0) continue;
+
+        ctx.lineWidth = band.res === 8 ? 0.5 : (band.res === 7 ? 0.65 : 0.8);
+        for (let i = 0; i < band.cells.length; i++) {
+          const cell = band.cells[i];
+          const off = cell.ci * 12;
+          ctx.beginPath();
+          ctx.moveTo(projX(bXY[off]), projY(bXY[off + 1]));
+          for (let k = 1; k < 6; k++) {
+            ctx.lineTo(projX(bXY[off + k * 2]), projY(bXY[off + k * 2 + 1]));
+          }
+          ctx.closePath();
+          if (fillHexes) {
+            ctx.fillStyle = coneMosaicColor(cell, isJtwc);
+            ctx.fill();
+            ctx.strokeStyle = borderCol;
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = isJtwc ? "rgba(71, 108, 146, 0.12)" : "rgba(56, 189, 248, 0.08)";
+            ctx.fill();
+          }
+        }
+      }
+
+      // Dashed outer 3h Cone of Uncertainty envelope (navigable water only!)
+      ctx.strokeStyle = envCol;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let b = 0; b < cone.bands.length; b++) {
+        const edges = cone.bands[b].edges;
+        for (let i = 0; i < edges.length; i++) {
+          const e = edges[i];
+          ctx.moveTo(projX(lonToX(e[1])), projY(latToY(e[0])));
+          ctx.lineTo(projX(lonToX(e[3])), projY(latToY(e[2])));
+        }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Highlight hovered background cone cell if not already highlighted by active slice
+      if (state.hoverCell && state.hoverCell.layer === "cone") {
+        const bXY = h3XY[state.hoverCell.res];
+        const off = state.hoverCell.ci * 12;
+        ctx.beginPath();
+        ctx.moveTo(projX(bXY[off]), projY(bXY[off + 1]));
+        for (let k = 1; k < 6; k++) {
+          ctx.lineTo(projX(bXY[off + k * 2]), projY(bXY[off + k * 2 + 1]));
+        }
+        ctx.closePath();
+        ctx.strokeStyle = isJtwc ? "#111827" : "#f59e0b";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawHexBucket(h, opacity, isJtwc, fillCells = true) {
+      if (!h || opacity <= 0.01) return;
+      const bXY = h3XY[h.res];
+      const cells = h.cells;
+      if (!cells || cells.length === 0) return;
+
+      const maxP = cells[0][3] || 1e-6;
+      // Precompute smooth cumulative-mass-aware likelihood score per cell
+      // cells[] is sorted descending by probability p = cells[i][3]
+      const scores = new Float32Array(cells.length);
+      let cum = 0;
+      for (let i = 0; i < cells.length; i++) {
+        const p = cells[i][3];
+        const midCum = cum + p * 0.5;
+        cum += p;
+        let bandScore;
+        if (midCum <= 0.50) {
+          // 50% core -> vivid red band [0.68, 1.0]
+          bandScore = 0.68 + 0.32 * (1 - midCum / 0.50);
+        } else if (midCum <= 0.90) {
+          // 50%–90% cone -> warm coral-orange band [0.32, 0.68]
+          bandScore = 0.32 + 0.36 * (1 - (midCum - 0.50) / 0.40);
+        } else {
+          // >90% tail -> translucent slate-blue band [0.0, 0.32]
+          const tailU = Math.min(1, (midCum - 0.90) / 0.10);
+          bandScore = 0.32 * (1 - tailU);
+        }
+        const relBoost = Math.pow(Math.max(0, Math.min(1, p / maxP)), 0.55);
+        // Keep band structure crisp while letting the single highest-probability cells pop deepest red
+        scores[i] = midCum <= 0.50
+          ? Math.max(0.68, Math.min(1, 0.65 * bandScore + 0.35 * (0.68 + 0.32 * relBoost)))
+          : bandScore;
+      }
+
+      ctx.save();
+      ctx.globalAlpha = opacity * state.gridOpacityMult;
+
+      // Filled hexes with subtle TravelTime-style hairline edges so individual H3 cells read crisply
+      if (fillCells) {
+        const cellEdge = isJtwc ? "rgba(25, 20, 20, 0.20)" : "rgba(4, 7, 12, 0.65)";
+        ctx.lineWidth = 0.6;
+        for (let i = cells.length - 1; i >= 0; i--) {
+          const ci = cells[i][0];
+          const off = ci * 12;
+          ctx.beginPath();
+          ctx.moveTo(projX(bXY[off]), projY(bXY[off + 1]));
+          for (let k = 1; k < 6; k++) {
+            ctx.lineTo(projX(bXY[off + k * 2]), projY(bXY[off + k * 2 + 1]));
+          }
+          ctx.closePath();
+          ctx.fillStyle = probColor(scores[i], isJtwc);
+          ctx.fill();
+          ctx.strokeStyle = cellEdge;
+          ctx.stroke();
+        }
+      }
+
+      // Coastal Land-Mask Diff overlay (optional)
+      if (state.showLandDiff && h.masked && h.masked.length > 0) {
+        ctx.fillStyle = isJtwc ? "rgba(100, 116, 139, 0.22)" : "rgba(148, 163, 184, 0.16)";
+        ctx.strokeStyle = isJtwc ? "rgba(71, 85, 105, 0.55)" : "rgba(148, 163, 184, 0.48)";
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([3, 3]);
+        for (let i = 0; i < h.masked.length; i++) {
+          const ci = h.masked[i];
+          const off = ci * 12;
+          ctx.beginPath();
+          ctx.moveTo(projX(bXY[off]), projY(bXY[off + 1]));
+          for (let k = 1; k < 6; k++) {
+            ctx.lineTo(projX(bXY[off + k * 2]), projY(bXY[off + k * 2 + 1]));
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+
+      // Crisp exterior 50% & 90% contour rings only
+      if (state.showContours) {
+        if (h.edges90 && h.edges90.length > 0) {
+          ctx.beginPath();
+          for (let i = 0; i < h.edges90.length; i++) {
+            const e = h.edges90[i];
+            ctx.moveTo(projX(lonToX(e[1])), projY(latToY(e[0])));
+            ctx.lineTo(projX(lonToX(e[3])), projY(latToY(e[2])));
+          }
+          ctx.strokeStyle = isJtwc ? "rgba(153, 27, 27, 0.92)" : "rgba(248, 113, 113, 0.82)";
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([6, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        if (h.edges50 && h.edges50.length > 0) {
+          ctx.beginPath();
+          for (let i = 0; i < h.edges50.length; i++) {
+            const e = h.edges50[i];
+            ctx.moveTo(projX(lonToX(e[1])), projY(latToY(e[0])));
+            ctx.lineTo(projX(lonToX(e[3])), projY(latToY(e[2])));
+          }
+          if (!isJtwc) {
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+            ctx.lineWidth = 3.8;
+            ctx.stroke();
+          }
+          ctx.strokeStyle = isJtwc ? "rgba(88, 12, 24, 0.98)" : "rgba(255, 130, 112, 0.98)";
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        }
+      }
+
+      // Highlight hovered hex
+      if (state.hoverCell && state.hoverCell.layer === "slice" && state.hoverCell.res === h.res) {
+        const off = state.hoverCell.ci * 12;
+        ctx.beginPath();
+        ctx.moveTo(projX(bXY[off]), projY(bXY[off + 1]));
+        for (let k = 1; k < 6; k++) {
+          ctx.lineTo(projX(bXY[off + k * 2]), projY(bXY[off + k * 2 + 1]));
+        }
+        ctx.closePath();
+        ctx.strokeStyle = isJtwc ? "#111827" : "#f8fafc";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function fmtJtwcTime(isoStr, addMin) {
+      const ep = Date.parse(isoStr) + addMin * 60000;
+      const d = new Date(ep);
+      const dd = String(d.getUTCDate()).padStart(2, "0");
+      const hh = String(d.getUTCHours()).padStart(2, "0");
+      const mm = String(d.getUTCMinutes()).padStart(2, "0");
+      return `${dd}/${hh}${mm}Z`;
+    }
+
+    function render(nowTs) {
+      const isJtwc = state.theme === "jtwc";
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 1. Ocean background
+      ctx.fillStyle = isJtwc ? "#b9dce6" : "#070c16";
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // 2. Graticule lines (1° steps)
+      ctx.strokeStyle = isJtwc ? "rgba(52, 73, 94, 0.22)" : "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let lon = 128; lon <= 137; lon++) {
+        const sx = projX(lonToX(lon));
+        if (sx >= 0 && sx <= viewW) { ctx.moveTo(sx, 0); ctx.lineTo(sx, viewH); }
+      }
+      for (let lat = 32; lat <= 36; lat++) {
+        const sy = projY(latToY(lat));
+        if (sy >= 0 && sy <= viewH) { ctx.moveTo(0, sy); ctx.lineTo(viewW, sy); }
+      }
+      ctx.stroke();
+
+      // 3. Landmasses (high-res GSHHG)
+      ctx.fillStyle = isJtwc ? "#e2d29a" : "#141d2b";
+      ctx.strokeStyle = isJtwc ? "#6f6036" : "#334155";
+      ctx.lineWidth = isJtwc ? 1.15 : 0.9;
+      ctx.beginPath();
+      for (let r = 0; r < landRingsXY.length; r++) {
+        const arr = landRingsXY[r];
+        ctx.moveTo(projX(arr[0]), projY(arr[1]));
+        for (let i = 2; i < arr.length; i += 2) {
+          ctx.lineTo(projX(arr[i]), projY(arr[i + 1]));
+        }
+        ctx.closePath();
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // 4. H3 Probability Cloud (with smooth cross-fade on bucket swap!)
+      let needAnim = false;
+      if (state.resetAnimating) {
+        const u = Math.min(1, (performance.now() - state.resetStartTs) / 420);
+        state.gridOpacityMult = 1 - u;
+        if (u < 1) needAnim = true;
+        else state.resetAnimating = false;
+      }
+
+      if (state.currentBundle && state.gapMin > 0 && state.gridOpacityMult > 0.01) {
+        // Underlay: Continuous 3h Cone of Uncertainty H3 Mosaic (in blended & outline modes)
+        if (state.viewMode === "blended" || state.viewMode === "outline") {
+          drawBlendedCone(state.blendedCone, isJtwc, state.viewMode === "blended");
+        }
+
+        // Overlay: Active silence-time posterior probability slice (with smooth cross-fade)
+        const fillSlice = state.viewMode !== "outline";
+        const ts = nowTs || performance.now();
+        if (state.fadeFromBucketKey && state.fadeFromBucketKey !== state.activeBucketKey) {
+          const u = Math.min(1, (ts - state.fadeStartTs) / state.fadeDurMs);
+          const eased = u * u * (3 - 2 * u);
+          drawHexBucket(state.currentBundle.horizons[state.fadeFromBucketKey], 1 - eased, isJtwc, fillSlice);
+          drawHexBucket(state.currentBundle.horizons[state.activeBucketKey], eased, isJtwc, fillSlice);
+          if (u < 1) needAnim = true;
+          else state.fadeFromBucketKey = null;
+        } else {
+          drawHexBucket(state.currentBundle.horizons[state.activeBucketKey], 1.0, isJtwc, fillSlice);
+        }
+      }
+
+      // 5. Full faint background corridor line + dotted past breadcrumb trail
+      ctx.beginPath();
+      ctx.moveTo(projX(voyageXY[0]), projY(voyageXY[1]));
+      for (let i = 1; i < VOYAGE.length; i++) {
+        ctx.lineTo(projX(voyageXY[i * 2]), projY(voyageXY[i * 2 + 1]));
+      }
+      ctx.strokeStyle = isJtwc ? "rgba(30, 41, 59, 0.22)" : "rgba(148, 163, 184, 0.22)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Past breadcrumb track up to gap onset (dashed/dotted)
+      ctx.beginPath();
+      ctx.moveTo(projX(voyageXY[0]), projY(voyageXY[1]));
+      for (let i = 1; i <= state.pingIdx; i++) {
+        ctx.lineTo(projX(voyageXY[i * 2]), projY(voyageXY[i * 2 + 1]));
+      }
+      ctx.strokeStyle = isJtwc ? "#1e293b" : "#94a3b8";
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Clickable route sample nodes every ~25 pings + 5 scenario pins
+      for (let i = 0; i < ELIGIBLE.length; i += 24) {
+        const pi = ELIGIBLE[i];
+        const sx = projX(voyageXY[pi * 2]), sy = projY(voyageXY[pi * 2 + 1]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = isJtwc ? "rgba(30, 41, 59, 0.45)" : "rgba(148, 163, 184, 0.48)";
+        ctx.fill();
+      }
+      for (const sc of DATA.scenarios) {
+        const sx = projX(lonToX(sc.lon)), sy = projY(latToY(sc.lat));
+        const active = sc.ping_idx === state.pingIdx;
+        ctx.beginPath();
+        ctx.arc(sx, sy, active ? 5.5 : 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = active ? "#e05a47" : (isJtwc ? "#ffffff" : "#1e293b");
+        ctx.strokeStyle = isJtwc ? "#7f1d1d" : "#f87171";
+        ctx.lineWidth = 1.6;
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 6. JTWC-style multi-horizon forecast centerline & leader-line callouts
+      const onset = VOYAGE[state.pingIdx];
+      const onsetX = projX(lonToX(onset[3])), onsetY = projY(latToY(onset[2]));
+
+      if (state.showCallouts && state.currentBundle && state.gapMin > 0 && state.gridOpacityMult > 0.05) {
+        const seqKeys = state.coarseRes === 5 ? ["b1", "b2", "b3c"] : ["b1", "b2", "b3a", "b3b"];
+        const nodes = [{ x: onsetX, y: onsetY, t: 0, h: null }];
+        for (const k of seqKeys) {
+          const hh = state.currentBundle.horizons[k];
+          if (!hh) continue;
+          nodes.push({ x: projX(lonToX(hh.c_lon)), y: projY(latToY(hh.c_lat)), t: hh.t_min, h: hh, key: k });
+        }
+
+        ctx.save();
+        ctx.globalAlpha = state.gridOpacityMult;
+        // Forecast centerline
+        ctx.beginPath();
+        ctx.moveTo(nodes[0].x, nodes[0].y);
+        for (let i = 1; i < nodes.length; i++) ctx.lineTo(nodes[i].x, nodes[i].y);
+        ctx.strokeStyle = isJtwc ? "#1e3a8a" : "#7dd3fc";
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        // Forecast nodes + JTWC crisp leader callouts
+        const offsets = [
+          [-108, -46],
+          [64, -52],
+          [-118, 44],
+          [68, 46],
+        ];
+        for (let i = 1; i < nodes.length; i++) {
+          const nd = nodes[i];
+          const hh = nd.h;
+          const isCur = nd.key === state.activeBucketKey;
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, isCur ? 5.2 : 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = isCur ? "#dc2626" : (isJtwc ? "#1e3a8a" : "#38bdf8");
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.4;
+          ctx.fill();
+          ctx.stroke();
+
+          const [ox, oy] = offsets[(i - 1) % offsets.length];
+          const lx = Math.max(12, Math.min(viewW - 152, nd.x + ox));
+          const ly = Math.max(58, Math.min(viewH - 42, nd.y + oy));
+          ctx.beginPath();
+          ctx.moveTo(nd.x, nd.y);
+          ctx.lineTo(lx + (ox < 0 ? 60 : 0), ly);
+          ctx.strokeStyle = isJtwc ? "rgba(30, 41, 59, 0.72)" : "rgba(203, 213, 225, 0.65)";
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          const label = `T+${hh.t_min}m · ${fmtJtwcTime(onset[0], hh.t_min)}`;
+          const sub = `${onset[4].toFixed(1)} KT · R${hh.res} · α=${hh.alpha.toFixed(2)}`;
+          ctx.font = "700 10.5px ui-monospace, Consolas, monospace";
+          const tw = Math.max(ctx.measureText(label).width, ctx.measureText(sub).width) + 12;
+          const bx = ox < 0 ? Math.max(52, lx - tw + 60) : Math.min(viewW - tw - 12, lx);
+          ctx.fillStyle = isCur
+            ? (isJtwc ? "rgba(153, 27, 27, 0.92)" : "rgba(224, 90, 71, 0.92)")
+            : (isJtwc ? "rgba(255, 252, 240, 0.92)" : "rgba(15, 23, 42, 0.88)");
+          ctx.strokeStyle = isCur ? "#ffffff" : (isJtwc ? "#64748b" : "#475569");
+          ctx.lineWidth = 1;
+          ctx.fillRect(bx, ly - 15, tw, 29);
+          ctx.strokeRect(bx, ly - 15, tw, 29);
+
+          ctx.fillStyle = isCur ? "#ffffff" : (isJtwc ? "#0f172a" : "#f1f5f9");
+          ctx.fillText(label, bx + 6, ly - 3);
+          ctx.font = "500 9.5px ui-monospace, Consolas, monospace";
+          ctx.fillStyle = isCur ? "#ffe4e0" : (isJtwc ? "#334155" : "#cbd5e1");
+          ctx.fillText(sub, bx + 6, ly + 9);
+        }
+        ctx.restore();
+      }
+
+      // 7. Actual held-out re-acquisition ping (containment check)
+      if (state.showActual && state.currentBundle && state.gapMin > 0) {
+        const hh = state.currentBundle.horizons[state.activeBucketKey];
+        if (hh && hh.actual) {
+          const ax = projX(lonToX(hh.actual.lon)), ay = projY(latToY(hh.actual.lat));
+          // Faint actual path segment during the gap
+          ctx.beginPath();
+          ctx.moveTo(projX(voyageXY[state.pingIdx * 2]), projY(voyageXY[state.pingIdx * 2 + 1]));
+          for (let i = state.pingIdx + 1; i <= hh.actual.pi; i++) {
+            ctx.lineTo(projX(voyageXY[i * 2]), projY(voyageXY[i * 2 + 1]));
+          }
+          ctx.strokeStyle = "rgba(22, 163, 74, 0.78)";
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([2, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          ctx.arc(ax, ay, 6.2, 0, Math.PI * 2);
+          ctx.fillStyle = hh.actual.in90 ? "#16a34a" : "#dc2626";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = "700 10px ui-monospace, Consolas, monospace";
+          const txt = hh.actual.in50 ? "ACTUAL (IN 50%)" : (hh.actual.in90 ? "ACTUAL (IN 90%)" : "ACTUAL (OUT)");
+          const w = ctx.measureText(txt).width + 10;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+          ctx.fillRect(ax + 9, ay - 9, w, 17);
+          ctx.fillStyle = hh.actual.in90 ? "#86efac" : "#fca5a5";
+          ctx.fillText(txt, ax + 14, ay + 3);
+        }
+      }
+
+      // 8. Port / City reference labels
+      ctx.font = "600 10.5px ui-sans-serif, system-ui, sans-serif";
+      for (const pt of DATA.ports) {
+        const sx = projX(lonToX(pt.lon)), sy = projY(latToY(pt.lat));
+        if (sx < -20 || sx > viewW + 20 || sy < -20 || sy > viewH + 20) continue;
+        if (!pt.anchor && state.camScale < 18000) continue;
+        ctx.beginPath();
+        ctx.arc(sx, sy, pt.anchor ? 3.2 : 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = isJtwc ? "#1f2937" : "#94a3b8";
+        ctx.fill();
+        ctx.fillStyle = isJtwc ? "#2b2415" : "#cbd5e1";
+        ctx.strokeStyle = isJtwc ? "rgba(226, 210, 154, 0.85)" : "rgba(7, 12, 22, 0.85)";
+        ctx.lineWidth = 2.6;
+        ctx.strokeText(pt.name, sx + 5, sy + 3);
+        ctx.fillText(pt.name, sx + 5, sy + 3);
+      }
+
+      // 9. Last-known vessel pin + persistent "AIS gap: Xm" badge
+      ctx.beginPath();
+      ctx.arc(onsetX, onsetY, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = state.gapMin > 0 ? "#dc2626" : "#16a34a";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.4;
+      ctx.fill();
+      ctx.stroke();
+
+      // Heading arrow
+      const hRad = (onset[5] - 90) * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(onsetX, onsetY);
+      ctx.lineTo(onsetX + Math.cos(hRad) * 18, onsetY + Math.sin(hRad) * 18);
+      ctx.strokeStyle = isJtwc ? "#111827" : "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const pinBadge = state.gapMin > 0
+        ? `AIS gap: ${state.gapMin}m`
+        : "CONFIRMED FIX";
+      ctx.font = "700 10.5px ui-monospace, Consolas, monospace";
+      const pbw = ctx.measureText(pinBadge).width + 12;
+      ctx.fillStyle = state.gapMin > 0 ? "rgba(153, 27, 27, 0.94)" : "rgba(21, 128, 61, 0.94)";
+      ctx.fillRect(onsetX + 12, onsetY - 12, pbw, 19);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(onsetX + 12, onsetY - 12, pbw, 19);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(pinBadge, onsetX + 18, onsetY + 1);
+
+      // 10. Bold High-Contrast Lat/Lon Edge Degree Pills
+      ctx.font = "700 10.5px ui-monospace, Consolas, monospace";
+      for (let lon = 128; lon <= 137; lon++) {
+        const sx = projX(lonToX(lon));
+        if (sx < 40 || sx > viewW - 175) continue;
+        const lbl = `${lon}°E`;
+        const w = ctx.measureText(lbl).width + 10;
+        ctx.fillStyle = isJtwc ? "rgba(31, 41, 55, 0.88)" : "rgba(15, 23, 42, 0.92)";
+        ctx.fillRect(sx - w / 2, viewH - 22, w, 17);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(lbl, sx - w / 2 + 5, viewH - 10);
+      }
+      for (let lat = 32; lat <= 36; lat++) {
+        const sy = projY(latToY(lat));
+        if (sy < 30 || sy > viewH - 36) continue;
+        const lbl = `${lat}°N`;
+        const w = ctx.measureText(lbl).width + 10;
+        ctx.fillStyle = isJtwc ? "rgba(31, 41, 55, 0.88)" : "rgba(15, 23, 42, 0.92)";
+        ctx.fillRect(8, sy - 9, w, 17);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(lbl, 13, sy + 3);
+      }
+
+      // 11. Subtle JTWC/ECDIS chart watermark matching reference corner
+      ctx.font = "700 11px ui-monospace, Consolas, monospace";
+      ctx.fillStyle = isJtwc ? "rgba(13, 148, 136, 0.9)" : "rgba(56, 189, 248, 0.72)";
+      ctx.fillText(isJtwc ? "AIS-H3 · JTWC STYLE" : "AIS-H3 · ECDIS DARK", viewW - 150, viewH - 8);
+
+      ctx.restore();
+      if (needAnim) requestAnimationFrame(render);
+    }
+
+    // =========================================================================
+    // UI Sync & Event Handlers
+    // =========================================================================
+    const elScenarioList = document.getElementById("scenarioList");
+    const elGapSlider = document.getElementById("gapSlider");
+    const elGapVal = document.getElementById("gapVal");
+    const elTrackSlider = document.getElementById("trackSlider");
+    const elTrackVal = document.getElementById("trackVal");
+    const elPingMeta = document.getElementById("pingMetaLine");
+    const elAlphaSlider = document.getElementById("alphaMaxSlider");
+    const elAlphaVal = document.getElementById("alphaMaxVal");
+    const elTauSlider = document.getElementById("tauSlider");
+    const elTauVal = document.getElementById("tauVal");
+    const elBucketBadge = document.getElementById("bucketBadge");
+    const elSourceBadge = document.getElementById("sourceModeBadge");
+    const elStatusDot = document.getElementById("statusDot");
+    const elStatusText = document.getElementById("statusText");
+    const elLatencyText = document.getElementById("latencyText");
+    const elContainText = document.getElementById("containText");
+    const elEventLog = document.getElementById("eventLog");
+
+    function syncRangeCSS(input) {
+      input.style.setProperty("--attr-min", input.min || "0");
+      input.style.setProperty("--attr-max", input.max || "100");
+      input.style.setProperty("--control-value", input.value);
+    }
+
+    function logEvent(msg, cls = "") {
+      const div = document.createElement("div");
+      div.className = `log-entry ${cls}`;
+      const ts = new Date().toISOString().slice(11, 19) + "Z";
+      div.textContent = `[${ts}] ${msg}`;
+      elEventLog.prepend(div);
+      while (elEventLog.children.length > 24) elEventLog.lastChild.remove();
+    }
+
+    function renderScenarioCards() {
+      elScenarioList.innerHTML = "";
+      DATA.scenarios.forEach((sc, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sidebar-nav-item" + (sc.ping_idx === state.pingIdx ? " active" : "");
+        btn.innerHTML = `
+          <div class="item-icon-box">${sc.id}</div>
+          <div class="item-body">
+            <div class="item-title">${sc.title}</div>
+            <div class="item-meta">${sc.tag} · ${sc.sog.toFixed(1)} kt · ${sc.cog.toFixed(0)}°</div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          state.scenarioIdx = idx;
+          selectPing(sc.ping_idx, true);
+          logEvent(`Loaded ${sc.id}: ${sc.title}`, "info");
+        });
+        elScenarioList.appendChild(btn);
+      });
+    }
+
+    function updateHUD() {
+      const bkey = state.activeBucketKey;
+      const h = state.currentBundle ? state.currentBundle.horizons[bkey] : null;
+      const vp = VOYAGE[state.pingIdx];
+
+      elGapVal.textContent = `${state.gapMin} min`;
+      elGapSlider.setAttribute("aria-valuetext", `${state.gapMin} minutes elapsed`);
+      syncRangeCSS(elGapSlider);
+
+      const elPos = ELIGIBLE.indexOf(state.pingIdx);
+      if (elPos >= 0) elTrackSlider.value = String(elPos);
+      syncRangeCSS(elTrackSlider);
+      elTrackVal.textContent = `Ping #${state.pingIdx}`;
+      elPingMeta.textContent = `${vp[0]} · ${vp[2].toFixed(3)}°N, ${vp[3].toFixed(3)}°E · ${vp[4].toFixed(1)} kt / ${vp[5].toFixed(0)}°`;
+
+      elBucketBadge.textContent = state.gapMin === 0 ? "Confirmed Fix" : bucketLabel(bkey);
+      elSourceBadge.textContent = state.currentBundle ? state.currentBundle.source : "--";
+      elSourceBadge.className = "badge " + (state.currentBundle && state.currentBundle.source === "CACHE" ? "badge-ok" : "badge-warn");
+
+      // Bucket pills active state
+      document.querySelectorAll(".bucket-pill").forEach(p => {
+        const pt = Number(p.dataset.t);
+        const active = (state.gapMin > 0 && state.gapMin <= 15 && pt === 15) ||
+                       (state.gapMin > 15 && state.gapMin <= 60 && pt === 45) ||
+                       (state.gapMin > 60 && pt === 120);
+        p.classList.toggle("active", active);
+      });
+      document.getElementById("b3Label").textContent = `H3 Res ${state.coarseRes}`;
+
+      if (h) {
+        const mkPct = h.alpha * 100;
+        const drPct = 100 - mkPct;
+        document.getElementById("drWeightLbl").textContent = `DR ${drPct.toFixed(1)}%`;
+        document.getElementById("mkWeightLbl").textContent = `Markov ${mkPct.toFixed(1)}%`;
+        document.getElementById("blendDrBar").style.width = `${drPct.toFixed(1)}%`;
+        document.getElementById("blendMkBar").style.width = `${mkPct.toFixed(1)}%`;
+
+        elStatusDot.className = "hud-dot" + (state.gapMin === 0 ? " ok" : "");
+        elStatusText.textContent = state.gapMin > 0
+          ? `AIS gap: ${state.gapMin}m · Res ${h.res} · ${h.n_water} water / ${h.n_masked} masked`
+          : `Confirmed Fix · Silence watch armed`;
+
+        elLatencyText.textContent = state.currentBundle.source === "CACHE"
+          ? `Cache swap: ${state.currentBundle.totalMs.toFixed(2)} ms`
+          : `On-the-fly JS: ${state.currentBundle.totalMs.toFixed(1)} ms (5 horizons)`;
+
+        if (state.gapMin === 0) {
+          elContainText.textContent = `Containment: watch armed`;
+        } else if (h.actual) {
+          elContainText.textContent = h.actual.in50
+            ? `Containment: IN 50% CORE`
+            : (h.actual.in90 ? `Containment: IN 90% RING` : `Containment: OUTSIDE 90%`);
+        } else {
+          elContainText.textContent = `Containment: n/a`;
+        }
+      }
+      renderScenarioCards();
+    }
+
+    function recomputeCurrent(shouldFit = false) {
+      const bundle = computeAllHorizonsForPing(state.pingIdx, state.alphaMax, state.tauMin, state.useCache);
+      state.currentBundle = bundle;
+      state.blendedCone = buildBlendedCone(bundle, state.pingIdx, state.coarseRes);
+      state.gridOpacityMult = 1.0;
+      state.resetAnimating = false;
+      state.lastConfirmedEp = VOYAGE[state.pingIdx][1];
+      updateBucketTransition(state.gapMin);
+      updateHUD();
+      if (shouldFit) fitActiveCone();
+      else render();
+    }
+
+    function selectPing(newPingIdx, shouldFit = false) {
+      state.pingIdx = Math.max(0, Math.min(VOYAGE.length - 1, newPingIdx));
+      if (state.gapMin === 0) state.gapMin = 45;
+      elGapSlider.value = String(state.gapMin);
+      recomputeCurrent(shouldFit);
+    }
+
+    function updateBucketTransition(tMin) {
+      const nextKey = pickBucketKey(tMin);
+      if (nextKey !== state.activeBucketKey) {
+        state.fadeFromBucketKey = state.activeBucketKey;
+        state.activeBucketKey = nextKey;
+        state.fadeStartTs = performance.now();
+        requestAnimationFrame(render);
+      }
+    }
+
+    // Wire sliders & controls
+    elGapSlider.addEventListener("input", () => {
+      state.gapMin = Number(elGapSlider.value);
+      state.gridOpacityMult = state.gapMin > 0 ? 1.0 : 0.0;
+      updateBucketTransition(state.gapMin);
+      updateHUD();
+      render();
+    });
+
+    elTrackSlider.min = "0";
+    elTrackSlider.max = String(ELIGIBLE.length - 1);
+    elTrackSlider.addEventListener("input", () => {
+      const pi = ELIGIBLE[Number(elTrackSlider.value)];
+      selectPing(pi, false);
+    });
+
+    elAlphaSlider.addEventListener("input", () => {
+      state.alphaMax = Number(elAlphaSlider.value);
+      elAlphaVal.textContent = state.alphaMax.toFixed(2);
+      syncRangeCSS(elAlphaSlider);
+      recomputeCurrent(false);
+    });
+
+    elTauSlider.addEventListener("input", () => {
+      state.tauMin = Number(elTauSlider.value);
+      elTauVal.textContent = `${state.tauMin} min`;
+      syncRangeCSS(elTauSlider);
+      recomputeCurrent(false);
+    });
+
+    document.querySelectorAll(".bucket-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.gapMin = Number(btn.dataset.t);
+        elGapSlider.value = String(state.gapMin);
+        state.gridOpacityMult = 1.0;
+        updateBucketTransition(state.gapMin);
+        updateHUD();
+        render();
+      });
+    });
+
+    // Playback loop
+    const playBtn = document.getElementById("playBtn");
+    function tickPlay(ts) {
+      if (!state.playing) return;
+      if (!state.playLastTs) state.playLastTs = ts;
+      const dt = ts - state.playLastTs;
+      if (dt >= 95) {
+        state.playLastTs = ts;
+        state.gapMin = state.gapMin >= 180 ? 3 : state.gapMin + 2;
+        elGapSlider.value = String(state.gapMin);
+        state.gridOpacityMult = 1.0;
+        updateBucketTransition(state.gapMin);
+        updateHUD();
+        render(ts);
+      }
+      requestAnimationFrame(tickPlay);
+    }
+    playBtn.addEventListener("click", () => {
+      state.playing = !state.playing;
+      playBtn.textContent = state.playing ? "⏸ Pause" : "▶ Play Gap";
+      if (state.playing) {
+        state.playLastTs = 0;
+        state.gridOpacityMult = 1.0;
+        requestAnimationFrame(tickPlay);
+      }
+    });
+    document.getElementById("resetTimerBtn").addEventListener("click", () => {
+      state.playing = false;
+      playBtn.textContent = "▶ Play Gap";
+      state.gapMin = 0;
+      elGapSlider.value = "0";
+      updateHUD();
+      render();
+    });
+
+    // Theme & coarse res toggles
+    document.getElementById("themeJtwc").addEventListener("click", (e) => {
+      state.theme = "jtwc";
+      e.target.classList.add("active");
+      document.getElementById("themeDark").classList.remove("active");
+      render();
+    });
+    document.getElementById("themeDark").addEventListener("click", (e) => {
+      state.theme = "dark";
+      e.target.classList.add("active");
+      document.getElementById("themeJtwc").classList.remove("active");
+      render();
+    });
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      document.getElementById("modeBlended").classList.toggle("active", mode === "blended");
+      document.getElementById("modeSlice").classList.toggle("active", mode === "slice");
+      document.getElementById("modeOutline").classList.toggle("active", mode === "outline");
+      render();
+    }
+    document.getElementById("modeBlended").addEventListener("click", () => setViewMode("blended"));
+    document.getElementById("modeSlice").addEventListener("click", () => setViewMode("slice"));
+    document.getElementById("modeOutline").addEventListener("click", () => setViewMode("outline"));
+
+    document.getElementById("coarseR6").addEventListener("click", (e) => {
+      state.coarseRes = 6;
+      e.target.classList.add("active");
+      document.getElementById("coarseR5").classList.remove("active");
+      state.blendedCone = buildBlendedCone(state.currentBundle, state.pingIdx, state.coarseRes);
+      updateBucketTransition(state.gapMin);
+      updateHUD();
+      render();
+    });
+    document.getElementById("coarseR5").addEventListener("click", (e) => {
+      state.coarseRes = 5;
+      e.target.classList.add("active");
+      document.getElementById("coarseR6").classList.remove("active");
+      state.blendedCone = buildBlendedCone(state.currentBundle, state.pingIdx, state.coarseRes);
+      updateBucketTransition(state.gapMin);
+      updateHUD();
+      render();
+    });
+
+    document.getElementById("chkContours").addEventListener("change", e => { state.showContours = e.target.checked; render(); });
+    document.getElementById("chkCallouts").addEventListener("change", e => { state.showCallouts = e.target.checked; render(); });
+    document.getElementById("chkLandDiff").addEventListener("change", e => { state.showLandDiff = e.target.checked; render(); });
+    document.getElementById("chkActual").addEventListener("change", e => { state.showActual = e.target.checked; render(); });
+    document.getElementById("chkUseCache").addEventListener("change", e => { state.useCache = e.target.checked; recomputeCurrent(false); });
+
+    // Ping Reset & Out-of-Order Debounce Simulator (10 s guard)
+    document.getElementById("simValidBtn").addEventListener("click", () => {
+      const nowWall = performance.now();
+      const targetPi = findActualPingNear(state.pingIdx, Math.max(5, state.gapMin));
+      const newPi = targetPi >= 0 ? targetPi : Math.min(ELIGIBLE[ELIGIBLE.length - 1], state.pingIdx + 6);
+      const newEp = VOYAGE[newPi][1];
+      if (newEp <= state.lastConfirmedEp) {
+        logEvent(`IGNORED: packet timestamp not newer than confirmed fix`, "drop");
+        return;
+      }
+      state.playing = false;
+      playBtn.textContent = "▶ Play Gap";
+      state.pingIdx = newPi;
+      state.lastConfirmedEp = newEp;
+      state.lastPacketWallTs = nowWall;
+      state.resetAnimating = true;
+      state.resetStartTs = nowWall;
+      state.gapMin = 0;
+      elGapSlider.value = "0";
+      state.currentBundle = computeAllHorizonsForPing(state.pingIdx, state.alphaMax, state.tauMin, state.useCache);
+      state.blendedCone = buildBlendedCone(state.currentBundle, state.pingIdx, state.coarseRes);
+      updateHUD();
+      logEvent(`VALID FIX #${newPi}: snapped vessel, cleared grid, watch re-armed`, "ok");
+      requestAnimationFrame(render);
+    });
+
+    document.getElementById("simDupBtn").addEventListener("click", () => {
+      const fakeEp = state.lastConfirmedEp - 240; // 4 min older
+      const wallDeltaS = (performance.now() - state.lastPacketWallTs) / 1000;
+      if (fakeEp <= state.lastConfirmedEp) {
+        logEvent(`DROPPED out-of-order pkt (ts Δ=-240s, debounce=${wallDeltaS.toFixed(1)}s) — zero flicker`, "drop");
+      } else {
+        logEvent(`DEBOUNCED duplicate pkt inside 10s window`, "drop");
+      }
+      // Deliberately NO grid reset or redraw flicker
+    });
+
+    // Map zoom / pan / click-any-ping / hover inspector
+    document.getElementById("zoomInBtn").addEventListener("click", () => { state.camScale *= 1.38; render(); });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => { state.camScale /= 1.38; render(); });
+    document.getElementById("fitCorridorBtn").addEventListener("click", fitCorridor);
+    document.getElementById("fitConeBtn").addEventListener("click", fitActiveCone);
+
+    const tooltip = document.getElementById("hexTooltip");
+
+    canvas.addEventListener("mousedown", e => {
+      state.dragging = true;
+      state.dragMoved = false;
+      state.dragX = e.clientX;
+      state.dragY = e.clientY;
+    });
+
+    window.addEventListener("mousemove", e => {
+      if (state.dragging) {
+        const dx = e.clientX - state.dragX;
+        const dy = e.clientY - state.dragY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) state.dragMoved = true;
+        state.camX -= dx / state.camScale;
+        state.camY -= dy / state.camScale;
+        state.dragX = e.clientX;
+        state.dragY = e.clientY;
+        render();
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      if (sx < 0 || sy < 0 || sx > viewW || sy > viewH) {
+        tooltip.style.display = "none";
+        return;
+      }
+      state.mouseX = sx;
+      state.mouseY = sy;
+      inspectHexAt(sx, sy);
+    });
+
+    window.addEventListener("mouseup", e => {
+      if (!state.dragging) return;
+      state.dragging = false;
+      if (!state.dragMoved) {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        // Pick nearest eligible ping on route within 18 px
+        let bestPi = -1, bestD = 18;
+        for (let i = 0; i < ELIGIBLE.length; i++) {
+          const pi = ELIGIBLE[i];
+          const px = projX(voyageXY[pi * 2]);
+          const py = projY(voyageXY[pi * 2 + 1]);
+          const d = Math.hypot(px - sx, py - sy);
+          if (d < bestD) { bestD = d; bestPi = pi; }
+        }
+        if (bestPi >= 0) {
+          selectPing(bestPi, false);
+          logEvent(`Moved gap onset to route ping #${bestPi} (live JS compute)`, "info");
+        }
+      }
+    });
+
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const beforeX = (sx - viewW * 0.5) / state.camScale + state.camX;
+      const beforeY = (sy - viewH * 0.5) / state.camScale + state.camY;
+      const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
+      state.camScale = Math.max(2500, Math.min(280000, state.camScale * factor));
+      state.camX = beforeX - (sx - viewW * 0.5) / state.camScale;
+      state.camY = beforeY - (sy - viewH * 0.5) / state.camScale;
+      render();
+    }, { passive: false });
+
+    function inspectHexAt(sx, sy) {
+      if (!state.currentBundle || state.gapMin <= 0 || state.gridOpacityMult < 0.1) {
+        tooltip.style.display = "none";
+        if (state.hoverCell) { state.hoverCell = null; render(); }
+        return;
+      }
+      const [lat, lon] = screenToLatLon(sx, sy);
+      const cosLat = Math.cos(lat * Math.PI / 180);
+
+      // Helper to find nearest cell inside the 3h blended cone for TravelTime-style ETA readout
+      let coneHit = null;
+      if (state.viewMode !== "slice" && state.blendedCone) {
+        let bestD = Infinity;
+        for (let b = 0; b < state.blendedCone.bands.length; b++) {
+          const band = state.blendedCone.bands[b];
+          const maxD = { 8: 0.011, 7: 0.025, 6: 0.06, 5: 0.14 }[band.res];
+          const lats = DATA.h3[band.res].lats, lons = DATA.h3[band.res].lons;
+          for (let i = 0; i < band.cells.length; i++) {
+            const c = band.cells[i];
+            const d = Math.hypot(lats[c.ci] - lat, (lons[c.ci] - lon) * cosLat);
+            if (d < maxD && d < bestD) { bestD = d; coneHit = { res: band.res, cell: c }; }
+          }
+        }
+      }
+
+      // Check active silence-time slice first
+      const h = state.currentBundle.horizons[state.activeBucketKey];
+      let sliceHit = null;
+      if (h) {
+        const maxDistDeg = { 8: 0.011, 7: 0.025, 6: 0.06, 5: 0.14 }[h.res];
+        let bestD = maxDistDeg, cum = 0, bestCum = 0;
+        const lats = DATA.h3[h.res].lats, lons = DATA.h3[h.res].lons;
+        for (let i = 0; i < h.cells.length; i++) {
+          const entry = h.cells[i];
+          const ci = entry[0];
+          const d = Math.hypot(lats[ci] - lat, (lons[ci] - lon) * cosLat);
+          if (d < bestD) { bestD = d; sliceHit = entry; bestCum = cum; }
+          cum += entry[3];
+        }
+        if (sliceHit) sliceHit = { entry: sliceHit, cum: bestCum };
+      }
+
+      if (!sliceHit && !coneHit) {
+        tooltip.style.display = "none";
+        if (state.hoverCell) { state.hoverCell = null; render(); }
+        return;
+      }
+
+      const fmtEta = (c) => `${Math.round(c.etaMin)}m / ${Math.round(c.etaMean)}m / ${Math.round(c.etaMax)}m`;
+      tooltip.style.display = "block";
+      tooltip.style.left = `${Math.min(viewW - 220, sx + 14)}px`;
+      tooltip.style.top = `${Math.max(10, Math.min(viewH - 135, sy - 10))}px`;
+
+      if (sliceHit) {
+        const [ci, pdr, pmk, p] = sliceHit.entry;
+        const h3Id = DATA.h3[h.res].cells[ci];
+        const tier = sliceHit.cum < 0.50 ? "ACTIVE 50% CORE" : (sliceHit.cum < 0.90 ? "ACTIVE 90% RING" : "OUTER TAIL");
+        const etaRow = coneHit
+          ? `<div class="ht-row"><span>ETA min/avg/max</span><span>${fmtEta(coneHit.cell)}</span></div>`
+          : "";
+        tooltip.innerHTML = `
+          <div class="ht-head"><span>${h3Id}</span><span>R${h.res}</span></div>
+          <div class="ht-row"><span>Zone</span><span>${tier}</span></div>
+          ${etaRow}
+          <div class="ht-row"><span>Blended P</span><span>${(p * 100).toFixed(2)}%</span></div>
+          <div class="ht-row"><span>P_DR / P_MK</span><span>${(pdr * 100).toFixed(1)}% / ${(pmk * 100).toFixed(1)}%</span></div>
+        `;
+        if (!state.hoverCell || state.hoverCell.ci !== ci || state.hoverCell.res !== h.res || state.hoverCell.layer !== "slice") {
+          state.hoverCell = { ci, res: h.res, layer: "slice" };
+          render();
+        }
+      } else {
+        const c = coneHit.cell;
+        const h3Id = DATA.h3[coneHit.res].cells[c.ci];
+        tooltip.innerHTML = `
+          <div class="ht-head"><span>${h3Id}</span><span>R${coneHit.res}</span></div>
+          <div class="ht-row"><span>Zone</span><span>3H CONE</span></div>
+          <div class="ht-row"><span>ETA min/avg/max</span><span>${fmtEta(c)}</span></div>
+          <div class="ht-row"><span>Cone Offset</span><span>${Math.round(c.radialNorm * 100)}% of width</span></div>
+        `;
+        if (!state.hoverCell || state.hoverCell.ci !== c.ci || state.hoverCell.res !== coneHit.res || state.hoverCell.layer !== "cone") {
+          state.hoverCell = { ci: c.ci, res: coneHit.res, layer: "cone" };
+          render();
+        }
+      }
+    }
+
+    // =========================================================================
+    // Benchmark Drawer (Python Reference + Live Browser JS All-Point Sweep)
+    // =========================================================================
+    const benchDrawer = document.getElementById("benchDrawer");
+    document.getElementById("openBenchBtn").addEventListener("click", () => {
+      benchDrawer.classList.toggle("open");
+    });
+    document.getElementById("closeBenchBtn").addEventListener("click", () => {
+      benchDrawer.classList.remove("open");
+    });
+
+    function populatePythonBenchmarks() {
+      const b = DATA.benchmark;
+      const pp = b.python_per_point_ms;
+      document.getElementById("pyMeanVal").textContent = `${pp.mean.toFixed(2)} ms/pt`;
+      document.getElementById("pyStatsSub").innerHTML =
+        `p50=${pp.p50} ms · p95=${pp.p95} ms · max=${pp.max} ms<br>` +
+        `${b.eligible_points} pts total: <b>${pp.total_all_points_s}s</b><br>` +
+        `1-core fleet: 100v=${b.fleet_projection_1core_s["100_vessels_1pt"]}s · ` +
+        `1k=${b.fleet_projection_1core_s["1000_vessels_1pt"]}s · ` +
+        `10k=${b.fleet_projection_1core_s["10000_vessels_1pt"]}s`;
+
+      const stages = b.python_by_stage_mean_ms;
+      const maxS = Math.max(...Object.values(stages), 0.1);
+      const barsEl = document.getElementById("pyStageBars");
+      barsEl.innerHTML = "";
+      for (const [sk, val] of Object.entries(stages)) {
+        const w = Math.max(4, (val / maxS) * 100);
+        barsEl.innerHTML += `
+          <div class="sbar-row">
+            <span>${sk}</span>
+            <div class="sbar-track"><div class="sbar-fill" style="width:${w.toFixed(1)}%"></div></div>
+            <span style="text-align:right">${val.toFixed(2)} ms</span>
+          </div>
+        `;
+      }
+
+      const tbody = document.querySelector("#containTable tbody");
+      tbody.innerHTML = "";
+      for (const h of HORIZONS) {
+        const c = b.containment[h.key];
+        tbody.innerHTML += `<tr><td>T+${h.t_min}m</td><td>R${h.res}</td><td>${c.in50_pct}%</td><td><b>${c.in90_pct}%</b></td><td>${c.water_pct}%</td></tr>`;
+      }
+
+      updateVerdict(pp.mean, null);
+    }
+
+    function updateVerdict(pyMeanMs, jsMeanMs) {
+      const b = DATA.benchmark;
+      const el = document.getElementById("verdictBox");
+      const jsLine = jsMeanMs != null
+        ? `Live Browser JS averaged <b>${jsMeanMs.toFixed(2)} ms/pt</b> across ${ELIGIBLE.length} route pings. `
+        : `Click <b>Benchmark All Points (JS)</b> to measure your browser live. `;
+      const rec = pyMeanMs < 25
+        ? `<b>Recommendation: HYBRID (On-the-fly per-vessel + precompute buckets on gap trigger).</b> Single-vessel latency is sub-frame/instant (&lt;25 ms), so on-the-fly works great for interactive click-to-inspect and parameter tuning; for a <b>1,000–10,000 vessel fleet</b>, precompute the 3 interval buckets asynchronously once a vessel crosses the silence threshold so map panning and bucket swaps stay &lt;0.5 ms.`
+        : `<b>Recommendation: PRECOMPUTE AHEAD OF TIME (Bucket Cache).</b> Single-point multi-horizon computation is <b>${pyMeanMs.toFixed(1)} ms</b>, which is too heavy to recompute on every UI tick or across a large fleet. Precompute the 3 buckets (Res 8 / 7 / 6–5) when a gap opens and snap on read.`;
+      el.innerHTML = `${jsLine}${rec}`;
+    }
+
+    document.getElementById("runJsBenchBtn").addEventListener("click", () => {
+      const btn = document.getElementById("runJsBenchBtn");
+      btn.disabled = true;
+      btn.textContent = "Running…";
+      setTimeout(() => {
+        const times = [];
+        const stages = { dr: 0, markov: 0, rollup: 0, mask: 0, contour: 0 };
+        const tAll0 = performance.now();
+        for (let i = 0; i < ELIGIBLE.length; i++) {
+          const pi = ELIGIBLE[i];
+          const res = computeAllHorizonsForPing(pi, state.alphaMax, state.tauMin, false);
+          times.push(res.totalMs);
+          for (const k of Object.keys(stages)) stages[k] += res.stages[k];
+        }
+        const totalS = (performance.now() - tAll0) / 1000;
+        times.sort((a, b) => a - b);
+        const mean = times.reduce((a, b) => a + b, 0) / times.length;
+        const p50 = times[Math.floor(times.length * 0.5)];
+        const p95 = times[Math.floor(times.length * 0.95)];
+        const mx = times[times.length - 1];
+        document.getElementById("jsMeanVal").textContent = `${mean.toFixed(2)} ms/pt`;
+        document.getElementById("jsStatsSub").innerHTML =
+          `p50=${p50.toFixed(2)} ms · p95=${p95.toFixed(2)} ms · max=${mx.toFixed(2)} ms<br>` +
+          `${ELIGIBLE.length} pts total: <b>${totalS.toFixed(2)}s</b><br>` +
+          `Mean stages: DR ${(stages.dr / times.length).toFixed(2)} · MK ${(stages.markov / times.length).toFixed(2)} · ` +
+          `Mask ${(stages.mask / times.length).toFixed(2)} · Cnt ${(stages.contour / times.length).toFixed(2)} ms`;
+        updateVerdict(DATA.benchmark.python_per_point_ms.mean, mean);
+        logEvent(`JS benchmark: ${ELIGIBLE.length} pts in ${totalS.toFixed(2)}s (mean ${mean.toFixed(2)} ms/pt)`, "ok");
+        btn.disabled = false;
+        btn.textContent = "⚡ Benchmark All Points (JS)";
+      }, 20);
+    });
+
+    // =========================================================================
+    // Init
+    // =========================================================================
+    window.addEventListener("resize", resizeCanvas);
+    populatePythonBenchmarks();
+    syncRangeCSS(elAlphaSlider);
+    syncRangeCSS(elTauSlider);
+    syncRangeCSS(elGapSlider);
+    resizeCanvas();
+    fitCorridor();
+    recomputeCurrent(false);
+    logEvent(`Loaded ${VOYAGE.length} pings (${ELIGIBLE.length} eligible w/ ≥180m horizon)`, "info");
+    logEvent(`5 curated scenarios precomputed in cache; click route for live JS`, "info");
+  })();
+  </script>
+</body>
+</html>

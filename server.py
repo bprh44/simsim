@@ -977,13 +977,17 @@ if os.path.exists(SPATA_DIR):
 
 
 @app.get("/")
+@app.get("/route.html")
 @app.get("/index.html")
 @app.get("/simulator")
 def serve_index():
+    route_path = os.path.join(BASE_DIR, "route.html")
+    if os.path.exists(route_path):
+        return FileResponse(route_path)
     index_path = os.path.join(BASE_DIR, "index.html")
     if os.path.exists(index_path):
         return FileResponse(index_path)
-    return JSONResponse(content={"message": "AIS Simulator is running. Missing index.html."})
+    return JSONResponse(content={"message": "AIS Simulator is running. Missing route.html."})
 
 
 @app.get("/viewer")

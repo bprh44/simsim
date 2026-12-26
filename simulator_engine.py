@@ -18,6 +18,12 @@ import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Any, Tuple, Optional
 
+from route_studio.engine import (
+    canonicalize_ping_for_id,
+    compute_ping_id,
+    simulate_trajectory as _rs_simulate_trajectory,
+)
+
 # Load precomputed vessel specifications
 SPECS_PATH = os.path.join(os.path.dirname(__file__), "vessel_specs.json")
 if os.path.exists(SPECS_PATH):
@@ -559,6 +565,15 @@ def smooth_polyline_catmull_rom(waypoints: List[Tuple[float, float]], samples_pe
     return smoothed
 
 
+def _to_rs_profile(vessel_profile: Dict[str, Any]) -> Dict[str, Any]:
+    prof = dict(vessel_profile or {})
+    if "Name" not in prof and "VesselName" in prof:
+        prof["Name"] = prof["VesselName"]
+    if "Type" not in prof and "VesselType" in prof:
+        prof["Type"] = prof["VesselType"]
+    return prof
+
+
 def build_trajectory(
     waypoints: List[Tuple[float, float]],
     vessel_profile: Dict[str, Any],
@@ -570,13 +585,31 @@ def build_trajectory(
     min_ping_gap_s: int = 15,
     max_ping_gap_s: int = 120,
     max_dropout_gap_s: int = 600,
-    dropout_probability: float = 0.03
+    dropout_probability: float = 0.03,
+    seed: Optional[Any] = None,
 ) -> List[Dict[str, Any]]:
     """
     Generates a full synthetic AIS telemetry sequence along the provided waypoints.
     """
     if len(waypoints) < 2:
         raise ValueError("At least 2 waypoints are required to simulate a trajectory.")
+
+    if seed is not None:
+        res = _rs_simulate_trajectory(
+            waypoints=[[float(pt[0]), float(pt[1])] for pt in waypoints],
+            vessel_profile=_to_rs_profile(vessel_profile),
+            num_legs=1,
+            port_dwell_hours=0.0,
+            reference_time=reference_time,
+            desired_speed_knots=desired_speed_knots,
+            allow_open_sea_boost=allow_open_sea_boost,
+            min_ping_gap_s=min_ping_gap_s,
+            max_ping_gap_s=max_ping_gap_s,
+            max_dropout_gap_s=max_dropout_gap_s,
+            dropout_probability=dropout_probability,
+            seed=seed,
+        )
+        return res["pings"]
 
     vessel_type = int(vessel_profile.get("VesselType", 70))
     meta = get_vessel_type_metadata(vessel_type)
@@ -756,6 +789,9 @@ def build_trajectory(
 
         curr_time_s += ping_interval
 
+    for p in pings:
+        p["ping_id"] = compute_ping_id(p)
+
     return pings
 
 
@@ -775,7 +811,8 @@ def generate_multi_leg_simulation(
     min_ping_gap_s: int = 15,
     max_ping_gap_s: int = 120,
     max_dropout_gap_s: int = 600,
-    dropout_probability: float = 0.03
+    dropout_probability: float = 0.03,
+    seed: Optional[Any] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
     Simulates a multi-leg scheduled ferry/commute voyage between two ports (Port A <-> Port B).
@@ -784,6 +821,24 @@ def generate_multi_leg_simulation(
     """
     if len(waypoints) < 2:
         raise ValueError("At least 2 waypoints are required to simulate a trajectory.")
+
+    if seed is not None:
+        res = _rs_simulate_trajectory(
+            waypoints=[[float(pt[0]), float(pt[1])] for pt in waypoints],
+            vessel_profile=_to_rs_profile(vessel_profile),
+            num_legs=num_legs,
+            port_dwell_hours=port_dwell_hours,
+            reference_time=start_time,
+            desired_speed_knots=desired_speed_knots,
+            allow_open_sea_boost=allow_open_sea_boost,
+            anomaly_config=anomaly_config,
+            min_ping_gap_s=min_ping_gap_s,
+            max_ping_gap_s=max_ping_gap_s,
+            max_dropout_gap_s=max_dropout_gap_s,
+            dropout_probability=dropout_probability,
+            seed=seed,
+        )
+        return res["pings"], res["stats"]
 
     num_legs = max(1, int(num_legs))
     port_dwell_hours = max(0.2, float(port_dwell_hours))
@@ -969,6 +1024,9 @@ def generate_multi_leg_simulation(
         "anomaly_config": anomaly_config if anomaly_config and anomaly_config.get("enabled", True) else None
     }
 
+    for p in all_pings:
+        p["ping_id"] = compute_ping_id(p)
+
     return all_pings, metadata
 
 
@@ -1051,7 +1109,8 @@ def simulate_with_deceptive_behaviors(
     min_ping_gap_s: int = 15,
     max_ping_gap_s: int = 120,
     max_dropout_gap_s: int = 600,
-    dropout_probability: float = 0.03
+    dropout_probability: float = 0.03,
+    seed: Optional[Any] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
     Synthesizes AIS benchmark trajectories incorporating up to 4 anomalous behaviors:
@@ -1060,6 +1119,24 @@ def simulate_with_deceptive_behaviors(
       4. Identity Multiplexing & Identifier Cycling (Vessel A + Vessel B separate routes & metadata)
       5. Off-Corridor Detours & Non-Port IDLE Stops (random mid-route diversion + >=30m offshore IDLE)
     """
+    if seed is not None:
+        res = _rs_simulate_trajectory(
+            waypoints=[[float(pt[0]), float(pt[1])] for pt in waypoints],
+            vessel_profile=_to_rs_profile(vessel_profile),
+            deceptive_config=deceptive_config,
+            num_legs=num_legs,
+            port_dwell_hours=port_dwell_hours,
+            reference_time=reference_time,
+            desired_speed_knots=desired_speed_knots,
+            allow_open_sea_boost=allow_open_sea_boost,
+            anomaly_config=anomaly_config,
+            min_ping_gap_s=min_ping_gap_s,
+            max_ping_gap_s=max_ping_gap_s,
+            max_dropout_gap_s=max_dropout_gap_s,
+            dropout_probability=dropout_probability,
+            seed=seed,
+        )
+        return res["pings"], res["overlays"]
     start_dt = reference_time or datetime.now(timezone.utc)
     if start_dt.tzinfo is None:
         start_dt = start_dt.replace(tzinfo=timezone.utc)
@@ -1357,13 +1434,16 @@ def simulate_with_deceptive_behaviors(
             primary_pings = sorted(primary_pings + vb_pings, key=lambda x: x["DateTime"])
             overlays["behaviors_applied"].append("IDENTITY_MULTIPLEXING")
 
+    for p in primary_pings:
+        p["ping_id"] = compute_ping_id(p)
+
     return primary_pings, overlays
 
 
 def save_trajectory_to_csv(pings: List[Dict[str, Any]], output_dir: str, custom_filename: Optional[str] = None) -> str:
     """
-    Saves the generated telemetry pings to a standardized CSV file with strictly 10 columns:
-    DateTime, LAT, LON, SOG, COG, Heading, Name, IMO, Type, Status
+    Saves the generated telemetry pings to a standardized CSV file with 11 columns:
+    DateTime, LAT, LON, SOG, COG, Heading, Name, IMO, Type, Status, ping_id
     """
     import csv
 
@@ -1383,10 +1463,12 @@ def save_trajectory_to_csv(pings: List[Dict[str, Any]], output_dir: str, custom_
 
     filepath = os.path.join(output_dir, filename)
 
-    # Strictly the 10 requested canonical columns
+    for p in pings:
+        p["ping_id"] = p.get("ping_id") or compute_ping_id(p)
+
     columns = [
         "DateTime", "LAT", "LON", "SOG", "COG", "Heading",
-        "Name", "IMO", "Type", "Status"
+        "Name", "IMO", "Type", "Status", "ping_id"
     ]
 
     with open(filepath, "w", newline="", encoding="utf-8") as f:

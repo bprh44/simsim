@@ -1,0 +1,810 @@
+{
+  "transactions": [
+    {
+      "txn_id": "000001_20261217T173835Z_5259fcfb",
+      "mode": "APPEND",
+      "files": [
+        "part-000001_20261217T173835Z_5259fcfb.parquet"
+      ],
+      "row_count": 3770,
+      "created_utc": "2026-12-17T17:38:35Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261201_c661a57c"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000002_20261217T173836Z_a3a631c0",
+      "mode": "APPEND",
+      "files": [
+        "part-000002_20261217T173836Z_a3a631c0.parquet"
+      ],
+      "row_count": 3727,
+      "created_utc": "2026-12-17T17:38:36Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261202_ba5fc121"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000003_20261217T173836Z_22c52d92",
+      "mode": "APPEND",
+      "files": [
+        "part-000003_20261217T173836Z_22c52d92.parquet"
+      ],
+      "row_count": 3804,
+      "created_utc": "2026-12-17T17:38:36Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261203_6bd6dfbd"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000004_20261217T173836Z_817e9f56",
+      "mode": "APPEND",
+      "files": [
+        "part-000004_20261217T173836Z_817e9f56.parquet"
+      ],
+      "row_count": 3657,
+      "created_utc": "2026-12-17T17:38:36Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261204_d1c90d72"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000005_20261217T173837Z_e1eb5cbd",
+      "mode": "APPEND",
+      "files": [
+        "part-000005_20261217T173837Z_e1eb5cbd.parquet"
+      ],
+      "row_count": 3460,
+      "created_utc": "2026-12-17T17:38:37Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261205_51ab9f15"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000006_20261217T173903Z_ad87db8f",
+      "mode": "APPEND",
+      "files": [
+        "part-000006_20261217T173903Z_ad87db8f.parquet"
+      ],
+      "row_count": 3380,
+      "created_utc": "2026-12-17T17:39:03Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261206_e24fa7da"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000007_20261217T173903Z_b16d4aba",
+      "mode": "APPEND",
+      "files": [
+        "part-000007_20261217T173903Z_b16d4aba.parquet"
+      ],
+      "row_count": 3720,
+      "created_utc": "2026-12-17T17:39:03Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261207_b6ed40ab"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000008_20261217T173904Z_71812f62",
+      "mode": "APPEND",
+      "files": [
+        "part-000008_20261217T173904Z_71812f62.parquet"
+      ],
+      "row_count": 3801,
+      "created_utc": "2026-12-17T17:39:04Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261208_7b79d832"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000009_20261217T173904Z_d902786d",
+      "mode": "APPEND",
+      "files": [
+        "part-000009_20261217T173904Z_d902786d.parquet"
+      ],
+      "row_count": 3730,
+      "created_utc": "2026-12-17T17:39:04Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261209_db76da02"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000010_20261217T173904Z_e1320b07",
+      "mode": "APPEND",
+      "files": [
+        "part-000010_20261217T173904Z_e1320b07.parquet"
+      ],
+      "row_count": 3776,
+      "created_utc": "2026-12-17T17:39:04Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261210_0724c696"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000011_20261217T173904Z_15edc896",
+      "mode": "APPEND",
+      "files": [
+        "part-000011_20261217T173904Z_15edc896.parquet"
+      ],
+      "row_count": 3764,
+      "created_utc": "2026-12-17T17:39:04Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261211_57778fe0"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000012_20261217T173905Z_6aa6ec69",
+      "mode": "APPEND",
+      "files": [
+        "part-000012_20261217T173905Z_6aa6ec69.parquet"
+      ],
+      "row_count": 3227,
+      "created_utc": "2026-12-17T17:39:05Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261212_20c3e307"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000013_20261217T173905Z_7c21c55b",
+      "mode": "APPEND",
+      "files": [
+        "part-000013_20261217T173905Z_7c21c55b.parquet"
+      ],
+      "row_count": 3379,
+      "created_utc": "2026-12-17T17:39:05Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261213_0dd2b405"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000014_20261217T173905Z_752d8c49",
+      "mode": "APPEND",
+      "files": [
+        "part-000014_20261217T173905Z_752d8c49.parquet"
+      ],
+      "row_count": 3707,
+      "created_utc": "2026-12-17T17:39:05Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261214_0d2226a4"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000015_20261217T173905Z_f2ad206f",
+      "mode": "APPEND",
+      "files": [
+        "part-000015_20261217T173905Z_f2ad206f.parquet"
+      ],
+      "row_count": 3818,
+      "created_utc": "2026-12-17T17:39:05Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261215_1616985d"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000016_20261217T173906Z_32509d55",
+      "mode": "APPEND",
+      "files": [
+        "part-000016_20261217T173906Z_32509d55.parquet"
+      ],
+      "row_count": 3741,
+      "created_utc": "2026-12-17T17:39:06Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261216_5766d0a0"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000017_20261217T173906Z_034d76b9",
+      "mode": "APPEND",
+      "files": [
+        "part-000017_20261217T173906Z_034d76b9.parquet"
+      ],
+      "row_count": 3755,
+      "created_utc": "2026-12-17T17:39:06Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261217_e8e6a093"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000018_20261217T173906Z_b9fb8076",
+      "mode": "APPEND",
+      "files": [
+        "part-000018_20261217T173906Z_b9fb8076.parquet"
+      ],
+      "row_count": 3729,
+      "created_utc": "2026-12-17T17:39:06Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261218_26706eba"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000019_20261217T173906Z_19f53f7d",
+      "mode": "APPEND",
+      "files": [
+        "part-000019_20261217T173906Z_19f53f7d.parquet"
+      ],
+      "row_count": 3255,
+      "created_utc": "2026-12-17T17:39:06Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261219_850ba840"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000020_20261217T173907Z_a86742ee",
+      "mode": "APPEND",
+      "files": [
+        "part-000020_20261217T173907Z_a86742ee.parquet"
+      ],
+      "row_count": 3825,
+      "created_utc": "2026-12-17T17:39:07Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261220_e8701b28"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000021_20261217T173907Z_94105af3",
+      "mode": "APPEND",
+      "files": [
+        "part-000021_20261217T173907Z_94105af3.parquet"
+      ],
+      "row_count": 3737,
+      "created_utc": "2026-12-17T17:39:07Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261221_144277f2"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000022_20261217T173907Z_845c0ef7",
+      "mode": "APPEND",
+      "files": [
+        "part-000022_20261217T173907Z_845c0ef7.parquet"
+      ],
+      "row_count": 3787,
+      "created_utc": "2026-12-17T17:39:07Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261222_6301e3e5"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000023_20261217T173907Z_efd65dd9",
+      "mode": "APPEND",
+      "files": [
+        "part-000023_20261217T173907Z_efd65dd9.parquet"
+      ],
+      "row_count": 3736,
+      "created_utc": "2026-12-17T17:39:07Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261223_bbaf88d5"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000024_20261217T173908Z_8d256a7c",
+      "mode": "APPEND",
+      "files": [
+        "part-000024_20261217T173908Z_8d256a7c.parquet"
+      ],
+      "row_count": 3763,
+      "created_utc": "2026-12-17T17:39:08Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261224_f01ec063"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000025_20261217T173908Z_8abb48a9",
+      "mode": "APPEND",
+      "files": [
+        "part-000025_20261217T173908Z_8abb48a9.parquet"
+      ],
+      "row_count": 3727,
+      "created_utc": "2026-12-17T17:39:08Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261225_47437add"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000026_20261217T173908Z_944cfdbb",
+      "mode": "APPEND",
+      "files": [
+        "part-000026_20261217T173908Z_944cfdbb.parquet"
+      ],
+      "row_count": 3235,
+      "created_utc": "2026-12-17T17:39:08Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261226_8decc149"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000027_20261217T173908Z_8ff2665d",
+      "mode": "APPEND",
+      "files": [
+        "part-000027_20261217T173908Z_8ff2665d.parquet"
+      ],
+      "row_count": 3352,
+      "created_utc": "2026-12-17T17:39:08Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261227_19a8bd81"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000028_20261217T173909Z_7e0795a7",
+      "mode": "APPEND",
+      "files": [
+        "part-000028_20261217T173909Z_7e0795a7.parquet"
+      ],
+      "row_count": 3750,
+      "created_utc": "2026-12-17T17:39:09Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261228_e2adcb72"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000029_20261217T173909Z_db35553b",
+      "mode": "APPEND",
+      "files": [
+        "part-000029_20261217T173909Z_db35553b.parquet"
+      ],
+      "row_count": 3733,
+      "created_utc": "2026-12-17T17:39:09Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261229_42276bd4"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000030_20261217T173909Z_14b45dda",
+      "mode": "APPEND",
+      "files": [
+        "part-000030_20261217T173909Z_14b45dda.parquet"
+      ],
+      "row_count": 3741,
+      "created_utc": "2026-12-17T17:39:09Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261230_ed7ad04d"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000031_20261217T173909Z_b0a505bf",
+      "mode": "APPEND",
+      "files": [
+        "part-000031_20261217T173909Z_b0a505bf.parquet"
+      ],
+      "row_count": 3778,
+      "created_utc": "2026-12-17T17:39:10Z",
+      "source_batches": [
+        "busan_ferry_fleet_20261231_63914dc2"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000032_20261217T173910Z_69c5d1e6",
+      "mode": "APPEND",
+      "files": [
+        "part-000032_20261217T173910Z_69c5d1e6.parquet"
+      ],
+      "row_count": 3748,
+      "created_utc": "2026-12-17T17:39:10Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270101_63589ffa"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000033_20261217T173910Z_fc8f9f2e",
+      "mode": "APPEND",
+      "files": [
+        "part-000033_20261217T173910Z_fc8f9f2e.parquet"
+      ],
+      "row_count": 3240,
+      "created_utc": "2026-12-17T17:39:10Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270102_6f5c5e5c"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000034_20261217T173910Z_53d74ce0",
+      "mode": "APPEND",
+      "files": [
+        "part-000034_20261217T173910Z_53d74ce0.parquet"
+      ],
+      "row_count": 3437,
+      "created_utc": "2026-12-17T17:39:10Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270103_d5d57ba6"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000035_20261217T173910Z_e8306e9d",
+      "mode": "APPEND",
+      "files": [
+        "part-000035_20261217T173910Z_e8306e9d.parquet"
+      ],
+      "row_count": 3728,
+      "created_utc": "2026-12-17T17:39:11Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270104_6bbd18c3"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000036_20261217T173911Z_cdddcbec",
+      "mode": "APPEND",
+      "files": [
+        "part-000036_20261217T173911Z_cdddcbec.parquet"
+      ],
+      "row_count": 3800,
+      "created_utc": "2026-12-17T17:39:11Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270105_fb91a1c0"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000037_20261217T173911Z_4c477ea8",
+      "mode": "APPEND",
+      "files": [
+        "part-000037_20261217T173911Z_4c477ea8.parquet"
+      ],
+      "row_count": 3666,
+      "created_utc": "2026-12-17T17:39:11Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270106_39dcabcf"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000038_20261217T173911Z_fdf97b73",
+      "mode": "APPEND",
+      "files": [
+        "part-000038_20261217T173911Z_fdf97b73.parquet"
+      ],
+      "row_count": 3798,
+      "created_utc": "2026-12-17T17:39:11Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270107_56af3070"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000039_20261217T173912Z_8ad5345c",
+      "mode": "APPEND",
+      "files": [
+        "part-000039_20261217T173912Z_8ad5345c.parquet"
+      ],
+      "row_count": 3732,
+      "created_utc": "2026-12-17T17:39:12Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270108_885cd79a"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000040_20261217T173912Z_fca31ca1",
+      "mode": "APPEND",
+      "files": [
+        "part-000040_20261217T173912Z_fca31ca1.parquet"
+      ],
+      "row_count": 3232,
+      "created_utc": "2026-12-17T17:39:12Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270109_4c7fa086"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000041_20261217T173912Z_0e9df76f",
+      "mode": "APPEND",
+      "files": [
+        "part-000041_20261217T173912Z_0e9df76f.parquet"
+      ],
+      "row_count": 3398,
+      "created_utc": "2026-12-17T17:39:12Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270110_a9e92fff"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000042_20261217T173912Z_8a9a4aa7",
+      "mode": "APPEND",
+      "files": [
+        "part-000042_20261217T173912Z_8a9a4aa7.parquet"
+      ],
+      "row_count": 3718,
+      "created_utc": "2026-12-17T17:39:12Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270111_bbaa2e78"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000043_20261217T173913Z_e29d8ea8",
+      "mode": "APPEND",
+      "files": [
+        "part-000043_20261217T173913Z_e29d8ea8.parquet"
+      ],
+      "row_count": 3735,
+      "created_utc": "2026-12-17T17:39:13Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270112_04c08e00"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000044_20261217T173913Z_373e0411",
+      "mode": "APPEND",
+      "files": [
+        "part-000044_20261217T173913Z_373e0411.parquet"
+      ],
+      "row_count": 3730,
+      "created_utc": "2026-12-17T17:39:13Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270113_4ffb764f"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000045_20261217T173913Z_a59b82b7",
+      "mode": "APPEND",
+      "files": [
+        "part-000045_20261217T173913Z_a59b82b7.parquet"
+      ],
+      "row_count": 3789,
+      "created_utc": "2026-12-17T17:39:13Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270114_529a3abe"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000046_20261217T173914Z_93ea056f",
+      "mode": "APPEND",
+      "files": [
+        "part-000046_20261217T173914Z_93ea056f.parquet"
+      ],
+      "row_count": 3740,
+      "created_utc": "2026-12-17T17:39:14Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270115_5aa66f09"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000047_20261217T173914Z_91de6c17",
+      "mode": "APPEND",
+      "files": [
+        "part-000047_20261217T173914Z_91de6c17.parquet"
+      ],
+      "row_count": 3233,
+      "created_utc": "2026-12-17T17:39:14Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270116_f1ea08f7"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000048_20261217T173914Z_93eedb3f",
+      "mode": "APPEND",
+      "files": [
+        "part-000048_20261217T173914Z_93eedb3f.parquet"
+      ],
+      "row_count": 3378,
+      "created_utc": "2026-12-17T17:39:14Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270117_083289f9"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000049_20261217T173914Z_e0e4266f",
+      "mode": "APPEND",
+      "files": [
+        "part-000049_20261217T173914Z_e0e4266f.parquet"
+      ],
+      "row_count": 3721,
+      "created_utc": "2026-12-17T17:39:14Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270118_4fb5e7de"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000050_20261217T173915Z_817cc146",
+      "mode": "APPEND",
+      "files": [
+        "part-000050_20261217T173915Z_817cc146.parquet"
+      ],
+      "row_count": 3803,
+      "created_utc": "2026-12-17T17:39:15Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270119_f503da2c"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000051_20261217T173915Z_9ad97128",
+      "mode": "APPEND",
+      "files": [
+        "part-000051_20261217T173915Z_9ad97128.parquet"
+      ],
+      "row_count": 3727,
+      "created_utc": "2026-12-17T17:39:15Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270120_9d26abac"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000052_20261217T173915Z_0cae6f79",
+      "mode": "APPEND",
+      "files": [
+        "part-000052_20261217T173915Z_0cae6f79.parquet"
+      ],
+      "row_count": 3797,
+      "created_utc": "2026-12-17T17:39:15Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270121_4c096a41"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000053_20261217T173915Z_8ae8bfb4",
+      "mode": "APPEND",
+      "files": [
+        "part-000053_20261217T173915Z_8ae8bfb4.parquet"
+      ],
+      "row_count": 3728,
+      "created_utc": "2026-12-17T17:39:15Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270122_c48d74b3"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000054_20261217T173916Z_6dcacdbf",
+      "mode": "APPEND",
+      "files": [
+        "part-000054_20261217T173916Z_6dcacdbf.parquet"
+      ],
+      "row_count": 3232,
+      "created_utc": "2026-12-17T17:39:16Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270123_c6eb8c8a"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000055_20261217T173916Z_72f9cef9",
+      "mode": "APPEND",
+      "files": [
+        "part-000055_20261217T173916Z_72f9cef9.parquet"
+      ],
+      "row_count": 3392,
+      "created_utc": "2026-12-17T17:39:16Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270124_9ec19435"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000056_20261217T173916Z_0032231d",
+      "mode": "APPEND",
+      "files": [
+        "part-000056_20261217T173916Z_0032231d.parquet"
+      ],
+      "row_count": 3729,
+      "created_utc": "2026-12-17T17:39:16Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270125_3bd1570a"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000057_20261217T173916Z_adf31288",
+      "mode": "APPEND",
+      "files": [
+        "part-000057_20261217T173916Z_adf31288.parquet"
+      ],
+      "row_count": 3804,
+      "created_utc": "2026-12-17T17:39:17Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270126_ce73e80b"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000058_20261217T173917Z_81e48904",
+      "mode": "APPEND",
+      "files": [
+        "part-000058_20261217T173917Z_81e48904.parquet"
+      ],
+      "row_count": 3747,
+      "created_utc": "2026-12-17T17:39:17Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270127_57834898"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000059_20261217T173917Z_fb6621d2",
+      "mode": "APPEND",
+      "files": [
+        "part-000059_20261217T173917Z_fb6621d2.parquet"
+      ],
+      "row_count": 3831,
+      "created_utc": "2026-12-17T17:39:17Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270128_af299fd0"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000060_20261217T173917Z_77b72e32",
+      "mode": "APPEND",
+      "files": [
+        "part-000060_20261217T173917Z_77b72e32.parquet"
+      ],
+      "row_count": 3742,
+      "created_utc": "2026-12-17T17:39:17Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270129_02a5346c"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000061_20261217T173918Z_76b25727",
+      "mode": "APPEND",
+      "files": [
+        "part-000061_20261217T173918Z_76b25727.parquet"
+      ],
+      "row_count": 3224,
+      "created_utc": "2026-12-17T17:39:18Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270130_da82bded"
+      ],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000062_20261217T173918Z_2ddba385",
+      "mode": "APPEND",
+      "files": [
+        "part-000062_20261217T173918Z_2ddba385.parquet"
+      ],
+      "row_count": 3373,
+      "created_utc": "2026-12-17T17:39:18Z",
+      "source_batches": [
+        "busan_ferry_fleet_20270131_1b196a51"
+      ],
+      "policy_version": "v1"
+    }
+  ]
+}

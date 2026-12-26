@@ -1,0 +1,26 @@
+{
+  "transactions": [
+    {
+      "txn_id": "000001_20261217T173857Z_17c6b9ff",
+      "mode": "SNAPSHOT",
+      "files": [
+        "part-000001_20261217T173857Z_17c6b9ff.parquet"
+      ],
+      "row_count": 8,
+      "created_utc": "2026-12-17T17:38:57Z",
+      "source_batches": [],
+      "policy_version": "v1"
+    },
+    {
+      "txn_id": "000002_20261217T174247Z_c6d6fee1",
+      "mode": "SNAPSHOT",
+      "files": [
+        "part-000002_20261217T174247Z_c6d6fee1.parquet"
+      ],
+      "row_count": 12,
+      "created_utc": "2026-12-17T17:42:47Z",
+      "source_batches": [],
+      "policy_version": "v1"
+    }
+  ]
+}

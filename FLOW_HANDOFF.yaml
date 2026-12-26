@@ -67,18 +67,18 @@ prioritySlice:
     corridor_summary plugin backed by /api/gold/analytics/* (IMaritimeAnalyticEvent envelope).
 
 artifacts:
-  handoff: AI_FDE_HANDOFF.md
-  concepts: DATA_CONCEPTS.md
-  dataDictionary: DATA_DICTIONARY.md
-  visuals: VISUAL_SPEC.md
+  handoff: docs/AI_FDE_HANDOFF.md
+  concepts: docs/DATA_CONCEPTS.md
+  dataDictionary: docs/DATA_DICTIONARY.md
+  visuals: docs/VISUAL_SPEC.md
   environment: TARGET_ENVIRONMENT.yaml
-  validation: VALIDATION_EVIDENCE.md
+  validation: docs/VALIDATION_EVIDENCE.md
   requirements: requirements.txt
   envExample: .env.example
   fixturesDir: handoff/fixtures
   screenshotsDir: handoff/screenshots
   packager: scripts/package_handoff.py
-  foundryGuide: "FOUNDRY PREP.md"
+  foundryGuide: "docs/FOUNDRY PREP.md"
 
 unresolvedTargetQuestions:
   - What are the exact Foundry Ontology Object Type API names, RIDs, and primary keys for Vessels, AIS Telemetry Pings, Voyages, Ports, and Anomalies?

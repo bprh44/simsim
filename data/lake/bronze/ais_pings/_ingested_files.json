@@ -1,0 +1,500 @@
+{
+  "files": {
+    "busan_ferry_fleet_20261201.csv|c661a57c3fe759eda3d2f720162b73124e8d09fe0a32722824536ede1f88bda9": {
+      "filename": "busan_ferry_fleet_20261201.csv",
+      "sha256": "c661a57c3fe759eda3d2f720162b73124e8d09fe0a32722824536ede1f88bda9",
+      "batch_id": "busan_ferry_fleet_20261201_c661a57c",
+      "ingested_at_utc": "2026-12-17T17:38:35Z",
+      "rows_ingested": 3770,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261202.csv|ba5fc121fe4d3b7bf0aac7c3ff57250ae4119c6722e52ac24a397843f7c0a284": {
+      "filename": "busan_ferry_fleet_20261202.csv",
+      "sha256": "ba5fc121fe4d3b7bf0aac7c3ff57250ae4119c6722e52ac24a397843f7c0a284",
+      "batch_id": "busan_ferry_fleet_20261202_ba5fc121",
+      "ingested_at_utc": "2026-12-17T17:38:35Z",
+      "rows_ingested": 3727,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261203.csv|6bd6dfbd27df2fbfe73d2706808a773c2b36e10edc73c465a5e8fbd6aa0023c7": {
+      "filename": "busan_ferry_fleet_20261203.csv",
+      "sha256": "6bd6dfbd27df2fbfe73d2706808a773c2b36e10edc73c465a5e8fbd6aa0023c7",
+      "batch_id": "busan_ferry_fleet_20261203_6bd6dfbd",
+      "ingested_at_utc": "2026-12-17T17:38:36Z",
+      "rows_ingested": 3804,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261204.csv|d1c90d72a6bb187ebc3e408d5fa644a5e41f3d1bd7bf2606d1d2d63ad86441ba": {
+      "filename": "busan_ferry_fleet_20261204.csv",
+      "sha256": "d1c90d72a6bb187ebc3e408d5fa644a5e41f3d1bd7bf2606d1d2d63ad86441ba",
+      "batch_id": "busan_ferry_fleet_20261204_d1c90d72",
+      "ingested_at_utc": "2026-12-17T17:38:36Z",
+      "rows_ingested": 3657,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261205.csv|51ab9f152f82a971f1133a841521bd0b251bda6aab65494191b9be772711c12e": {
+      "filename": "busan_ferry_fleet_20261205.csv",
+      "sha256": "51ab9f152f82a971f1133a841521bd0b251bda6aab65494191b9be772711c12e",
+      "batch_id": "busan_ferry_fleet_20261205_51ab9f15",
+      "ingested_at_utc": "2026-12-17T17:38:36Z",
+      "rows_ingested": 3460,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261206.csv|e24fa7da494957e0a64d10dab4292098757095eeffa6591a5d3c9353161a1176": {
+      "filename": "busan_ferry_fleet_20261206.csv",
+      "sha256": "e24fa7da494957e0a64d10dab4292098757095eeffa6591a5d3c9353161a1176",
+      "batch_id": "busan_ferry_fleet_20261206_e24fa7da",
+      "ingested_at_utc": "2026-12-17T17:39:03Z",
+      "rows_ingested": 3380,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261207.csv|b6ed40ab53fc02d3ac52dd957938cd0511f396795a75eea4ee23f95c755dd217": {
+      "filename": "busan_ferry_fleet_20261207.csv",
+      "sha256": "b6ed40ab53fc02d3ac52dd957938cd0511f396795a75eea4ee23f95c755dd217",
+      "batch_id": "busan_ferry_fleet_20261207_b6ed40ab",
+      "ingested_at_utc": "2026-12-17T17:39:03Z",
+      "rows_ingested": 3720,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261208.csv|7b79d83250a5bb95e549cf5dfcda66a5bab5ba3dd229a0566cd7f5ee646f3505": {
+      "filename": "busan_ferry_fleet_20261208.csv",
+      "sha256": "7b79d83250a5bb95e549cf5dfcda66a5bab5ba3dd229a0566cd7f5ee646f3505",
+      "batch_id": "busan_ferry_fleet_20261208_7b79d832",
+      "ingested_at_utc": "2026-12-17T17:39:03Z",
+      "rows_ingested": 3801,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261209.csv|db76da02c80e19df011ed5eccb68a88058a2aa472a05132fe8a7a825639c13bc": {
+      "filename": "busan_ferry_fleet_20261209.csv",
+      "sha256": "db76da02c80e19df011ed5eccb68a88058a2aa472a05132fe8a7a825639c13bc",
+      "batch_id": "busan_ferry_fleet_20261209_db76da02",
+      "ingested_at_utc": "2026-12-17T17:39:04Z",
+      "rows_ingested": 3730,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261210.csv|0724c69659596cd714dc7325c732c9168e4222fe00b2d9f06447884aecafb799": {
+      "filename": "busan_ferry_fleet_20261210.csv",
+      "sha256": "0724c69659596cd714dc7325c732c9168e4222fe00b2d9f06447884aecafb799",
+      "batch_id": "busan_ferry_fleet_20261210_0724c696",
+      "ingested_at_utc": "2026-12-17T17:39:04Z",
+      "rows_ingested": 3776,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261211.csv|57778fe006de9b6d2bd89f24b6c0d2edc61597cf9a28557904f42b25892d6337": {
+      "filename": "busan_ferry_fleet_20261211.csv",
+      "sha256": "57778fe006de9b6d2bd89f24b6c0d2edc61597cf9a28557904f42b25892d6337",
+      "batch_id": "busan_ferry_fleet_20261211_57778fe0",
+      "ingested_at_utc": "2026-12-17T17:39:04Z",
+      "rows_ingested": 3764,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261212.csv|20c3e307d2dae9c5cae1d376b44d8358e512068869f71bf84be1c3a909243ae4": {
+      "filename": "busan_ferry_fleet_20261212.csv",
+      "sha256": "20c3e307d2dae9c5cae1d376b44d8358e512068869f71bf84be1c3a909243ae4",
+      "batch_id": "busan_ferry_fleet_20261212_20c3e307",
+      "ingested_at_utc": "2026-12-17T17:39:04Z",
+      "rows_ingested": 3227,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261213.csv|0dd2b405ffe1cf36b036735e146402187e0af6711007997cd904a8de4107b74b": {
+      "filename": "busan_ferry_fleet_20261213.csv",
+      "sha256": "0dd2b405ffe1cf36b036735e146402187e0af6711007997cd904a8de4107b74b",
+      "batch_id": "busan_ferry_fleet_20261213_0dd2b405",
+      "ingested_at_utc": "2026-12-17T17:39:05Z",
+      "rows_ingested": 3379,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261214.csv|0d2226a43c72d6e978613454a02ed6dfb92c7b1b3a2afbbde97a681189095e5f": {
+      "filename": "busan_ferry_fleet_20261214.csv",
+      "sha256": "0d2226a43c72d6e978613454a02ed6dfb92c7b1b3a2afbbde97a681189095e5f",
+      "batch_id": "busan_ferry_fleet_20261214_0d2226a4",
+      "ingested_at_utc": "2026-12-17T17:39:05Z",
+      "rows_ingested": 3707,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261215.csv|1616985d8808dfe6558250d434ed68bca9080224845ca7b4458fd6f78b7c556d": {
+      "filename": "busan_ferry_fleet_20261215.csv",
+      "sha256": "1616985d8808dfe6558250d434ed68bca9080224845ca7b4458fd6f78b7c556d",
+      "batch_id": "busan_ferry_fleet_20261215_1616985d",
+      "ingested_at_utc": "2026-12-17T17:39:05Z",
+      "rows_ingested": 3818,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261216.csv|5766d0a0643249e930cf146d2319c0ffc1f073318972cba4b3e7161d52d53c47": {
+      "filename": "busan_ferry_fleet_20261216.csv",
+      "sha256": "5766d0a0643249e930cf146d2319c0ffc1f073318972cba4b3e7161d52d53c47",
+      "batch_id": "busan_ferry_fleet_20261216_5766d0a0",
+      "ingested_at_utc": "2026-12-17T17:39:05Z",
+      "rows_ingested": 3741,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261217.csv|e8e6a0933a007811d8b2bb1242094d40fe21b10756500af8fb53baafc79ea521": {
+      "filename": "busan_ferry_fleet_20261217.csv",
+      "sha256": "e8e6a0933a007811d8b2bb1242094d40fe21b10756500af8fb53baafc79ea521",
+      "batch_id": "busan_ferry_fleet_20261217_e8e6a093",
+      "ingested_at_utc": "2026-12-17T17:39:06Z",
+      "rows_ingested": 3755,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261218.csv|26706eba1a3a3537721b214b7d16e3771bc780f59a0a9785f79152a5dcbffe3d": {
+      "filename": "busan_ferry_fleet_20261218.csv",
+      "sha256": "26706eba1a3a3537721b214b7d16e3771bc780f59a0a9785f79152a5dcbffe3d",
+      "batch_id": "busan_ferry_fleet_20261218_26706eba",
+      "ingested_at_utc": "2026-12-17T17:39:06Z",
+      "rows_ingested": 3729,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261219.csv|850ba840ae453110c55ab6acbc01e330134f8671abe91f72f569fe35830600b4": {
+      "filename": "busan_ferry_fleet_20261219.csv",
+      "sha256": "850ba840ae453110c55ab6acbc01e330134f8671abe91f72f569fe35830600b4",
+      "batch_id": "busan_ferry_fleet_20261219_850ba840",
+      "ingested_at_utc": "2026-12-17T17:39:06Z",
+      "rows_ingested": 3255,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261220.csv|e8701b28175137184058fcb2dec88c9f3ed34e1170784edbcedb3ad573efee05": {
+      "filename": "busan_ferry_fleet_20261220.csv",
+      "sha256": "e8701b28175137184058fcb2dec88c9f3ed34e1170784edbcedb3ad573efee05",
+      "batch_id": "busan_ferry_fleet_20261220_e8701b28",
+      "ingested_at_utc": "2026-12-17T17:39:06Z",
+      "rows_ingested": 3825,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261221.csv|144277f2592e5ac86051e80f790657142d7064d94decea63bab698b9edd1d72a": {
+      "filename": "busan_ferry_fleet_20261221.csv",
+      "sha256": "144277f2592e5ac86051e80f790657142d7064d94decea63bab698b9edd1d72a",
+      "batch_id": "busan_ferry_fleet_20261221_144277f2",
+      "ingested_at_utc": "2026-12-17T17:39:07Z",
+      "rows_ingested": 3737,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261222.csv|6301e3e5f054beabb62c26e26ef1f8ae348772bc9f2d22b7d51c31f67d757284": {
+      "filename": "busan_ferry_fleet_20261222.csv",
+      "sha256": "6301e3e5f054beabb62c26e26ef1f8ae348772bc9f2d22b7d51c31f67d757284",
+      "batch_id": "busan_ferry_fleet_20261222_6301e3e5",
+      "ingested_at_utc": "2026-12-17T17:39:07Z",
+      "rows_ingested": 3787,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261223.csv|bbaf88d5bcf6277048c77055fcfa2ae691e650bf148019a9e08ab91d122ef6f4": {
+      "filename": "busan_ferry_fleet_20261223.csv",
+      "sha256": "bbaf88d5bcf6277048c77055fcfa2ae691e650bf148019a9e08ab91d122ef6f4",
+      "batch_id": "busan_ferry_fleet_20261223_bbaf88d5",
+      "ingested_at_utc": "2026-12-17T17:39:07Z",
+      "rows_ingested": 3736,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261224.csv|f01ec0632a07b190b9bf5baa3e7501b66d46abd4ec51eb4d7c07be3b7ff618f9": {
+      "filename": "busan_ferry_fleet_20261224.csv",
+      "sha256": "f01ec0632a07b190b9bf5baa3e7501b66d46abd4ec51eb4d7c07be3b7ff618f9",
+      "batch_id": "busan_ferry_fleet_20261224_f01ec063",
+      "ingested_at_utc": "2026-12-17T17:39:07Z",
+      "rows_ingested": 3763,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261225.csv|47437add8e0cf8bdfbd6f1df60812cbd25ee9edf88484c0f0704a4ad5904f7e6": {
+      "filename": "busan_ferry_fleet_20261225.csv",
+      "sha256": "47437add8e0cf8bdfbd6f1df60812cbd25ee9edf88484c0f0704a4ad5904f7e6",
+      "batch_id": "busan_ferry_fleet_20261225_47437add",
+      "ingested_at_utc": "2026-12-17T17:39:08Z",
+      "rows_ingested": 3727,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261226.csv|8decc1495b3f42300d6799db14463eb5576c3a08a738a2bcb3aa2f22ecb8d94e": {
+      "filename": "busan_ferry_fleet_20261226.csv",
+      "sha256": "8decc1495b3f42300d6799db14463eb5576c3a08a738a2bcb3aa2f22ecb8d94e",
+      "batch_id": "busan_ferry_fleet_20261226_8decc149",
+      "ingested_at_utc": "2026-12-17T17:39:08Z",
+      "rows_ingested": 3235,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261227.csv|19a8bd81c17caa718af7b85093d1f0231bff9a67296e14cf5e615bf151ce70a4": {
+      "filename": "busan_ferry_fleet_20261227.csv",
+      "sha256": "19a8bd81c17caa718af7b85093d1f0231bff9a67296e14cf5e615bf151ce70a4",
+      "batch_id": "busan_ferry_fleet_20261227_19a8bd81",
+      "ingested_at_utc": "2026-12-17T17:39:08Z",
+      "rows_ingested": 3352,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261228.csv|e2adcb7251019bcc1f399cb0419335570768ff5eb82e06f44ea0a8c5e0a83a40": {
+      "filename": "busan_ferry_fleet_20261228.csv",
+      "sha256": "e2adcb7251019bcc1f399cb0419335570768ff5eb82e06f44ea0a8c5e0a83a40",
+      "batch_id": "busan_ferry_fleet_20261228_e2adcb72",
+      "ingested_at_utc": "2026-12-17T17:39:08Z",
+      "rows_ingested": 3750,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261229.csv|42276bd4e23177700534abc1e2d7d366140f2b01301ba892e32dbb8c4f6a685b": {
+      "filename": "busan_ferry_fleet_20261229.csv",
+      "sha256": "42276bd4e23177700534abc1e2d7d366140f2b01301ba892e32dbb8c4f6a685b",
+      "batch_id": "busan_ferry_fleet_20261229_42276bd4",
+      "ingested_at_utc": "2026-12-17T17:39:09Z",
+      "rows_ingested": 3733,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261230.csv|ed7ad04d4cb4bb0531caf87d9ed10cfe9b46b27be2e90a6d68d13e70a1a8fd45": {
+      "filename": "busan_ferry_fleet_20261230.csv",
+      "sha256": "ed7ad04d4cb4bb0531caf87d9ed10cfe9b46b27be2e90a6d68d13e70a1a8fd45",
+      "batch_id": "busan_ferry_fleet_20261230_ed7ad04d",
+      "ingested_at_utc": "2026-12-17T17:39:09Z",
+      "rows_ingested": 3741,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20261231.csv|63914dc2fdf1f876ce89be0641ee81b7e44b340de4d5d28fd8f52dab9a8e1aa5": {
+      "filename": "busan_ferry_fleet_20261231.csv",
+      "sha256": "63914dc2fdf1f876ce89be0641ee81b7e44b340de4d5d28fd8f52dab9a8e1aa5",
+      "batch_id": "busan_ferry_fleet_20261231_63914dc2",
+      "ingested_at_utc": "2026-12-17T17:39:09Z",
+      "rows_ingested": 3778,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270101.csv|63589ffacc1e8fac8bc88f83b9081787d7fa1ba4e91809d5710f4416df619934": {
+      "filename": "busan_ferry_fleet_20270101.csv",
+      "sha256": "63589ffacc1e8fac8bc88f83b9081787d7fa1ba4e91809d5710f4416df619934",
+      "batch_id": "busan_ferry_fleet_20270101_63589ffa",
+      "ingested_at_utc": "2026-12-17T17:39:10Z",
+      "rows_ingested": 3748,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270102.csv|6f5c5e5cb7bd2f5c211effb3dc815dcd8706efdd0502266092cf3623f249f861": {
+      "filename": "busan_ferry_fleet_20270102.csv",
+      "sha256": "6f5c5e5cb7bd2f5c211effb3dc815dcd8706efdd0502266092cf3623f249f861",
+      "batch_id": "busan_ferry_fleet_20270102_6f5c5e5c",
+      "ingested_at_utc": "2026-12-17T17:39:10Z",
+      "rows_ingested": 3240,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270103.csv|d5d57ba662b4d85d04c2ba17fdef5fab6fe653585e16169212d94d3a8969929d": {
+      "filename": "busan_ferry_fleet_20270103.csv",
+      "sha256": "d5d57ba662b4d85d04c2ba17fdef5fab6fe653585e16169212d94d3a8969929d",
+      "batch_id": "busan_ferry_fleet_20270103_d5d57ba6",
+      "ingested_at_utc": "2026-12-17T17:39:10Z",
+      "rows_ingested": 3437,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270104.csv|6bbd18c3b3089bf77389ab67f644803d84480e598a6382b204a274878eeef25a": {
+      "filename": "busan_ferry_fleet_20270104.csv",
+      "sha256": "6bbd18c3b3089bf77389ab67f644803d84480e598a6382b204a274878eeef25a",
+      "batch_id": "busan_ferry_fleet_20270104_6bbd18c3",
+      "ingested_at_utc": "2026-12-17T17:39:10Z",
+      "rows_ingested": 3728,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270105.csv|fb91a1c06b914258dc5570e6bc1bf97b171592384a699789e8472c9cc7b19664": {
+      "filename": "busan_ferry_fleet_20270105.csv",
+      "sha256": "fb91a1c06b914258dc5570e6bc1bf97b171592384a699789e8472c9cc7b19664",
+      "batch_id": "busan_ferry_fleet_20270105_fb91a1c0",
+      "ingested_at_utc": "2026-12-17T17:39:11Z",
+      "rows_ingested": 3800,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270106.csv|39dcabcfbc24dc5ce9d87447c98620083b6fca489c2fc70e6aaa97d2066bf377": {
+      "filename": "busan_ferry_fleet_20270106.csv",
+      "sha256": "39dcabcfbc24dc5ce9d87447c98620083b6fca489c2fc70e6aaa97d2066bf377",
+      "batch_id": "busan_ferry_fleet_20270106_39dcabcf",
+      "ingested_at_utc": "2026-12-17T17:39:11Z",
+      "rows_ingested": 3666,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270107.csv|56af3070777c61120a254ce63735e51982c68ea7c682e1d1f3e174b978f226e6": {
+      "filename": "busan_ferry_fleet_20270107.csv",
+      "sha256": "56af3070777c61120a254ce63735e51982c68ea7c682e1d1f3e174b978f226e6",
+      "batch_id": "busan_ferry_fleet_20270107_56af3070",
+      "ingested_at_utc": "2026-12-17T17:39:11Z",
+      "rows_ingested": 3798,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270108.csv|885cd79a7de364a2da597a936e10a6bff520aef722416740d924fedf7766321f": {
+      "filename": "busan_ferry_fleet_20270108.csv",
+      "sha256": "885cd79a7de364a2da597a936e10a6bff520aef722416740d924fedf7766321f",
+      "batch_id": "busan_ferry_fleet_20270108_885cd79a",
+      "ingested_at_utc": "2026-12-17T17:39:11Z",
+      "rows_ingested": 3732,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270109.csv|4c7fa086cb34af0b84c4e5419cb80a3b02f874304121949dee48054dc47c340d": {
+      "filename": "busan_ferry_fleet_20270109.csv",
+      "sha256": "4c7fa086cb34af0b84c4e5419cb80a3b02f874304121949dee48054dc47c340d",
+      "batch_id": "busan_ferry_fleet_20270109_4c7fa086",
+      "ingested_at_utc": "2026-12-17T17:39:12Z",
+      "rows_ingested": 3232,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270110.csv|a9e92ffff77128cbcc74f033baa59dd81ef578f6dd36f56813bcde739899a4fa": {
+      "filename": "busan_ferry_fleet_20270110.csv",
+      "sha256": "a9e92ffff77128cbcc74f033baa59dd81ef578f6dd36f56813bcde739899a4fa",
+      "batch_id": "busan_ferry_fleet_20270110_a9e92fff",
+      "ingested_at_utc": "2026-12-17T17:39:12Z",
+      "rows_ingested": 3398,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270111.csv|bbaa2e7833699d11677b7b9b57ffc937cc97436127594e842240f08f33198cbd": {
+      "filename": "busan_ferry_fleet_20270111.csv",
+      "sha256": "bbaa2e7833699d11677b7b9b57ffc937cc97436127594e842240f08f33198cbd",
+      "batch_id": "busan_ferry_fleet_20270111_bbaa2e78",
+      "ingested_at_utc": "2026-12-17T17:39:12Z",
+      "rows_ingested": 3718,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270112.csv|04c08e0054bd8006680900f56d436ba6a26d3b3834042f753c68deead301fef1": {
+      "filename": "busan_ferry_fleet_20270112.csv",
+      "sha256": "04c08e0054bd8006680900f56d436ba6a26d3b3834042f753c68deead301fef1",
+      "batch_id": "busan_ferry_fleet_20270112_04c08e00",
+      "ingested_at_utc": "2026-12-17T17:39:13Z",
+      "rows_ingested": 3735,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270113.csv|4ffb764f7e5774d3f8f10f79443923d94e6400765d960113805613ae89c0a642": {
+      "filename": "busan_ferry_fleet_20270113.csv",
+      "sha256": "4ffb764f7e5774d3f8f10f79443923d94e6400765d960113805613ae89c0a642",
+      "batch_id": "busan_ferry_fleet_20270113_4ffb764f",
+      "ingested_at_utc": "2026-12-17T17:39:13Z",
+      "rows_ingested": 3730,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270114.csv|529a3abed37a437e4f1cad8be46d9780b2626e4e59706947e07dba6188eb0fcf": {
+      "filename": "busan_ferry_fleet_20270114.csv",
+      "sha256": "529a3abed37a437e4f1cad8be46d9780b2626e4e59706947e07dba6188eb0fcf",
+      "batch_id": "busan_ferry_fleet_20270114_529a3abe",
+      "ingested_at_utc": "2026-12-17T17:39:13Z",
+      "rows_ingested": 3789,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270115.csv|5aa66f099d59263bff8d9cf4b7de1042fa83eef22cfdaf34da90e3cb05536996": {
+      "filename": "busan_ferry_fleet_20270115.csv",
+      "sha256": "5aa66f099d59263bff8d9cf4b7de1042fa83eef22cfdaf34da90e3cb05536996",
+      "batch_id": "busan_ferry_fleet_20270115_5aa66f09",
+      "ingested_at_utc": "2026-12-17T17:39:13Z",
+      "rows_ingested": 3740,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270116.csv|f1ea08f74afc4d69177e88f847ab4abf6d90efce2bbca07ecfd6befa090c24c2": {
+      "filename": "busan_ferry_fleet_20270116.csv",
+      "sha256": "f1ea08f74afc4d69177e88f847ab4abf6d90efce2bbca07ecfd6befa090c24c2",
+      "batch_id": "busan_ferry_fleet_20270116_f1ea08f7",
+      "ingested_at_utc": "2026-12-17T17:39:14Z",
+      "rows_ingested": 3233,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270117.csv|083289f930cf166974b9f895949d62ce1ba7e76c938a958db9eb20f861f60bd8": {
+      "filename": "busan_ferry_fleet_20270117.csv",
+      "sha256": "083289f930cf166974b9f895949d62ce1ba7e76c938a958db9eb20f861f60bd8",
+      "batch_id": "busan_ferry_fleet_20270117_083289f9",
+      "ingested_at_utc": "2026-12-17T17:39:14Z",
+      "rows_ingested": 3378,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270118.csv|4fb5e7dea1b4625f7d25f2457721355231a105ae0ee0048348f07525b5a3cec1": {
+      "filename": "busan_ferry_fleet_20270118.csv",
+      "sha256": "4fb5e7dea1b4625f7d25f2457721355231a105ae0ee0048348f07525b5a3cec1",
+      "batch_id": "busan_ferry_fleet_20270118_4fb5e7de",
+      "ingested_at_utc": "2026-12-17T17:39:14Z",
+      "rows_ingested": 3721,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270119.csv|f503da2c78f0ad29371ebc48795780c609c19bcd2ba8c6e49679843ba94b7370": {
+      "filename": "busan_ferry_fleet_20270119.csv",
+      "sha256": "f503da2c78f0ad29371ebc48795780c609c19bcd2ba8c6e49679843ba94b7370",
+      "batch_id": "busan_ferry_fleet_20270119_f503da2c",
+      "ingested_at_utc": "2026-12-17T17:39:14Z",
+      "rows_ingested": 3803,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270120.csv|9d26abac4c91fbb6bd252e94732db12483e55ebdeb856764ad9cf17c3850f39d": {
+      "filename": "busan_ferry_fleet_20270120.csv",
+      "sha256": "9d26abac4c91fbb6bd252e94732db12483e55ebdeb856764ad9cf17c3850f39d",
+      "batch_id": "busan_ferry_fleet_20270120_9d26abac",
+      "ingested_at_utc": "2026-12-17T17:39:15Z",
+      "rows_ingested": 3727,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270121.csv|4c096a41001de1edac18a245837f3088f7bf9545ce1de69c0194ba76b9de437e": {
+      "filename": "busan_ferry_fleet_20270121.csv",
+      "sha256": "4c096a41001de1edac18a245837f3088f7bf9545ce1de69c0194ba76b9de437e",
+      "batch_id": "busan_ferry_fleet_20270121_4c096a41",
+      "ingested_at_utc": "2026-12-17T17:39:15Z",
+      "rows_ingested": 3797,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270122.csv|c48d74b3a12aac39b3b4e636c371d586deaa6a13be234bc14858490043f1c977": {
+      "filename": "busan_ferry_fleet_20270122.csv",
+      "sha256": "c48d74b3a12aac39b3b4e636c371d586deaa6a13be234bc14858490043f1c977",
+      "batch_id": "busan_ferry_fleet_20270122_c48d74b3",
+      "ingested_at_utc": "2026-12-17T17:39:15Z",
+      "rows_ingested": 3728,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270123.csv|c6eb8c8af09c06a10e26eeb6259c686a07b085b78d80f91998d8fad34a71802a": {
+      "filename": "busan_ferry_fleet_20270123.csv",
+      "sha256": "c6eb8c8af09c06a10e26eeb6259c686a07b085b78d80f91998d8fad34a71802a",
+      "batch_id": "busan_ferry_fleet_20270123_c6eb8c8a",
+      "ingested_at_utc": "2026-12-17T17:39:15Z",
+      "rows_ingested": 3232,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270124.csv|9ec19435ba80f183aa33f4ea3276b2719090555936613bbbc0e554970af621af": {
+      "filename": "busan_ferry_fleet_20270124.csv",
+      "sha256": "9ec19435ba80f183aa33f4ea3276b2719090555936613bbbc0e554970af621af",
+      "batch_id": "busan_ferry_fleet_20270124_9ec19435",
+      "ingested_at_utc": "2026-12-17T17:39:16Z",
+      "rows_ingested": 3392,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270125.csv|3bd1570ab0e3cfbfb1ba1c1aad21ebc236e76b87a8e0b74a32b4ebefd3c00f17": {
+      "filename": "busan_ferry_fleet_20270125.csv",
+      "sha256": "3bd1570ab0e3cfbfb1ba1c1aad21ebc236e76b87a8e0b74a32b4ebefd3c00f17",
+      "batch_id": "busan_ferry_fleet_20270125_3bd1570a",
+      "ingested_at_utc": "2026-12-17T17:39:16Z",
+      "rows_ingested": 3729,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270126.csv|ce73e80b064f0751282a873f76676467e0d37eeba070da26601a01ca049b6fbd": {
+      "filename": "busan_ferry_fleet_20270126.csv",
+      "sha256": "ce73e80b064f0751282a873f76676467e0d37eeba070da26601a01ca049b6fbd",
+      "batch_id": "busan_ferry_fleet_20270126_ce73e80b",
+      "ingested_at_utc": "2026-12-17T17:39:16Z",
+      "rows_ingested": 3804,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270127.csv|578348983f8fdc2f5de8fa79c8ce5e12ba28dc6be20e2e7ab9b4e589c69eed04": {
+      "filename": "busan_ferry_fleet_20270127.csv",
+      "sha256": "578348983f8fdc2f5de8fa79c8ce5e12ba28dc6be20e2e7ab9b4e589c69eed04",
+      "batch_id": "busan_ferry_fleet_20270127_57834898",
+      "ingested_at_utc": "2026-12-17T17:39:17Z",
+      "rows_ingested": 3747,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270128.csv|af299fd087789cad972b66d64e3f790522578be38096750a93202444cf47916d": {
+      "filename": "busan_ferry_fleet_20270128.csv",
+      "sha256": "af299fd087789cad972b66d64e3f790522578be38096750a93202444cf47916d",
+      "batch_id": "busan_ferry_fleet_20270128_af299fd0",
+      "ingested_at_utc": "2026-12-17T17:39:17Z",
+      "rows_ingested": 3831,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270129.csv|02a5346c2f1b0caa00f4227b143446a7e88c560213adbd579264001633442f02": {
+      "filename": "busan_ferry_fleet_20270129.csv",
+      "sha256": "02a5346c2f1b0caa00f4227b143446a7e88c560213adbd579264001633442f02",
+      "batch_id": "busan_ferry_fleet_20270129_02a5346c",
+      "ingested_at_utc": "2026-12-17T17:39:17Z",
+      "rows_ingested": 3742,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270130.csv|da82bded6a5873a623c7f84b2074d60cee855cba6fc50a905fc28f8b906f267a": {
+      "filename": "busan_ferry_fleet_20270130.csv",
+      "sha256": "da82bded6a5873a623c7f84b2074d60cee855cba6fc50a905fc28f8b906f267a",
+      "batch_id": "busan_ferry_fleet_20270130_da82bded",
+      "ingested_at_utc": "2026-12-17T17:39:17Z",
+      "rows_ingested": 3224,
+      "rows_quarantined": 0
+    },
+    "busan_ferry_fleet_20270131.csv|1b196a51b69e180bae99ce10f5fb21dc7a59e59280154277c8127e87c618ecd8": {
+      "filename": "busan_ferry_fleet_20270131.csv",
+      "sha256": "1b196a51b69e180bae99ce10f5fb21dc7a59e59280154277c8127e87c618ecd8",
+      "batch_id": "busan_ferry_fleet_20270131_1b196a51",
+      "ingested_at_utc": "2026-12-17T17:39:18Z",
+      "rows_ingested": 3373,
+      "rows_quarantined": 0
+    }
+  }
+}

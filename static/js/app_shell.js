@@ -146,7 +146,7 @@
     if (isSpatA) {
       return 'spata';
     }
-    if (pathname.includes('index.html') || pathname.endsWith('/simulator') || (pathname.endsWith('/') && !isSpatA)) {
+    if (pathname.includes('route.html') || pathname.includes('index.html') || pathname.endsWith('/simulator') || (pathname.endsWith('/') && !isSpatA)) {
       return 'studio';
     }
     const hash = (window.location.hash || '').replace('#', '');
@@ -172,7 +172,7 @@
           key: 'studio',
           label: 'Route Studio',
           icon: 'route',
-          url: `${rootPrefix}index.html`
+          url: `${rootPrefix}route.html`
         }
       ]
     },

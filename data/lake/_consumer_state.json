@@ -1,0 +1,9 @@
+{
+  "pipelines.silver_transforms.silver_vessels_and_links::bronze/ais_pings": "000062_20261217T173918Z_2ddba385",
+  "pipelines.silver_transforms.silver_tracks_ports_and_voyages::bronze/ais_pings": "000062_20261217T173918Z_2ddba385",
+  "pipelines.silver_transforms.silver_tracks_ports_and_voyages::bronze/wpi_ports": "000001_20261217T173835Z_438b089a",
+  "pipelines.gold_transforms.gold_analytics_and_fleet::silver/kinematics": "000002_20261217T174247Z_67254b79",
+  "pipelines.gold_transforms.gold_analytics_and_fleet::silver/ports": "000002_20261217T174247Z_c6d6fee1",
+  "pipelines.gold_transforms.gold_analytics_and_fleet::silver/port_calls": "000002_20261217T174247Z_3ee40a4f",
+  "pipelines.gold_transforms.gold_analytics_and_fleet::silver/voyages": "000002_20261217T174247Z_5ab82a6f"
+}

@@ -1,0 +1,220 @@
+{
+  "model": "3-Tier Calculated-Kinematics Credibility Engine",
+  "training_vessels": [
+    {
+      "imo": "IMO9022611",
+      "name": "HORIZON MIRACLE"
+    },
+    {
+      "imo": "IMO9323857",
+      "name": "SOUTHERN STAR 7"
+    },
+    {
+      "imo": "IMO9622588",
+      "name": "KOREA SUNRISE"
+    },
+    {
+      "imo": "IMO9896440",
+      "name": "EASTERN CAMELLIA"
+    },
+    {
+      "imo": "IMO9966269",
+      "name": "YAMAGUCHI PEARL"
+    }
+  ],
+  "imo_hops": 38982,
+  "type60_hops": 132110,
+  "eligible_points": 646,
+  "python_single_pass_ms": {
+    "mean": 33.047,
+    "p50": 32.41,
+    "p95": 39.874,
+    "max": 47.073,
+    "total_all_points_s": 21.35
+  },
+  "python_by_stage_mean_ms": {
+    "markov": 31.572,
+    "dr": 0.573,
+    "mask": 0.407
+  },
+  "fleet_projection_1core_s": {
+    "100_vessels": 3.3,
+    "1000_vessels": 33.05,
+    "10000_vessels": 330.47
+  },
+  "containment": {
+    "15": {
+      "n": 646,
+      "in50_pct": 93.2,
+      "in90_pct": 95.0,
+      "water_pct": 95.5
+    },
+    "30": {
+      "n": 646,
+      "in50_pct": 91.8,
+      "in90_pct": 94.7,
+      "water_pct": 96.0
+    },
+    "45": {
+      "n": 646,
+      "in50_pct": 91.3,
+      "in90_pct": 94.6,
+      "water_pct": 96.1
+    },
+    "60": {
+      "n": 646,
+      "in50_pct": 91.0,
+      "in90_pct": 94.7,
+      "water_pct": 96.1
+    },
+    "90": {
+      "n": 646,
+      "in50_pct": 91.3,
+      "in90_pct": 94.6,
+      "water_pct": 96.3
+    },
+    "120": {
+      "n": 646,
+      "in50_pct": 91.6,
+      "in90_pct": 94.6,
+      "water_pct": 96.1
+    },
+    "150": {
+      "n": 646,
+      "in50_pct": 91.2,
+      "in90_pct": 94.4,
+      "water_pct": 96.0
+    },
+    "180": {
+      "n": 646,
+      "in50_pct": 90.4,
+      "in90_pct": 94.9,
+      "water_pct": 96.4
+    }
+  },
+  "s6_real_hakata_tier2": {
+    "15": {
+      "w_imo": 0.0,
+      "w_type": 0.5231,
+      "w_dr": 0.4769,
+      "in50": true,
+      "in90": true
+    },
+    "30": {
+      "w_imo": 0.0,
+      "w_type": 0.673,
+      "w_dr": 0.327,
+      "in50": false,
+      "in90": true
+    },
+    "45": {
+      "w_imo": 0.0,
+      "w_type": 0.7159,
+      "w_dr": 0.2841,
+      "in50": false,
+      "in90": true
+    },
+    "60": {
+      "w_imo": 0.0,
+      "w_type": 0.7282,
+      "w_dr": 0.2718,
+      "in50": false,
+      "in90": true
+    },
+    "90": {
+      "w_imo": 0.0,
+      "w_type": 0.7327,
+      "w_dr": 0.2673,
+      "in50": false,
+      "in90": true
+    },
+    "120": {
+      "w_imo": 0.0,
+      "w_type": 0.7331,
+      "w_dr": 0.2669,
+      "in50": false,
+      "in90": true
+    },
+    "150": {
+      "w_imo": 0.0,
+      "w_type": 0.7331,
+      "w_dr": 0.2669,
+      "in50": false,
+      "in90": true
+    },
+    "180": {
+      "w_imo": 0.0,
+      "w_type": 0.7331,
+      "w_dr": 0.2669,
+      "in50": false,
+      "in90": true
+    }
+  },
+  "s7_unseen_200_tier3": {
+    "15": {
+      "w_imo": 0.0,
+      "w_type": 0.0,
+      "w_dr": 1.0,
+      "in50": true,
+      "in90": true,
+      "on_land": false
+    },
+    "30": {
+      "w_imo": 0.0,
+      "w_type": 0.0,
+      "w_dr": 1.0,
+      "in50": true,
+      "in90": true,
+      "on_land": false
+    },
+    "45": {
+      "w_imo": 0.0,
+      "w_type": 0.0,
+      "w_dr": 1.0,
+      "in50": true,
+      "in90": true,
+      "on_land": false
+    },
+    "60": {
+      "w_imo": 0.0,
+      "w_type": 0.0,
+      "w_dr": 1.0,
+      "in50": true,
+      "in90": true,
+      "on_land": false
+    },
+    "90": {
+      "w_imo": 0.0,
+      "w_type": 0.0,
+      "w_dr": 1.0,
+      "in50": true,
+      "in90": true,
+      "on_land": false
+    },
+    "120": {
+      "w_imo": 0.0,
+      "w_type": 0.0,
+      "w_dr": 1.0,
+      "in50": true,
+      "in90": true,
+      "on_land": false
+    },
+    "150": {
+      "w_imo": 0.0,
+      "w_type": 0.0,
+      "w_dr": 1.0,
+      "in50": true,
+      "in90": true,
+      "on_land": false
+    },
+    "180": {
+      "w_imo": 0.0,
+      "w_type": 0.0,
+      "w_dr": 1.0,
+      "in50": true,
+      "in90": true,
+      "on_land": false
+    }
+  },
+  "build_time_s": 34.86
+}

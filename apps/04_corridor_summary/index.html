@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Corridor Summary — Maritime Radar</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #0a1220;
+      --bg-sidebar: #0e1626;
+      --bg-toolbar: #0f192b;
+      --bg-surface: #121c2e;
+      --bg-elevated: #18253d;
+      --bg-input: #172338;
+      --bg-subtle: rgba(255, 255, 255, 0.045);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.36);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --brand-primary: #f5b963;
+      --brand-ink: #0f172a;
+      --brand-light: rgba(245, 185, 99, 0.14);
+      --tool-active-bg: #f5b963;
+      --tool-active-fg: #0f172a;
+      --ok-fg: #6ee7b7;
+      --ok-bg: rgba(16, 185, 129, 0.16);
+      --ok-bd: rgba(110, 231, 183, 0.40);
+      --warn-fg: #fcd34d;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-bd: rgba(252, 211, 77, 0.42);
+      --hi-fg: #fca5a5;
+      --hi-bg: rgba(239, 68, 68, 0.18);
+      --hi-bd: rgba(252, 165, 165, 0.45);
+      --info-fg: #7dd3fc;
+      --info-bg: rgba(56, 189, 248, 0.14);
+      --info-bd: rgba(125, 211, 252, 0.38);
+      --muted-fg: #cbd5e1;
+      --muted-bg: rgba(148, 163, 184, 0.14);
+      --muted-bd: rgba(148, 163, 184, 0.30);
+      --sel-bg: rgba(245, 185, 99, 0.34);
+      --backdrop-bg: rgba(5, 10, 18, 0.68);
+      --map-sea: #0a1220;
+      --map-land: #172438;
+      --map-coast: rgba(148, 163, 184, 0.72);
+      --map-grid: rgba(148, 163, 184, 0.11);
+      --map-label: #f1f5f9;
+      --map-halo: #0a1220;
+      --map-tick: #94a3b8;
+      --canvas-ring: #ffffff;
+      --type60: #22d3ee;
+      --type40: #f59e0b;
+      --idle-col: #94a3b8;
+      --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --shadow-item: 0 4px 14px rgba(0, 0, 0, 0.30);
+      --sidebar-w: 248px;
+      --drawer-w: 344px;
+      --drawer-occ: 368px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      scrollbar-color: #334155 #0e1626;
+      scrollbar-width: thin;
+      caret-color: #f5b963;
+    }
+
+    body[data-theme="chart"] {
+      color-scheme: light;
+      --bg-canvas: #d6e6f2;
+      --bg-sidebar: #f3efe4;
+      --bg-toolbar: #fbf8ef;
+      --bg-surface: #fbf8ef;
+      --bg-elevated: #efe9d8;
+      --bg-input: #ffffff;
+      --bg-subtle: rgba(15, 41, 66, 0.055);
+      --border-subtle: rgba(15, 41, 66, 0.18);
+      --border-strong: rgba(15, 41, 66, 0.58);
+      --text-primary: #0f2942;
+      --text-secondary: #243f59;
+      --text-muted: #3b5369;
+      --brand-primary: #9a3412;
+      --brand-ink: #ffffff;
+      --brand-light: rgba(154, 52, 18, 0.11);
+      --tool-active-bg: #0f2942;
+      --tool-active-fg: #ffffff;
+      --ok-fg: #14532d;
+      --ok-bg: #dcfce7;
+      --ok-bd: #86efac;
+      --warn-fg: #78350f;
+      --warn-bg: #fef3c7;
+      --warn-bd: #fcd34d;
+      --hi-fg: #7f1d1d;
+      --hi-bg: #fee2e2;
+      --hi-bd: #fca5a5;
+      --info-fg: #0c4a6e;
+      --info-bg: #e0f2fe;
+      --info-bd: #7dd3fc;
+      --muted-fg: #334155;
+      --muted-bg: #e2e8f0;
+      --muted-bd: #cbd5e1;
+      --sel-bg: rgba(15, 41, 66, 0.18);
+      --backdrop-bg: rgba(15, 41, 66, 0.42);
+      --map-sea: #cce1f0;
+      --map-land: #ebe2c7;
+      --map-coast: #6d5d43;
+      --map-grid: rgba(15, 41, 66, 0.13);
+      --map-label: #0f2942;
+      --map-halo: #cce1f0;
+      --map-tick: #375068;
+      --canvas-ring: #0f2942;
+      --type60: #0369a1;
+      --type40: #b45309;
+      --idle-col: #475569;
+      --shadow-panel: 0 10px 26px rgba(15, 41, 66, 0.18);
+      --shadow-item: 0 4px 12px rgba(15, 41, 66, 0.12);
+      scrollbar-color: #94a3b8 #f3efe4;
+      scrollbar-width: thin;
+      caret-color: #9a3412;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    ::selection { background: var(--sel-bg); color: var(--text-primary); }
+    code {
+      font-family: var(--font-mono); font-size: 12px;
+      padding: 1px 5px; border-radius: 4px; background: var(--bg-subtle); color: var(--text-primary);
+    }
+    a { text-underline-offset: 2px; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-canvas); color: var(--text-primary);
+      font-family: var(--font-sans); font-size: 13px; line-height: 1.45;
+      accent-color: var(--brand-primary);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: fixed; left: -999px; top: 8px; z-index: 99;
+      padding: 8px 12px; border-radius: 6px; background: var(--tool-active-bg); color: var(--tool-active-fg);
+      font-weight: 700; text-decoration: none;
+    }
+    .skip-link:focus { left: 8px; }
+
+    /* Shell */
+    .app-shell { display: flex; width: 100%; height: 100%; overflow: hidden; }
+
+    /* Solid Grounded Left Sidebar (Global Rule #2) */
+    .sidebar {
+      flex: 0 0 var(--sidebar-w); width: var(--sidebar-w); height: 100%;
+      margin: 0; border-radius: 0; background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; z-index: 30;
+      transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1), flex-basis 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.rail-collapsed .sidebar { --sidebar-w: 68px; flex: 0 0 68px; width: 68px; }
+
+    .side-head {
+      padding: 14px 12px 12px; border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 60px;
+    }
+    .brand-wrap { min-width: 0; }
+    .side-title {
+      margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.02em;
+      color: var(--text-primary); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-wrap: balance;
+    }
+    .side-sub {
+      margin: 2px 0 0; font-size: 12px; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    body.rail-collapsed .brand-wrap { display: none; }
+    .rail-toggle {
+      flex: 0 0 30px; width: 30px; height: 30px; border-radius: 6px;
+      border: 1px solid var(--border-strong); background: var(--bg-subtle);
+      color: var(--text-secondary); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; padding: 0;
+    }
+    .rail-toggle:hover { border-color: var(--brand-primary); color: var(--text-primary); }
+    body.rail-collapsed .side-head { justify-content: center; padding: 14px 0; }
+
+    .side-nav {
+      flex: 1 1 auto; overflow-y: auto; overflow-x: hidden;
+      padding: 10px 16px 10px 10px; display: flex; flex-direction: column; gap: 4px;
+    }
+    body.rail-collapsed .side-nav { padding: 10px 8px; align-items: center; overflow: visible; }
+    .nav-group-label {
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+      padding: 10px 4px 3px; white-space: nowrap;
+    }
+    .nav-group-label:first-child { padding-top: 2px; }
+    body.rail-collapsed .nav-group-label { display: none; }
+
+    .sidebar-nav-item {
+      --item-accent-color: #f5b963;
+      position: relative; display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 7px 9px; text-align: left; text-decoration: none;
+      background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+      border-radius: 8px; color: var(--text-primary); cursor: pointer;
+      transform: translateX(0);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+    }
+    .sidebar-nav-item:hover {
+      transform: translateX(6px);
+      background: var(--bg-elevated);
+      border-color: var(--brand-primary);
+      box-shadow: var(--shadow-item);
+    }
+    .sidebar-nav-item.active {
+      transform: translateX(4px);
+      background: var(--brand-light);
+      border-color: var(--brand-primary);
+    }
+    .sidebar-nav-item.active:hover { transform: translateX(8px); }
+    .item-icon-box {
+      flex: 0 0 28px; width: 28px; height: 28px; border-radius: 6px;
+      border: 1px solid var(--border-subtle); background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .sidebar-nav-item:hover .item-icon-box {
+      transform: scale(1.08) rotate(1deg);
+      border-color: var(--brand-primary);
+      color: var(--text-primary);
+    }
+    .sidebar-nav-item.active .item-icon-box {
+      background: var(--tool-active-bg);
+      border-color: var(--tool-active-bg);
+      color: var(--tool-active-fg);
+    }
+    .item-body { display: block; min-width: 0; flex: 1 1 auto; }
+    .item-title { display: block; font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-meta { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Collapsed Rail State */
+    body.rail-collapsed .sidebar-nav-item {
+      width: 46px; height: 46px; padding: 0; justify-content: center;
+      transform: translateX(0);
+    }
+    body.rail-collapsed .sidebar-nav-item .item-body { display: none; }
+    body.rail-collapsed .sidebar-nav-item:hover { transform: translateX(4px) scale(1.06); z-index: 40; }
+    body.rail-collapsed .sidebar-nav-item.active { transform: translateX(2px); }
+    body.rail-collapsed .sidebar-nav-item::after {
+      content: attr(data-tooltip);
+      position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%);
+      padding: 6px 10px; border-radius: 6px; white-space: nowrap;
+      background: var(--bg-surface); border: 0;
+      color: var(--text-primary); font-size: 12px; font-weight: 600;
+      box-shadow: var(--shadow-panel); pointer-events: none;
+      opacity: 0; visibility: hidden; transition: opacity 0.15s ease; z-index: 50;
+    }
+    body.rail-collapsed .sidebar-nav-item:hover::after,
+    body.rail-collapsed .sidebar-nav-item:focus-visible::after { opacity: 1; visibility: visible; }
+
+    /* Sidebar Footer — clean progressive disclosure */
+    .side-foot {
+      padding: 10px 12px; border-top: 1px solid var(--border-subtle);
+    }
+    body.rail-collapsed .side-foot { display: none; }
+    .tools-disclosure summary {
+      cursor: pointer; list-style: none; display: flex; align-items: center;
+      justify-content: space-between; font-size: 12px; font-weight: 600;
+      color: var(--text-muted); padding: 4px 2px; border-radius: 5px;
+    }
+    .tools-disclosure summary::-webkit-details-marker { display: none; }
+    .tools-disclosure summary:hover { color: var(--text-primary); }
+    .tools-body { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
+    .foot-btn, .foot-link {
+      width: 100%; padding: 7px 10px; border-radius: 6px; text-decoration: none;
+      border: 1px solid var(--border-strong); background: var(--bg-subtle);
+      color: var(--text-primary); font-size: 12px; font-weight: 600;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .foot-btn:hover, .foot-link:hover { border-color: var(--brand-primary); background: var(--bg-elevated); }
+
+    /* Main Column: Docked Toolbar + Map Stage (zero overlap) */
+    .main-col { flex: 1 1 auto; min-width: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+    .top-toolbar {
+      flex: 0 0 auto; min-height: 50px; padding: 7px 12px;
+      background: var(--bg-toolbar); border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; z-index: 20;
+    }
+    .tb-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .tb-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .view-heading { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); white-space: nowrap; text-wrap: balance; }
+    .tb-divider { width: 1px; height: 22px; background: var(--border-subtle); margin: 0 2px; }
+
+    .back-crumb {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 6px; text-decoration: none;
+      background: var(--info-bg); border: 1px solid var(--info-bd);
+      color: var(--info-fg); font-size: 12px; font-weight: 600;
+    }
+    .back-crumb:hover { border-color: var(--text-primary); }
+
+    .tb-btn, .chip-btn, .seg-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--bg-subtle);
+      color: var(--text-secondary); cursor: pointer; white-space: nowrap;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    body[data-theme="chart"] .tb-btn, body[data-theme="chart"] .chip-btn, body[data-theme="chart"] .seg-btn {
+      background: #efe9d8; border-color: rgba(15, 41, 66, 0.52); color: #0f2942;
+    }
+    body[data-theme="chart"] .tb-btn.active, body[data-theme="chart"] .chip-btn.active, body[data-theme="chart"] .seg-btn.active {
+      background: #0f2942; border-color: #0f2942; color: #ffffff;
+    }
+    .tb-btn:hover, .chip-btn:hover, .seg-btn:hover { border-color: var(--brand-primary); color: var(--text-primary); }
+    .tb-btn.active, .chip-btn.active, .seg-btn.active {
+      background: var(--tool-active-bg); border-color: var(--tool-active-bg); color: var(--tool-active-fg);
+    }
+    .tb-btn.icon-only { padding: 5px 8px; min-width: 30px; }
+    .tb-btn:disabled, .cta-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .tb-search, .drawer-search, .drawer-select {
+      padding: 5px 10px; border-radius: 6px;
+      border: 1px solid var(--border-strong); background: var(--bg-input);
+      color: var(--text-primary); font-family: var(--font-sans); font-size: 13px;
+    }
+    .tb-search { width: 228px; }
+    .drawer-search, .drawer-select { width: 100%; }
+    .tb-search::placeholder, .drawer-search::placeholder { color: var(--text-muted); opacity: 1; }
+
+    /* Map Stage */
+    .map-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    canvas#mapCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    canvas#mapCanvas:active { cursor: grabbing; }
+    canvas#mapCanvas.is-hovering { cursor: pointer; }
+
+    /* Right Inspector Drawer (single elevation = soft shadow only, zero ghost-card border) */
+    .context-drawer {
+      position: absolute; top: 12px; right: 12px; bottom: 12px; width: var(--drawer-w); max-width: calc(100% - 24px);
+      z-index: 16; background: var(--bg-surface); border: 0;
+      border-radius: 12px; box-shadow: var(--shadow-panel);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .context-drawer.has-playback { bottom: 68px; }
+    .context-drawer.hidden { display: none; }
+
+    /* Push-Stick Milestone Telemetry Panel (Voyage History — single elevation = shadow) */
+    .voy-stream-panel {
+      position: absolute; left: 12px; right: calc(var(--drawer-occ) + 12px); bottom: 12px;
+      height: 246px; z-index: 15; display: flex; flex-direction: column; overflow: hidden;
+      border-radius: 10px; background: var(--bg-surface); border: 0; box-shadow: var(--shadow-panel);
+      transition: height 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .voy-stream-panel.collapsed { height: auto; min-height: 44px; }
+    .stream-bar {
+      flex: 0 0 auto; min-height: 44px; padding: 7px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap;
+      background: var(--bg-toolbar); border-bottom: 1px solid var(--border-subtle);
+    }
+    .voy-stream-panel.collapsed .stream-bar { border-bottom: 0; }
+    .stream-bar-left, .stream-bar-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+    .stream-bar .chip-btn { padding: 4px 8px; }
+    .stream-bar-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .stream-scroll {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: auto;
+      font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums;
+      background: var(--bg-surface);
+    }
+    .voy-stream-panel.collapsed .stream-scroll { display: none; }
+    .stream-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .stream-table thead th {
+      position: sticky; top: 0; z-index: 20; height: 32px;
+      background: var(--bg-toolbar); color: var(--text-muted);
+      font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+      padding: 6px 7px; border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .stream-table thead th.num, .stream-table tbody td.num { text-align: right; }
+    /* Colliding / Push Sticky Milestone Banners pinned directly below thead (32px) */
+    .milestone-row td {
+      position: sticky; top: 32px; z-index: 10;
+      background: var(--bg-elevated); color: var(--text-primary);
+      padding: 6px 8px;
+      border-top: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.24);
+    }
+    body[data-theme="chart"] .milestone-row td {
+      background: #e5dec9; box-shadow: 0 3px 8px rgba(15, 41, 66, 0.14);
+    }
+    .milestone-flex { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .milestone-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .milestone-date { color: var(--brand-primary); font-weight: 700; white-space: nowrap; }
+    .milestone-label {
+      color: var(--text-secondary); font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ping-row { cursor: pointer; }
+    .ping-row td {
+      padding: 5px 7px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .ping-row:hover td { background: var(--bg-subtle); color: var(--text-primary); }
+    .ping-row.active td { background: var(--brand-light); color: var(--text-primary); }
+    .ping-row.is-risk-hi td:first-child { box-shadow: inset 3px 0 0 #dc2626; }
+    .ping-row.is-risk-warn td:first-child { box-shadow: inset 3px 0 0 #d97706; }
+    .ping-time-btn {
+      background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit;
+      cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: transparent;
+    }
+    .ping-time-btn:hover, .ping-time-btn:focus-visible { text-decoration-color: currentColor; }
+
+    /* Unified A/B Switcher & Variant B No-Map Analytical Stage */
+    .ab-switch {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px; border-radius: 7px; background: var(--bg-subtle); border: 1px solid var(--border-strong);
+    }
+    .ab-switch .tb-btn { padding: 4px 9px; }
+    .ab-switch .tb-btn:not(.active) { border-color: transparent; background: transparent; }
+    body[data-theme="chart"] .ab-switch .tb-btn:not(.active) { background: transparent; border-color: transparent; }
+    .ab-stage {
+      position: absolute; top: 0; left: 0; bottom: 0; right: var(--drawer-occ);
+      display: none; flex-direction: column; background: var(--bg-canvas);
+      overflow: hidden; z-index: 12;
+    }
+    body.ab-nomap .ab-stage { display: flex; }
+    body.ab-nomap #mapCanvas { display: none; }
+    body.ab-nomap .map-only-ctrl { display: none !important; }
+    body.ab-nomap .ab-stage.has-playback { bottom: var(--pb-occ, 68px); }
+    body.ab-nomap.is-voyage .ab-stage { bottom: 52%; }
+    body.ab-nomap.is-voyage .voy-stream-panel { height: calc(52% - 20px); }
+    body.ab-nomap.is-voyage .voy-stream-panel.collapsed { height: auto; min-height: 44px; }
+    body.ab-nomap.is-voyage.voy-stream-collapsed .ab-stage { bottom: var(--voy-stream-h, 60px); }
+    body.ab-nomap.is-voyage .legend-pill { display: none; }
+    body.ab-nomap.is-cone .free-pin-bar { display: none !important; }
+    body.ab-nomap.is-cone .legend-pill, body.ab-nomap.is-radar .legend-pill,
+    body.ab-nomap.is-corridors .legend-pill, body.ab-nomap.is-spata .legend-pill,
+    body.ab-nomap.is-anomalies .legend-pill, body.ab-nomap.is-wpi .legend-pill { display: none; }
+
+    .ab-subbar {
+      flex: 0 0 auto; padding: 10px 16px;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+    }
+    .ab-sub-left, .ab-sub-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .ab-summary-txt { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .ab-scroll {
+      flex: 1 1 auto; min-height: 0; overflow: auto;
+      padding: 14px 16px 56px; display: flex; flex-direction: column; gap: 16px;
+    }
+    body.ab-nomap.is-voyage .ab-scroll { padding: 10px 14px 12px; gap: 8px; }
+    .ab-sec-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .ab-sec-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .ab-surface {
+      background: var(--bg-surface); border-radius: 10px; padding: 12px 14px;
+      box-shadow: var(--shadow-item);
+    }
+    .ab-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .ab-kpi-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px 16px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .ab-svg { width: 100%; height: auto; display: block; }
+    .ab-table-wrap { overflow: auto; border-radius: 8px; background: var(--bg-surface); box-shadow: var(--shadow-item); }
+    .ab-table {
+      width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums;
+    }
+    .ab-table thead th {
+      position: sticky; top: 0; z-index: 4;
+      background: var(--bg-toolbar); color: var(--text-muted); font-weight: 700;
+      padding: 9px 10px; border-bottom: 1px solid var(--border-strong); text-align: left; white-space: nowrap;
+    }
+    .ab-table thead th.num, .ab-table tbody td.num { text-align: right; }
+    .ab-table tbody td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); white-space: nowrap;
+    }
+    .ab-table tbody td.wrap { white-space: normal; max-width: 300px; }
+    .ab-table tbody tr.is-click { cursor: pointer; }
+    .ab-table tbody tr.is-click:hover td { background: var(--bg-subtle); color: var(--text-primary); }
+    .ab-table tbody tr.active td { background: var(--brand-light); color: var(--text-primary); }
+    .ab-bar-track { height: 7px; width: 100%; min-width: 58px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .ab-bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Port Analytics Variant B — Interactive Chord Diagram */
+    .chord-svg-wrap {
+      flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+      padding: 10px 16px 80px; overflow: hidden;
+    }
+    .chord-svg { width: 100%; height: 100%; max-width: 780px; max-height: 680px; overflow: visible; }
+    .chord-arc, .chord-ribbon { cursor: pointer; transition: opacity 0.16s ease; }
+    .chord-arc:focus-visible, .chord-ribbon:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+    .chord-dim { opacity: 0.09 !important; }
+    .chord-label { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--text-primary); pointer-events: none; }
+    .chord-sublabel { font-family: var(--font-mono); font-size: 12px; fill: var(--text-muted); pointer-events: none; font-variant-numeric: tabular-nums; }
+    .chord-center-title { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--text-primary); text-anchor: middle; pointer-events: none; }
+    .chord-center-sub { font-family: var(--font-mono); font-size: 12px; fill: var(--text-muted); text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+
+    /* O-D Matrix (Tab 04) & Diurnal Heatmap (Tab 06) */
+    .od-cell-btn {
+      width: 100%; min-width: 54px; padding: 8px 6px; border-radius: 5px; border: 1px solid transparent;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700; cursor: pointer; color: var(--text-primary);
+      text-align: center;
+    }
+    .od-cell-btn:hover, .od-cell-btn.active { border-color: var(--canvas-ring); box-shadow: inset 0 0 0 1px var(--canvas-ring); }
+    .diurnal-grid { display: grid; grid-template-columns: 52px repeat(24, minmax(18px, 1fr)); gap: 3px; align-items: center; }
+    .diurnal-hdr { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); text-align: center; }
+    .diurnal-day-btn {
+      background: var(--bg-subtle); border: 1px solid var(--border-strong); border-radius: 5px;
+      color: var(--text-primary); font-size: 12px; font-weight: 700; padding: 5px 4px; cursor: pointer; text-align: center;
+    }
+    .diurnal-day-btn.off { opacity: 0.45; }
+    .diurnal-cell {
+      height: 28px; border-radius: 4px; background: var(--bg-subtle); border: 0; padding: 0; cursor: pointer;
+    }
+    .diurnal-cell.dim { opacity: 0.22; }
+    .diurnal-cell:hover { outline: 2px solid var(--canvas-ring); }
+
+    /* Stacked bar row for horizontal rankings */
+    .rank-row {
+      display: grid; grid-template-columns: minmax(140px, 210px) 1fr 92px; gap: 10px; align-items: center;
+      padding: 6px 8px; border-radius: 6px; border: 0; background: transparent; color: var(--text-primary);
+      width: 100%; text-align: left; cursor: pointer; font-size: 12px;
+    }
+    .rank-row:hover { background: var(--bg-subtle); }
+    .rank-row.active { background: var(--brand-light); box-shadow: inset 0 0 0 1px var(--brand-primary); }
+    .rank-lbl { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-val { text-align: right; font-family: var(--font-mono); color: var(--text-secondary); white-space: nowrap; }
+
+    /* Corridor proportional volume bar inside Inspector list */
+    .cor-row-inner { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }
+    .cor-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+    .cor-vol-track { height: 5px; width: 100%; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .cor-vol-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .drawer-head {
+      padding: 13px 14px 11px; border-bottom: 1px solid var(--border-subtle);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .d-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--text-primary); letter-spacing: -0.015em; }
+    .d-sub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.3; }
+    .icon-close {
+      flex: 0 0 28px; width: 28px; height: 28px; border-radius: 6px;
+      border: 1px solid var(--border-strong); background: var(--bg-subtle);
+      color: var(--text-secondary); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; padding: 0;
+    }
+    .icon-close:hover { border-color: var(--brand-primary); color: var(--text-primary); }
+    .drawer-body {
+      flex: 1 1 auto; overflow-y: auto; padding: 12px 14px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    /* Flat divided sections inside drawer (NO nested card boxes) */
+    .sec { display: flex; flex-direction: column; gap: 8px; }
+    .sec + .sec { border-top: 1px solid var(--border-subtle); padding-top: 12px; }
+    .sec-title { margin: 0; font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.01em; }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .metric { min-width: 0; }
+    .metric-v { font-size: 18px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: 1.2; letter-spacing: -0.015em; }
+    .metric-l { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .meta-line { font-size: 12px; color: var(--text-secondary); line-height: 1.35; }
+    .muted { color: var(--text-muted); }
+
+    /* Progressive Disclosure */
+    details.adv-sec { border-top: 1px solid var(--border-subtle); padding-top: 8px; }
+    details.adv-sec summary {
+      cursor: pointer; list-style: none; display: flex; align-items: center;
+      justify-content: space-between; font-size: 12px; font-weight: 700;
+      color: var(--text-secondary); padding: 4px 0;
+    }
+    details.adv-sec summary::-webkit-details-marker { display: none; }
+    details.adv-sec summary:hover { color: var(--text-primary); }
+    .chev-ico { display: inline-flex; transition: transform 0.18s ease; }
+    details[open] > summary > .chev-ico { transform: rotate(180deg); }
+    .adv-body { display: flex; flex-direction: column; gap: 9px; padding-top: 8px; }
+
+    /* Controls & Lists */
+    .seg-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg-group.c3 { grid-template-columns: repeat(3, 1fr); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .list-stack { display: flex; flex-direction: column; gap: 4px; }
+    .list-scroll { max-height: 260px; overflow-y: auto; padding-right: 2px; }
+    .row-btn {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+      padding: 8px 10px; text-align: left; border-radius: 7px;
+      border: 1px solid transparent; border-bottom-color: var(--border-subtle);
+      background: transparent; color: var(--text-primary);
+      cursor: pointer; font-size: 13px;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .row-btn:hover { background: var(--bg-subtle); border-color: var(--border-subtle); }
+    .row-btn.active { background: var(--brand-light); border-color: var(--brand-primary); }
+    .row-main { min-width: 0; }
+    .row-name { font-size: 13px; font-weight: 600; color: var(--text-primary); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 196px; }
+    .row-sub { font-size: 12px; color: var(--text-muted); display: block; margin-top: 1px; }
+
+    .cta-btn, .cta-link {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; padding: 8px 12px; border-radius: 7px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--tool-active-bg); background: var(--tool-active-bg);
+      color: var(--tool-active-fg); cursor: pointer; text-decoration: none;
+    }
+    .cta-btn:hover:not(:disabled), .cta-link:hover { filter: brightness(1.06); }
+    .cta-secondary {
+      background: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-strong);
+    }
+    .cta-secondary:hover:not(:disabled) { border-color: var(--brand-primary); }
+
+    /* Semantic Pills (>= 12px, AA+ in both themes) */
+    .pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap; border: 1px solid transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill-ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-bd); }
+    .pill-warn { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-bd); }
+    .pill-hi { color: var(--hi-fg); background: var(--hi-bg); border-color: var(--hi-bd); }
+    .pill-info { color: var(--info-fg); background: var(--info-bg); border-color: var(--info-bd); }
+    .pill-muted { color: var(--muted-fg); background: var(--muted-bg); border-color: var(--muted-bd); }
+
+    /* Probability Bar */
+    .cred-legend { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .cred-bar {
+      height: 10px; width: 100%; border-radius: 999px; overflow: hidden;
+      display: flex; background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+    }
+    .cb-imo { background: #d97706; transition: width 0.2s ease; }
+    .cb-type { background: #7c3aed; transition: width 0.2s ease; }
+    .cb-dr { background: #0284c7; transition: width 0.2s ease; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--text-secondary); cursor: pointer; padding: 3px 0;
+    }
+    .toggle-row.is-empty { color: var(--text-muted); }
+    .toggle-row.is-empty .cnt-tag { color: var(--text-muted); }
+    .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+    .cnt-tag { font-size: 12px; color: var(--text-muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+    /* Data Tables */
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .mini-table th, .mini-table td { padding: 6px 5px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+    .mini-table th { color: var(--text-muted); font-weight: 600; }
+
+    /* Playback Bar (single elevation = shadow) */
+    .playback-bar {
+      position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 17;
+      background: var(--bg-surface); border: 0;
+      border-radius: 10px; padding: 8px 12px; box-shadow: var(--shadow-panel);
+      display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap;
+    }
+    .utc-clock { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--brand-primary); white-space: nowrap; min-width: 174px; }
+    .step-note { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+    /* Free Pin Kinematics Card (Gap Cone — single elevation = shadow) */
+    .free-pin-bar {
+      position: absolute; left: 12px; bottom: 12px; width: 326px; max-width: calc(100% - var(--drawer-occ) - 20px); z-index: 18;
+      display: none; flex-direction: column; gap: 8px; padding: 12px;
+      border-radius: 12px; background: var(--bg-surface);
+      border: 0; box-shadow: var(--shadow-panel);
+    }
+    .free-pin-bar.open { display: flex; }
+    .compass-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+    .compass-btn {
+      padding: 5px 0; border-radius: 5px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); color: var(--text-secondary);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .compass-btn.active { background: var(--tool-active-bg); border-color: var(--tool-active-bg); color: var(--tool-active-fg); }
+
+    .day-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .day-pill {
+      padding: 5px 0; border-radius: 5px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); color: var(--text-secondary);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .day-pill.active { background: var(--tool-active-bg); border-color: var(--tool-active-bg); color: var(--tool-active-fg); }
+
+    .slider-row {
+      display: grid; grid-template-columns: 62px 1fr 56px; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .slider-val { text-align: right; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Accessible Native Range Slider */
+    input[type="range"] {
+      --slider-track-size: 0.34rem; --slider-thumb-size: 0.96rem;
+      --slider-track-color: var(--border-strong); --slider-fill-color: var(--brand-primary);
+      --slider-thumb-color: var(--bg-surface);
+      --attr-min: attr(min type(<number>), 0); --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 50);
+      --slider-progress: calc(progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%);
+      appearance: none; inline-size: 100%; block-size: 1.5rem; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer;
+    }
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"] { --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%); }
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size); border-radius: 999px;
+      background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; inline-size: var(--slider-thumb-size); block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border: 2px solid var(--slider-fill-color); border-radius: 50%; background: var(--slider-thumb-color);
+    }
+    input[type="range"]::-moz-range-track { block-size: var(--slider-track-size); border-radius: 999px; background: var(--slider-track-color); }
+    input[type="range"]::-moz-range-progress { block-size: var(--slider-track-size); border-radius: 999px; background: var(--slider-fill-color); }
+    input[type="range"]::-moz-range-thumb { inline-size: var(--slider-thumb-size); block-size: var(--slider-thumb-size); border: 2px solid var(--slider-fill-color); border-radius: 50%; background: var(--slider-thumb-color); }
+
+    /* Focus rings everywhere */
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--brand-primary); outline-offset: 2px;
+    }
+
+    /* Map Legend Pill (bottom-left, wraps cleanly, clears ticks & bars, shadow only) */
+    .legend-pill {
+      position: absolute; left: 12px; bottom: 28px; z-index: 14;
+      display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap;
+      max-width: calc(100% - var(--drawer-occ) - 24px);
+      padding: 8px 14px; border-radius: 9px; font-size: 12px; line-height: 1.35;
+      background: var(--bg-surface); border: 0; box-shadow: var(--shadow-item);
+      color: var(--text-secondary);
+    }
+    .legend-pill.above-playback { bottom: 72px; }
+    .legend-pill.above-freepin { bottom: 204px; }
+    .legend-pill.above-stream { bottom: 266px; }
+    .legend-pill.above-stream-collapsed { bottom: 66px; }
+    .legend-pill.hidden { display: none; }
+    .lg-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+    .lg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+    .lg-tri { display: inline-block; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 10px solid currentColor; flex-shrink: 0; }
+
+    /* Empty State */
+    .empty-state {
+      padding: 16px 10px; text-align: center; border-radius: 8px;
+      border: 1px dashed var(--border-strong); color: var(--text-secondary);
+      font-size: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center;
+    }
+
+    /* Tooltip & Toast (shadow only, themed in both Dark & Daylight!) */
+    .hex-tooltip {
+      position: absolute; pointer-events: none; display: none; z-index: 25;
+      padding: 8px 11px; border-radius: 8px; background: var(--bg-surface);
+      border: 0; color: var(--text-primary);
+      font-size: 12px; min-width: 210px; box-shadow: var(--shadow-panel);
+      font-variant-numeric: tabular-nums;
+    }
+    .map-toast {
+      position: absolute; top: 12px;
+      left: calc((100% - var(--drawer-occ)) / 2); transform: translateX(-50%);
+      padding: 7px 14px; border-radius: 999px; pointer-events: none; z-index: 28;
+      background: var(--bg-surface); border: 0;
+      color: var(--text-primary); font-size: 12px; font-weight: 600;
+      box-shadow: var(--shadow-panel); opacity: 0; transition: opacity 0.2s ease;
+      max-width: calc(100% - var(--drawer-occ) - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .map-toast.show { opacity: 1; }
+
+    /* Dialogs (Help/Glossary & Expandable PI Planning) */
+    dialog.app-dialog {
+      width: min(920px, 94vw); max-height: 88vh; border-radius: 12px;
+      border: 0; background: var(--bg-surface);
+      color: var(--text-primary); padding: 0; box-shadow: var(--shadow-panel);
+    }
+    dialog.app-dialog::backdrop { background: var(--backdrop-bg); }
+    .dlg-head {
+      padding: 15px 18px; border-bottom: 1px solid var(--border-subtle);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .dlg-head h2 { margin: 0; font-size: 18px; font-weight: 700; text-wrap: balance; }
+    .dlg-body { padding: 14px 18px 20px; overflow-y: auto; max-height: calc(88vh - 64px); display: flex; flex-direction: column; gap: 14px; }
+    .dlg-prose { margin: 0; color: var(--text-secondary); max-width: 68ch; font-size: 13px; }
+    .pi-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .pi-epic { border-bottom: 1px solid var(--border-subtle); padding: 6px 0; }
+    .pi-epic > summary {
+      cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 8px 6px; border-radius: 6px; font-size: 14px; font-weight: 700; color: var(--text-primary);
+    }
+    .pi-epic > summary::-webkit-details-marker { display: none; }
+    .pi-epic > summary:hover { background: var(--bg-subtle); }
+    .pi-epic-body { padding: 4px 4px 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .pi-feat { border-top: 1px solid var(--border-subtle); padding-top: 6px; }
+    .pi-feat > summary {
+      cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 6px 4px; border-radius: 5px; font-size: 13px; font-weight: 600; color: var(--text-primary);
+    }
+    .pi-feat > summary::-webkit-details-marker { display: none; }
+    .pi-feat > summary:hover { background: var(--bg-subtle); }
+    .pi-feat-body { padding: 4px 0 8px 8px; display: flex; flex-direction: column; gap: 6px; }
+    .pi-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .pi-table th, .pi-table td { border-bottom: 1px solid var(--border-subtle); padding: 7px 6px; text-align: left; vertical-align: top; }
+    .pi-table th { color: var(--text-muted); font-weight: 700; }
+    .glossary-list { margin: 0; display: grid; gap: 8px; max-width: 68ch; }
+    .glossary-list dt { font-weight: 700; font-size: 13px; color: var(--text-primary); }
+    .glossary-list dd { margin: 2px 0 0; font-size: 12px; color: var(--text-secondary); }
+    .kbd {
+      display: inline-block; padding: 1px 6px; border-radius: 4px;
+      border: 1px solid var(--border-strong); background: var(--bg-subtle);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    }
+    .tier-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .tier-stat .tv { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .tier-stat .tl { font-size: 12px; color: var(--text-muted); }
+
+    @media (max-width: 1120px) {
+      :root { --drawer-w: 300px; --drawer-occ: 320px; }
+      .tb-search { width: 175px; }
+    }
+    @media (max-width: 960px) {
+      .sidebar { --sidebar-w: 68px; flex: 0 0 68px; width: 68px; }
+      .brand-wrap, .nav-group-label, .item-body, .side-foot { display: none; }
+      .side-nav { padding: 10px 8px; align-items: center; overflow: visible; }
+      .side-head { justify-content: center; padding: 14px 0; }
+      .rail-toggle { display: none; }
+      .sidebar-nav-item { width: 46px; height: 46px; padding: 0; justify-content: center; }
+      .sidebar-nav-item.active { transform: translateX(3px); }
+      .sidebar-nav-item:hover { transform: translateX(4px) scale(1.06); z-index: 40; }
+      .sidebar-nav-item::after {
+        content: attr(data-tooltip);
+        position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%);
+        padding: 6px 10px; border-radius: 6px; white-space: nowrap;
+        background: var(--bg-surface); border: 0;
+        color: var(--text-primary); font-size: 12px; font-weight: 600;
+        box-shadow: var(--shadow-panel); pointer-events: none;
+        opacity: 0; visibility: hidden; transition: opacity 0.15s ease; z-index: 50;
+      }
+      .sidebar-nav-item:hover::after, .sidebar-nav-item:focus-visible::after { opacity: 1; visibility: visible; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+</style>
+</head>
+<body data-theme="dark">
+  <a class="skip-link" href="#mapStage">Skip to workspace</a>
+  <div class="sr-only" id="srStatus" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Maritime decision apps">
+      <div class="side-head">
+        <div class="brand-wrap">
+          <div class="side-title">Decision Command</div>
+          <p class="side-sub" id="brandSub">Korea Strait &amp; East Asia</p>
+        </div>
+        <button type="button" class="rail-toggle" id="railToggleBtn" aria-expanded="true" aria-controls="sideNav" title="Toggle compact rail ([)" aria-label="Toggle compact sidebar rail">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+      <nav class="side-nav" id="sideNav" aria-label="Standalone app navigation">
+        <div class="nav-group-label">Live & Prediction</div>
+        <a class="sidebar-nav-item" href="../01_live_fleet_radar/index.html" data-tooltip="Live Fleet Radar" style="--item-accent-color:#22d3ee;"><span class="item-icon-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span><span class="item-body"><span class="item-title">Live Fleet Radar</span><span class="item-meta">Where is every ship now?</span></span></a>
+        <a class="sidebar-nav-item" href="../02_gap_cone/index.html" data-tooltip="3-Tier Gap Cone" style="--item-accent-color:#f5b963;"><span class="item-icon-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19L4 6.5a11 11 0 0 1 16 0L12 19z"/><path d="M12 19L7.5 11.5a5.5 5.5 0 0 1 9 0L12 19z"/></svg></span><span class="item-body"><span class="item-title">3-Tier Gap Cone</span><span class="item-meta">If silent, where is it?</span></span></a>
+        <div class="nav-group-label">Historical & Exposure</div>
+        <a class="sidebar-nav-item" href="../03_voyage_history/index.html" data-tooltip="Voyage History" style="--item-accent-color:#a78bfa;"><span class="item-icon-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.2 16.5C11 14 10 10 15.8 7.5"/></svg></span><span class="item-body"><span class="item-title">Voyage History</span><span class="item-meta">Audit completed legs & risk</span></span></a>
+        <a class="sidebar-nav-item active" href="./index.html" data-tooltip="Corridor Summary" style="--item-accent-color:#38bdf8;" aria-current="page"><span class="item-icon-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M4 12h13"/><path d="M14 9l3 3-3 3"/><path d="M4 7h9"/></svg></span><span class="item-body"><span class="item-title">Corridor Summary</span><span class="item-meta">Which lanes drive volume?</span></span></a>
+        <a class="sidebar-nav-item" href="../05_port_analytics/index.html" data-tooltip="Port Analytics" style="--item-accent-color:#4ade80;"><span class="item-icon-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v13"/><path d="M5 13a7 7 0 0 0 14 0"/><path d="M8 10h8"/></svg></span><span class="item-body"><span class="item-title">Port Analytics</span><span class="item-meta">Where is dwell & exposure?</span></span></a>
+        <div class="nav-group-label">Spatial & Compliance</div>
+        <a class="sidebar-nav-item" href="../06_spata_hotspots/index.html" data-tooltip="Density & Hotspots" style="--item-accent-color:#2dd4bf;"><span class="item-icon-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 19.5 7.5 19.5 16.5 12 21 4.5 16.5 4.5 7.5 12 3"/><polygon points="12 8 15.5 10 15.5 14 12 16 8.5 14 8.5 10 12 8"/></svg></span><span class="item-body"><span class="item-title">Density & Hotspots</span><span class="item-meta">Where do ships cluster?</span></span></a>
+        <a class="sidebar-nav-item" href="../07_anomalies_health/index.html" data-tooltip="Anomalies & Alerts" style="--item-accent-color:#f87171;"><span class="item-icon-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.8" fill="currentColor" stroke="none"/></svg></span><span class="item-body"><span class="item-title">Anomalies & Alerts</span><span class="item-meta">Which AIS alerts need review?</span></span></a>
+        <a class="sidebar-nav-item" href="../08_wpi_ports/index.html" data-tooltip="Ports & Anchorages" style="--item-accent-color:#fbbf24;"><span class="item-icon-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="item-body"><span class="item-title">Ports & Anchorages</span><span class="item-meta">Browse global & small sites</span></span></a>
+      </nav>
+      <footer class="side-foot">
+        <details class="tools-disclosure">
+          <summary><span>Workspace Tools</span><span class="chev-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="tools-body">
+            <button type="button" class="foot-btn" id="openPiBtn"><span>PI Planning</span><span class="pill pill-info">4 Epics</span></button>
+            <a class="foot-link" href="../../route.html" target="_blank" rel="noopener"><span>Route Studio</span><span style="display:inline-flex;align-items:center;gap:4px;color:var(--text-muted);">Test <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+          </div>
+        </details>
+      </footer>
+    </aside>
+
+    <div class="main-col">
+      <header class="top-toolbar" aria-label="Corridor Summary header controls">
+        <div class="tb-left">
+          <h1 class="view-heading">Corridor Summary</h1>
+          <span id="backCrumbSlot"></span>
+          <div class="ab-switch" role="tablist" aria-label="A/B test: map versus no-map view"><button type="button" class="tb-btn active" role="tab" aria-selected="true" aria-controls="mapCanvas" data-ab="map" id="btnAbMap">A · Map</button><button type="button" class="tb-btn" role="tab" aria-selected="false" aria-controls="abStage" data-ab="nomap" id="btnAbNoMap">B · O-D Matrix (No Map)</button></div>
+          <span class="tb-divider map-only-ctrl" aria-hidden="true"></span>
+          <button type="button" class="tb-btn active map-only-ctrl" id="btnSepLanes" aria-pressed="true" title="Offset opposing and overlapping lanes laterally">Separate Lanes</button>
+          <button type="button" class="tb-btn map-only-ctrl" id="btnPairOnly" aria-pressed="false" title="Show only the selected corridor pair (A↔B)">Focus Pair</button>
+        </div>
+        <div class="tb-right">
+          <button type="button" class="tb-btn map-only-ctrl" id="btnBathy" aria-pressed="false" title="Toggle 200m / 1,000m / 2,000m depth contours">Depths</button>
+          <button type="button" class="tb-btn map-only-ctrl" id="btnLanes" aria-pressed="false" title="Toggle shipping fairways">Lanes</button>
+          <button type="button" class="tb-btn active map-only-ctrl" id="btnPorts" aria-pressed="true" title="Toggle reference port labels">Ports</button>
+          
+          <span class="tb-divider map-only-ctrl" aria-hidden="true"></span>
+          <button type="button" class="tb-btn" id="btnTheme" aria-pressed="false" title="Switch Dark ECDIS / Daylight Chart">Daylight</button>
+          <button type="button" class="tb-btn map-only-ctrl" id="btnFit" title="Fit view (F)">Fit</button>
+          <button type="button" class="tb-btn icon-only map-only-ctrl" id="btnZoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+          <button type="button" class="tb-btn icon-only map-only-ctrl" id="btnZoomOut" aria-label="Zoom out" title="Zoom out (-)">−</button>
+          <button type="button" class="tb-btn active" id="btnInspector" aria-expanded="true" aria-controls="inspectorDrawer" title="Show or hide Inspector (I)">Inspector</button>
+          <button type="button" class="tb-btn icon-only" id="btnHelp" aria-label="Guide, glossary and shortcuts" title="Guide &amp; shortcuts (?)">?</button>
+        </div>
+      </header>
+
+      <main class="map-stage" id="mapStage">
+        <canvas id="mapCanvas" role="tabpanel" aria-labelledby="btnAbMap" aria-label="Corridor Summary interactive chart"></canvas>
+        <section class="ab-stage" id="abStage" role="tabpanel" aria-labelledby="btnAbNoMap"></section>
+        <div class="map-toast" id="mapToast" role="status" aria-live="polite"></div>
+        <div class="hex-tooltip" id="hexTooltip"></div>
+        <div class="legend-pill" id="legendPill"></div>
+        
+        <aside class="context-drawer" id="inspectorDrawer" aria-label="Corridor Summary inspector">
+          <div class="drawer-head">
+            <div style="min-width:0;">
+              <h2 class="d-title" id="drawerTitle">Corridor Summary</h2>
+              <p class="d-sub" id="drawerSub">Which lanes drive volume?</p>
+            </div>
+            <button type="button" class="icon-close" id="closeDrawerBtn" aria-label="Hide inspector">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="drawer-body" id="drawerBody"><section class="sec">
+              <div class="metric-grid">
+                <div class="metric"><div class="metric-v" id="kCnt">--</div><div class="metric-l">Voyages on lane</div></div>
+                <div class="metric"><div class="metric-v" id="kSpd">--</div><div class="metric-l">Average speed</div></div>
+                <div class="metric"><div class="metric-v" id="kDist">--</div><div class="metric-l">Avg distance</div></div>
+                <div class="metric"><div class="metric-v" id="kDwell">--</div><div class="metric-l">Avg prior dwell</div></div>
+              </div>
+              <button type="button" class="cta-btn" id="btnJumpVoy">Inspect Voyage on This Lane</button>
+              <button type="button" class="cta-btn cta-secondary" id="btnExportCor">Export Lanes CSV</button>
+              <div class="meta-line muted" id="jumpNote" style="display:none;"></div>
+            </section>
+            <section class="sec">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <h3 class="sec-title" id="corListTitle">Active Lanes</h3>
+                <select class="drawer-select" id="sortSel" style="width:auto;" aria-label="Sort corridors">
+                  <option value="voyages">Volume</option>
+                  <option value="nm">Distance</option>
+                  <option value="sog">Speed</option>
+                  <option value="dwell">Dwell</option>
+                </select>
+              </div>
+              <div class="list-stack list-scroll" style="max-height:330px;" id="corList"></div>
+            </section></div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="app-dialog" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dlg-head">
+      <h2 id="helpTitle">Corridor Summary — Guide &amp; Glossary</h2>
+      <button type="button" class="icon-close" id="closeHelpBtn" aria-label="Close guide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="dlg-body">
+      <p class="dlg-prose">Compare active origin-to-destination shipping corridors across all completed voyages up to the current timestamp by voyage count, average speed, distance, and prior dwell.</p>
+      <section class="sec">
+        <h3 class="sec-title">Terms &amp; Metrics</h3>
+        <dl class="glossary-list" id="helpGlossary"></dl>
+      </section>
+      <section class="sec">
+        <h3 class="sec-title">Keyboard Shortcuts</h3>
+        <div class="meta-line" style="display:flex;flex-wrap:wrap;gap:10px 16px;"><span><span class="kbd">V</span> A/B Map vs No-Map</span><span><span class="kbd">F</span> Fit chart</span><span><span class="kbd">+/−</span> Zoom</span><span><span class="kbd">I</span> Inspector</span><span><span class="kbd">[</span> Compact rail</span><span><span class="kbd">?</span> Guide</span></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="app-dialog" id="piDialog" aria-labelledby="piTitle">
+    <div class="dlg-head">
+      <h2 id="piTitle">PI Planning Backlog — Epics, Features &amp; Stories</h2>
+      <button type="button" class="icon-close" id="closePiBtn" aria-label="Close backlog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="dlg-body">
+      <div class="pi-toolbar">
+        <span class="meta-line" id="piRollup">4 Epics · 13 Features · 41 Stories</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="chip-btn" id="piExpandAll">Expand All</button>
+          <button type="button" class="chip-btn" id="piCollapseAll">Collapse All</button>
+          <button type="button" class="chip-btn active" id="piExportCsv">Export Jira CSV</button>
+        </div>
+      </div>
+      <div id="piAccordion"></div>
+    </div>
+  </dialog>
+
+  <script src="../_shared_data/overlays.data.js"></script>
+  <script src="../_shared_data/corridors.data.js"></script>
+  <script src="../_shared_data/pi_gaps.data.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      
+      // ---- Standalone Runtime (zero cross-tab JS dependencies) ----
+      const STORE = window.__SIMSIM_DATA || {};
+      const OV = STORE.overlays;
+      const PI_GAPS = STORE.pi_gaps || [];
+      const TAB_ID = "corridors";
+      const AB_DEFAULT = "map";
+      const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const EARTH_RADIUS_NM = 3440.065;
+
+      function readPref(k, d) { try { const v = localStorage.getItem('simsim_' + k); return v === null ? d : v; } catch { return d; } }
+      function writePref(k, v) { try { localStorage.setItem('simsim_' + k, String(v)); } catch {} }
+      function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function lonToX(lon) { return (lon + 180) / 360; }
+      function latToY(lat) {
+        const s = Math.max(-0.9999, Math.min(0.9999, Math.sin(lat * Math.PI / 180)));
+        return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
+      }
+      function xToLon(x) { return x * 360 - 180; }
+      function yToLat(y) { const n = Math.PI - 2 * Math.PI * y; return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))); }
+      function haversineNm(a, b, c, d) {
+        const p1 = a * Math.PI / 180, p2 = c * Math.PI / 180;
+        const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(((d - b) * Math.PI / 180) / 2) ** 2;
+        return 2 * EARTH_RADIUS_NM * Math.asin(Math.min(1, Math.sqrt(Math.max(0, h))));
+      }
+      function haversineKm(a, b, c, d) { return haversineNm(a, b, c, d) * 1.852; }
+      function forwardBearingDeg(a, b, c, d) {
+        const p1 = a * Math.PI / 180, p2 = c * Math.PI / 180, dl = (d - b) * Math.PI / 180;
+        return (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) * 180 / Math.PI + 360) % 360;
+      }
+      function circDiff(a, b) { return ((a - b + 180) % 360 + 360) % 360 - 180; }
+      function bearingBin8(deg) { const n = Number(deg); return Number.isFinite(n) ? Math.floor(((((n % 360) + 360) % 360) + 22.5) / 45) % 8 : 0; }
+      const BIN_NAMES_8 = ['N','NE','E','SE','S','SW','W','NW'];
+      function destPoint(lat, lon, brDeg, distNm) {
+        const ang = distNm / EARTH_RADIUS_NM, br = brDeg * Math.PI / 180;
+        const l1 = lat * Math.PI / 180, o1 = lon * Math.PI / 180;
+        const sl2 = Math.max(-1, Math.min(1, Math.sin(l1) * Math.cos(ang) + Math.cos(l1) * Math.sin(ang) * Math.cos(br)));
+        const l2 = Math.asin(sl2);
+        return [l2 * 180 / Math.PI, (o1 + Math.atan2(Math.sin(br) * Math.sin(ang) * Math.cos(l1), Math.cos(ang) - Math.sin(l1) * Math.sin(l2))) * 180 / Math.PI];
+      }
+      function syncRange(inp) {
+        if (!inp) return;
+        inp.style.setProperty('--attr-min', inp.min || '0');
+        inp.style.setProperty('--attr-max', inp.max || '100');
+        inp.style.setProperty('--control-value', inp.value);
+      }
+      function downloadCsv(filename, headers, rows) {
+        const escCell = v => {
+          const s = String(v ?? '');
+          return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const csv = [headers.map(escCell).join(','), ...rows.map(r => r.map(escCell).join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+        announce('Exported ' + rows.length + ' rows to ' + filename);
+        toast('Exported ' + rows.length + ' rows to CSV');
+      }
+
+      // Sutherland-Hodgman clipper for minimal scoped historical coastlines & bathymetry
+      function clipEdge(ring, inside, ix) {
+        if (!ring.length) return [];
+        const out = []; let prev = ring[ring.length - 1], pIn = inside(prev);
+        for (let i = 0; i < ring.length; i++) {
+          const curr = ring[i], cIn = inside(curr);
+          if (cIn) { if (!pIn) out.push(ix(prev, curr)); out.push(curr); }
+          else if (pIn) out.push(ix(prev, curr));
+          prev = curr; pIn = cIn;
+        }
+        return out;
+      }
+      function clipRingToBbox(ring, bb) {
+        const ixLat = (a, b, lat) => [lat, a[1] + ((lat - a[0]) / ((b[0] - a[0]) || 1e-12)) * (b[1] - a[1])];
+        const ixLon = (a, b, lon) => [a[0] + ((lon - a[1]) / ((b[1] - a[1]) || 1e-12)) * (b[0] - a[0]), lon];
+        let pts = clipEdge(ring, p => p[1] >= bb.minLon, (a, b) => ixLon(a, b, bb.minLon));
+        pts = clipEdge(pts, p => p[1] <= bb.maxLon, (a, b) => ixLon(a, b, bb.maxLon));
+        pts = clipEdge(pts, p => p[0] >= bb.minLat, (a, b) => ixLat(a, b, bb.minLat));
+        pts = clipEdge(pts, p => p[0] <= bb.maxLat, (a, b) => ixLat(a, b, bb.maxLat));
+        return pts.length >= 3 ? pts : null;
+      }
+
+      function toMercBoxed(r) {
+        const a = new Float32Array(r.length * 2);
+        let mnX = Infinity, mnY = Infinity, mxX = -Infinity, mxY = -Infinity;
+        for (let i = 0; i < r.length; i++) {
+          const x = lonToX(r[i][1]), y = latToY(r[i][0]);
+          a[i * 2] = x; a[i * 2 + 1] = y;
+          if (x < mnX) mnX = x; if (x > mxX) mxX = x;
+          if (y < mnY) mnY = y; if (y > mxY) mxY = y;
+        }
+        return { xy: a, minX: mnX, minY: mnY, maxX: mxX, maxY: mxY };
+      }
+      function buildClipFreeCoastSegs(rings, bb) {
+        if (!bb || bb.length !== 4) return rings.map(toMercBoxed);
+        const [minLon, minLat, maxLon, maxLat] = bb;
+        const EPS = 0.009;
+        const onSameWall = (a, b) =>
+          (Math.abs(a[1] - minLon) < EPS && Math.abs(b[1] - minLon) < EPS) ||
+          (Math.abs(a[1] - maxLon) < EPS && Math.abs(b[1] - maxLon) < EPS) ||
+          (Math.abs(a[0] - minLat) < EPS && Math.abs(b[0] - minLat) < EPS) ||
+          (Math.abs(a[0] - maxLat) < EPS && Math.abs(b[0] - maxLat) < EPS);
+        const segs = [];
+        for (const r of rings) {
+          if (r.length < 2) continue;
+          let cur = [];
+          for (let i = 0; i < r.length; i++) {
+            const a = r[i], b = r[(i + 1) % r.length];
+            if (onSameWall(a, b)) {
+              if (cur.length >= 2) { segs.push(toMercBoxed(cur)); }
+              cur = [];
+            } else {
+              if (!cur.length) cur.push(a);
+              cur.push(b);
+            }
+          }
+          if (cur.length >= 2) segs.push(toMercBoxed(cur));
+        }
+        return segs;
+      }
+
+      // Global chrome state persisted via localStorage across standalone tabs
+      const core = {
+        theme: readPref('theme', 'dark'),
+        viewMode: (function() {
+          const q = new URLSearchParams(location.search);
+          const v = (q.get('variant') || q.get('view') || '').toLowerCase();
+          if (v === 'a' || v === 'map') return 'map';
+          if (v === 'b' || v === 'nomap' || v === 'chord') return 'nomap';
+          const saved = readPref('ab_' + TAB_ID, AB_DEFAULT);
+          return (saved === 'map' || saved === 'nomap') ? saved : AB_DEFAULT;
+        })(),
+        railCollapsed: readPref('rail', '0') === '1',
+        showBathy: readPref('bathy', '0') === '1',
+        showLanes: readPref('lanes', '0') === '1',
+        showPorts: readPref('ports', '1') === '1',
+        showTrails: readPref('trails', '1') === '1',
+        drawerOpen: true,
+        camX: 0, camY: 0, camScale: 10000, animId: 0,
+        dragging: false, dragMoved: false, dragX: 0, dragY: 0,
+        minScale: 260, maxScale: 220000,
+      };
+
+      const canvas = document.getElementById('mapCanvas');
+      const ctx = canvas.getContext('2d');
+      const stage = document.getElementById('mapStage');
+      const drawerEl = document.getElementById('inspectorDrawer');
+      const tooltipEl = document.getElementById('hexTooltip');
+      const toastEl = document.getElementById('mapToast');
+      const legendEl = document.getElementById('legendPill');
+      const srEl = document.getElementById('srStatus');
+      let viewW = 900, viewH = 600, dpr = 1;
+
+      function drawerOcc() {
+        if (!core.drawerOpen || !drawerEl) return 0;
+        return Math.min(viewW * 0.48, drawerEl.offsetWidth + 24);
+      }
+      function syncDrawerOcc() {
+        document.documentElement.style.setProperty('--drawer-occ', drawerOcc() + 'px');
+      }
+      function cssVar(n) { return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+      function projX(ux) { return (ux - core.camX) * core.camScale + viewW * 0.5; }
+      function projY(uy) { return (uy - core.camY) * core.camScale + viewH * 0.5; }
+      function screenToLatLon(sx, sy) { return [yToLat((sy - viewH * 0.5) / core.camScale + core.camY), xToLon((sx - viewW * 0.5) / core.camScale + core.camX)]; }
+      function announce(msg) { if (srEl) srEl.textContent = msg; }
+      let toastTimer = 0;
+      function toast(msg) {
+        toastEl.textContent = msg; toastEl.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      // Drawer-aware camera math: ALWAYS centers targets in unobstructed map viewport!
+      function bottomOcc() {
+        if (TAB_ID === 'radar') {
+          const pb = document.querySelector('.playback-bar');
+          return pb ? Math.max(68, pb.offsetHeight + 20) : 68;
+        }
+        if (TAB_ID === 'voyage') {
+          const p = document.getElementById('voyStreamPanel');
+          return p ? Math.max(48, p.offsetHeight + 16) : 28;
+        }
+        return 28;
+      }
+      function syncBottomBarOffsets() {
+        if (TAB_ID === 'radar') {
+          const pb = document.querySelector('.playback-bar');
+          if (pb) {
+            const h = pb.offsetHeight + 20;
+            document.documentElement.style.setProperty('--pb-occ', h + 'px');
+            if (drawerEl) drawerEl.style.bottom = h + 'px';
+            if (legendEl) legendEl.style.bottom = (h + 4) + 'px';
+          }
+        }
+        if (TAB_ID === 'voyage') {
+          const p = document.getElementById('voyStreamPanel');
+          if (p) {
+            const h = p.offsetHeight + 20;
+            document.documentElement.style.setProperty('--voy-stream-h', h + 'px');
+            if (legendEl) legendEl.style.bottom = h + 'px';
+          }
+        }
+      }
+      function setViewMode(mode, persist = true) {
+        core.viewMode = mode === 'nomap' ? 'nomap' : 'map';
+        if (persist) writePref('ab_' + TAB_ID, core.viewMode);
+        tooltipEl.style.display = 'none';
+        applyChrome();
+        if (typeof updateLegend === 'function') updateLegend();
+        if (core.viewMode === 'nomap') {
+          if (typeof renderNoMap === 'function') renderNoMap();
+        } else {
+          resize(false);
+        }
+      }
+      function cameraForBounds(minLat, maxLat, minLon, maxLon, pad = 0.10) {
+        const x0 = lonToX(minLon), x1 = lonToX(maxLon), y0 = latToY(maxLat), y1 = latToY(minLat);
+        const occ = drawerOcc(), bOcc = bottomOcc();
+        const effW = Math.max(260, viewW - occ);
+        const effH = Math.max(180, viewH - bOcc);
+        const scale = Math.max(core.minScale, Math.min(core.maxScale, Math.min((effW * (1 - pad * 2)) / Math.max(1e-6, x1 - x0), (effH * (1 - pad * 2)) / Math.max(1e-6, y1 - y0))));
+        const cxOffsetPx = occ * 0.5;
+        const cyOffsetPx = bOcc > 30 ? (bOcc - 12) * 0.5 : 0;
+        return { x: (x0 + x1) * 0.5 + cxOffsetPx / scale, y: (y0 + y1) * 0.5 + cyOffsetPx / scale, scale };
+      }
+      function cameraForPoint(lat, lon, targetScale) {
+        const occ = drawerOcc(), bOcc = bottomOcc();
+        const s = Math.max(core.minScale, Math.min(core.maxScale, targetScale));
+        return { x: lonToX(lon) + (occ * 0.5) / s, y: latToY(lat) + (bOcc > 30 ? (bOcc - 12) * 0.5 : 0) / s, scale: s };
+      }
+      function animateTo(tx, ty, ts, instant = false) {
+        if (core.animId) cancelAnimationFrame(core.animId);
+        if (instant || REDUCED_MOTION) { core.camX = tx; core.camY = ty; core.camScale = ts; renderAll(); return; }
+        const sx = core.camX, sy = core.camY, ss = core.camScale, t0 = performance.now();
+        function tick(now) {
+          const u = Math.min(1, (now - t0) / 360), e = 1 - Math.pow(1 - u, 3);
+          core.camX = sx + (tx - sx) * e; core.camY = sy + (ty - sy) * e; core.camScale = ss + (ts - ss) * e;
+          renderAll(); if (u < 1) core.animId = requestAnimationFrame(tick); else core.animId = 0;
+        }
+        core.animId = requestAnimationFrame(tick);
+      }
+
+      // SVG Icon helpers (zero raw Unicode arrows/symbols!)
+      const SVG_CLOSE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      const SVG_CHEV = '<span class="chev-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>';
+      const SVG_BACK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>';
+
+      // Lightweight screen-space label collision guard with surface-colored halo for AA+ legibility
+      function createLabelPlacer() {
+        const boxes = [];
+        const halo = cssVar('--map-halo');
+        return function placeLabel(text, x, y, color, font, align = 'left') {
+          ctx.font = font;
+          const w = ctx.measureText(text).width + 6, h = 15;
+          const left = align === 'center' ? x - w * 0.5 : x;
+          const top = y - 12;
+          if (left < 6 || left + w > viewW - drawerOcc() - 6 || top < 6 || top + h > viewH - bottomOcc() - 4) return false;
+          for (let i = 0; i < boxes.length; i++) {
+            const b = boxes[i];
+            if (!(left + w < b[0] || left > b[2] || top + h < b[1] || top > b[3])) return false;
+          }
+          boxes.push([left, top, left + w, top + h]);
+          ctx.textAlign = align;
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = halo;
+          ctx.strokeText(text, x, y);
+          ctx.fillStyle = color;
+          ctx.fillText(text, x, y);
+          ctx.textAlign = 'left';
+          return true;
+        };
+      }
+
+      // Pre-projected base geography with Mercator bboxes for O(1) viewport frustum culling
+      const globalLandXY = (OV && OV.global_land ? OV.global_land : []).map(toMercBoxed);
+      const landXY = (OV && OV.land_rings ? OV.land_rings : []).map(toMercBoxed);
+      const landCoastSegs = OV && OV.land_rings ? buildClipFreeCoastSegs(OV.land_rings, OV.land_bbox) : [];
+      const bathy200XY = (OV && OV.bathy_200 ? OV.bathy_200 : []).map(toMercBoxed);
+      const bathy1kXY = (OV && OV.bathy_1000 ? OV.bathy_1000 : []).map(toMercBoxed);
+      const bathy2kXY = (OV && OV.bathy_2000 ? OV.bathy_2000 : []).map(toMercBoxed);
+      const lanesXY = (OV && OV.lanes ? OV.lanes : []).map(toMercBoxed);
+      const refPorts = (OV && OV.ports) || [];
+      window.__simsimPerf = { drawBaseMs: 0, lastRenderMs: 0, drawnRings: 0, culledRings: 0, totalVerts: 0, camScale: 0, frames: 0, hist: [], baseHist: [] };
+      function _pct(arr, p) {
+        if (!arr.length) return 0;
+        const s = arr.slice().sort((a, b) => a - b);
+        return s[Math.min(s.length - 1, Math.floor(p * (s.length - 1)))];
+      }
+      function finishRenderPerf(t0) {
+        const ms = +(performance.now() - t0).toFixed(2);
+        const pf = window.__simsimPerf;
+        pf.lastRenderMs = ms;
+        pf.hist.push(ms); if (pf.hist.length > 40) pf.hist.shift();
+        const p50 = _pct(pf.hist, 0.5), p95 = _pct(pf.hist, 0.95), mx = Math.max(...pf.hist);
+        const bp50 = _pct(pf.baseHist, 0.5), bp95 = _pct(pf.baseHist, 0.95);
+        const fpsEst = p95 > 0 ? Math.min(240, Math.round(1000 / Math.max(0.5, p95))) : 240;
+        canvas.setAttribute('data-perf', JSON.stringify({
+          f: pf.frames, n: pf.hist.length, scale: pf.camScale,
+          b50: bp50, b95: bp95, r50: p50, r95: p95, rmax: mx,
+          drawn: pf.drawnRings, culled: pf.culledRings, verts: pf.totalVerts, fps: fpsEst
+        }));
+      }
+
+      function setBrandAsOf(iso) {
+        const el = document.getElementById('brandSub');
+        if (el && iso) el.textContent = 'As of ' + String(iso).slice(0, 16).replace('T', ' ') + 'Z';
+      }
+      function syncPressed(sel, fn) {
+        document.querySelectorAll(sel).forEach((b, i) => {
+          const on = !!fn(b, i);
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+      }
+
+      function drawBaseMap(opts = {}) {
+        const t0 = performance.now();
+        const sea = cssVar('--map-sea'), land = cssVar('--map-land'), coast = cssVar('--map-coast');
+        const grid = cssVar('--map-grid'), tick = cssVar('--map-tick');
+        const isDay = core.theme === 'chart';
+
+        // Viewport Mercator bounds with generous margin for O(1) frustum culling
+        const halfW = (viewW * 0.52) / core.camScale;
+        const halfH = (viewH * 0.52) / core.camScale;
+        const vMinX = core.camX - halfW, vMaxX = core.camX + halfW;
+        const vMinY = core.camY - halfH, vMaxY = core.camY + halfH;
+        const inView = o => !(o.maxX < vMinX || o.minX > vMaxX || o.maxY < vMinY || o.minY > vMaxY);
+        let drawnRings = 0, culledRings = 0, drawnVerts = 0;
+
+        ctx.fillStyle = sea; ctx.fillRect(0, 0, viewW, viewH);
+
+        // 1. Global bathymetry tiers (O(1) frustum culled)
+        if (core.showBathy) {
+          const tiers = [
+            [bathy200XY, isDay ? 'rgba(14,116,144,0.12)' : 'rgba(56,189,248,0.09)'],
+            [bathy1kXY, isDay ? 'rgba(3,105,161,0.17)' : 'rgba(37,99,235,0.13)'],
+            [bathy2kXY, isDay ? 'rgba(12,74,110,0.24)' : 'rgba(30,58,138,0.20)'],
+          ];
+          for (const [arr, fill] of tiers) {
+            ctx.fillStyle = fill; ctx.beginPath();
+            for (const o of arr) {
+              if (o.xy.length < 6) continue;
+              if (!inView(o)) { culledRings++; continue; }
+              drawnRings++; drawnVerts += o.xy.length >> 1;
+              const a = o.xy;
+              ctx.moveTo(projX(a[0]), projY(a[1]));
+              for (let k = 2; k < a.length; k += 2) ctx.lineTo(projX(a[k]), projY(a[k + 1]));
+              ctx.closePath();
+            }
+            ctx.fill();
+          }
+        }
+
+        // 2. Adaptive degree graticule (labels avoid toolbar, sidebar, drawer & bottom bars)
+        const gStep = core.camScale < 1200 ? 30 : (core.camScale < 4000 ? 10 : (core.camScale < 9500 ? 5 : (core.camScale < 35000 ? 1 : 0.5)));
+        ctx.strokeStyle = grid; ctx.lineWidth = 1;
+        ctx.font = '600 12px ui-monospace, Consolas, monospace'; ctx.fillStyle = tick;
+        const minLon = Math.max(-180, Math.floor(xToLon(core.camX - viewW * 0.5 / core.camScale) / gStep) * gStep);
+        const maxLon = Math.min(180, Math.ceil(xToLon(core.camX + viewW * 0.5 / core.camScale) / gStep) * gStep);
+        const minLat = Math.max(-80, Math.floor(yToLat(core.camY + viewH * 0.5 / core.camScale) / gStep) * gStep);
+        const maxLat = Math.min(80, Math.ceil(yToLat(core.camY - viewH * 0.5 / core.camScale) / gStep) * gStep);
+        const bOcc = bottomOcc();
+        const lonTickY = TAB_ID === 'radar' ? viewH - 64 : (TAB_ID === 'voyage' ? viewH - bOcc - 6 : viewH - 6);
+        for (let lon = minLon; lon <= maxLon + 1e-6; lon += gStep) {
+          const sx = projX(lonToX(lon));
+          if (sx > 48 && sx < viewW - drawerOcc() - 40) {
+            ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, viewH); ctx.stroke();
+            if (TAB_ID !== 'radar') {
+              const lbl = lon === 0 ? '0°' : (lon > 0 ? lon + '°E' : Math.abs(lon) + '°W');
+              ctx.fillText(lbl, sx + 4, lonTickY);
+            }
+          }
+        }
+        for (let lat = minLat; lat <= maxLat + 1e-6; lat += gStep) {
+          const sy = projY(latToY(lat));
+          if (sy > 24 && sy < viewH - bOcc - 16) {
+            ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(viewW, sy); ctx.stroke();
+            const lbl = lat === 0 ? '0°' : (lat > 0 ? lat + '°N' : Math.abs(lat) + '°S');
+            ctx.fillText(lbl, 10, sy - 4);
+          }
+        }
+
+        // 3. Seamless Global Landmass + High-Res East Asia GSHHG (ZERO East Asian box stroke!)
+        ctx.fillStyle = land; ctx.strokeStyle = coast; ctx.lineWidth = isDay ? 1.15 : 0.9;
+        if (globalLandXY.length) {
+          ctx.beginPath();
+          for (const o of globalLandXY) {
+            if (o.xy.length < 6) continue;
+            if (!inView(o)) { culledRings++; continue; }
+            drawnRings++; drawnVerts += o.xy.length >> 1;
+            const a = o.xy;
+            ctx.moveTo(projX(a[0]), projY(a[1]));
+            for (let k = 2; k < a.length; k += 2) ctx.lineTo(projX(a[k]), projY(a[k + 1]));
+            ctx.closePath();
+          }
+          ctx.fill(); ctx.stroke();
+        }
+        if (core.camScale >= 3200 && landXY.length) {
+          // Fill clipped high-res polygons cleanly (NO outer box stroke!)
+          ctx.beginPath();
+          for (const o of landXY) {
+            if (o.xy.length < 6) continue;
+            if (!inView(o)) { culledRings++; continue; }
+            drawnRings++; drawnVerts += o.xy.length >> 1;
+            const a = o.xy;
+            ctx.moveTo(projX(a[0]), projY(a[1]));
+            for (let k = 2; k < a.length; k += 2) ctx.lineTo(projX(a[k]), projY(a[k + 1]));
+            ctx.closePath();
+          }
+          ctx.fill();
+          // Stroke ONLY true coastline edges (artificial bbox clip walls excluded!)
+          ctx.beginPath();
+          for (const o of landCoastSegs) {
+            if (o.xy.length < 4) continue;
+            if (!inView(o)) { culledRings++; continue; }
+            const a = o.xy;
+            ctx.moveTo(projX(a[0]), projY(a[1]));
+            for (let k = 2; k < a.length; k += 2) ctx.lineTo(projX(a[k]), projY(a[k + 1]));
+          }
+          ctx.stroke();
+        }
+
+        // 4. Shipping Fairways (frustum culled)
+        if (core.showLanes) {
+          ctx.save();
+          ctx.strokeStyle = isDay ? 'rgba(15,41,66,0.34)' : 'rgba(245,185,99,0.34)';
+          ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (const o of lanesXY) {
+            if (o.xy.length < 4) continue;
+            if (!inView(o)) { culledRings++; continue; }
+            drawnRings++;
+            const a = o.xy;
+            ctx.moveTo(projX(a[0]), projY(a[1]));
+            for (let k = 2; k < a.length; k += 2) ctx.lineTo(projX(a[k]), projY(a[k + 1]));
+          }
+          ctx.stroke(); ctx.restore();
+        }
+
+        // 5. Reference Port Dots (label collision guarded)
+        if (core.showPorts && !opts.hideRefPorts) {
+          const place = opts.placeLabel || createLabelPlacer();
+          for (const pt of refPorts) {
+            const sx = projX(lonToX(pt.lon)), sy = projY(latToY(pt.lat));
+            if (sx < 8 || sx > viewW - drawerOcc() - 8 || sy < 8 || sy > viewH - bOcc - 8) continue;
+            ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = isDay ? 'rgba(15,41,66,0.58)' : 'rgba(203,213,225,0.58)'; ctx.fill();
+            place(pt.name, sx + 6, sy + 4, isDay ? '#0f2942' : '#cbd5e1', '600 12px ui-sans-serif, system-ui, sans-serif');
+          }
+        }
+
+        const pf = window.__simsimPerf;
+        pf.drawBaseMs = +(performance.now() - t0).toFixed(2);
+        pf.baseHist.push(pf.drawBaseMs); if (pf.baseHist.length > 40) pf.baseHist.shift();
+        pf.drawnRings = drawnRings;
+        pf.culledRings = culledRings;
+        pf.totalVerts = drawnVerts;
+        pf.camScale = Math.round(core.camScale);
+        pf.frames++;
+        canvas.setAttribute('data-perf-base', JSON.stringify({ f: pf.frames, scale: pf.camScale, baseMs: pf.drawBaseMs, drawn: drawnRings, culled: culledRings, verts: drawnVerts }));
+      }
+
+      // Wire shared theme, rail, inspector, overlays, modals & keyboard shortcuts
+      function applyChrome() {
+        document.body.dataset.theme = core.theme;
+        document.body.classList.add('is-' + TAB_ID);
+        document.body.classList.toggle('rail-collapsed', core.railCollapsed);
+        document.body.classList.toggle('ab-nomap', core.viewMode === 'nomap');
+        const am = document.getElementById('btnAbMap'), an = document.getElementById('btnAbNoMap');
+        if (am && an) {
+          const isMap = core.viewMode !== 'nomap';
+          am.classList.toggle('active', isMap); am.setAttribute('aria-selected', String(isMap));
+          an.classList.toggle('active', !isMap); an.setAttribute('aria-selected', String(!isMap));
+        }
+        const bt = document.getElementById('btnTheme');
+        if (bt) { bt.textContent = core.theme === 'dark' ? 'Daylight' : 'Dark Chart'; bt.setAttribute('aria-pressed', String(core.theme === 'chart')); }
+        const rt = document.getElementById('railToggleBtn');
+        if (rt) rt.setAttribute('aria-expanded', String(!core.railCollapsed));
+        const bi = document.getElementById('btnInspector');
+        if (bi) { bi.classList.toggle('active', core.drawerOpen); bi.setAttribute('aria-expanded', String(core.drawerOpen)); }
+        if (drawerEl) drawerEl.classList.toggle('hidden', !core.drawerOpen);
+        const bb = document.getElementById('btnBathy'); if (bb) { bb.classList.toggle('active', core.showBathy); bb.setAttribute('aria-pressed', String(core.showBathy)); }
+        const bl = document.getElementById('btnLanes'); if (bl) { bl.classList.toggle('active', core.showLanes); bl.setAttribute('aria-pressed', String(core.showLanes)); }
+        const bp = document.getElementById('btnPorts'); if (bp) { bp.classList.toggle('active', core.showPorts); bp.setAttribute('aria-pressed', String(core.showPorts)); }
+        const br = document.getElementById('btnTrails'); if (br) { br.classList.toggle('active', core.showTrails); br.setAttribute('aria-pressed', String(core.showTrails)); }
+        syncDrawerOcc();
+        syncBottomBarOffsets();
+      }
+      function initChrome() {
+        applyChrome();
+        document.getElementById('railToggleBtn').addEventListener('click', () => {
+          core.railCollapsed = !core.railCollapsed; writePref('rail', core.railCollapsed ? '1' : '0');
+          applyChrome();
+          const sb = document.querySelector('.sidebar');
+          const onEnd = () => { sb.removeEventListener('transitionend', onEnd); resize(false); };
+          sb.addEventListener('transitionend', onEnd);
+          setTimeout(() => resize(false), 260);
+        });
+        document.getElementById('btnInspector').addEventListener('click', () => {
+          core.drawerOpen = !core.drawerOpen; applyChrome();
+          if (core.viewMode === 'nomap' && typeof renderNoMap === 'function') renderNoMap();
+          else renderAll();
+        });
+        document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+          core.drawerOpen = false; applyChrome();
+          if (core.viewMode === 'nomap' && typeof renderNoMap === 'function') renderNoMap();
+          else renderAll();
+          toast('Inspector hidden — click Inspector or press I to reopen');
+        });
+        document.getElementById('btnTheme').addEventListener('click', () => {
+          core.theme = core.theme === 'dark' ? 'chart' : 'dark'; writePref('theme', core.theme);
+          applyChrome(); if (typeof patchUI === 'function') patchUI(); if (typeof updateLegend === 'function') updateLegend();
+          if (core.viewMode === 'nomap' && typeof renderNoMap === 'function') renderNoMap();
+          else renderAll();
+        });
+        const abBtns = Array.from(document.querySelectorAll('.ab-switch [data-ab]'));
+        abBtns.forEach((b, idx) => {
+          b.addEventListener('click', () => setViewMode(b.dataset.ab, true));
+          b.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              e.preventDefault();
+              const nxt = abBtns[(idx + (e.key === 'ArrowRight' ? 1 : abBtns.length - 1)) % abBtns.length];
+              nxt.focus(); setViewMode(nxt.dataset.ab, true);
+            }
+          });
+        });
+        const bb = document.getElementById('btnBathy'); if (bb) bb.addEventListener('click', () => {
+          core.showBathy = !core.showBathy; writePref('bathy', core.showBathy ? '1' : '0');
+          applyChrome(); if (typeof updateLegend === 'function') updateLegend(); renderAll();
+        });
+        const bl = document.getElementById('btnLanes'); if (bl) bl.addEventListener('click', () => {
+          core.showLanes = !core.showLanes; writePref('lanes', core.showLanes ? '1' : '0');
+          applyChrome(); renderAll();
+        });
+        const bp = document.getElementById('btnPorts'); if (bp) bp.addEventListener('click', () => {
+          core.showPorts = !core.showPorts; writePref('ports', core.showPorts ? '1' : '0');
+          applyChrome(); renderAll();
+        });
+        const br = document.getElementById('btnTrails'); if (br) br.addEventListener('click', () => {
+          core.showTrails = !core.showTrails; writePref('trails', core.showTrails ? '1' : '0');
+          applyChrome(); renderAll();
+        });
+        document.getElementById('btnFit').addEventListener('click', () => { if (typeof fitView === 'function') fitView(false); });
+        document.getElementById('btnZoomIn').addEventListener('click', () => animateTo(core.camX, core.camY, Math.min(core.maxScale, core.camScale * 1.45)));
+        document.getElementById('btnZoomOut').addEventListener('click', () => animateTo(core.camX, core.camY, Math.max(core.minScale, core.camScale / 1.45)));
+
+        // Help & Glossary modal (with backdrop click close)
+        const helpDlg = document.getElementById('helpDialog');
+        document.getElementById('helpGlossary').innerHTML = `<dt>Origin → Destination Lane</dt><dd>Directed pair of matched ports (or synthetic unmapped berths) aggregated across all completed fleet voyages up to the current timestamp.</dd><dt>Channel Track</dt><dd>Representative real AIS path for that corridor so lane lines follow navigable straits instead of crossing land.</dd><dt>Exact Sample Match</dt><dd>Jump-to-Voyage opens a real completed leg on the selected lane directly in Voyage History — never silently substituting a different route.</dd>`;
+        document.getElementById('btnHelp').addEventListener('click', () => helpDlg.showModal());
+        document.getElementById('closeHelpBtn').addEventListener('click', () => helpDlg.close());
+        helpDlg.addEventListener('click', e => { if (e.target === helpDlg) helpDlg.close(); });
+
+        // Expandable PI Planning modal (4 Epics -> 13 Features -> 41 Stories -> Jira CSV export!)
+        const piDlg = document.getElementById('piDialog');
+        const piContainer = document.getElementById('piAccordion');
+        let totalFeats = 0, totalStories = 0, totalPts = 0;
+        const flatCsvRows = [];
+        piContainer.innerHTML = PI_GAPS.map((ep, ei) => {
+          let eStories = 0, ePts = 0;
+          const featHtml = ep.features.map(ft => {
+            totalFeats++;
+            const fPts = ft.stories.reduce((a, s) => a + s[3], 0);
+            eStories += ft.stories.length; ePts += fPts;
+            totalStories += ft.stories.length; totalPts += fPts;
+            ft.stories.forEach(s => flatCsvRows.push([ep.title, ft.id, ft.title, s[0], s[1], s[2], s[3], s[4], s[5], s[6]]));
+            return `<details class="pi-feat">
+              <summary><span><strong>${esc(ft.id)}</strong> · ${esc(ft.title)}</span><span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${ft.pri==='P0'?'pill-hi':(ft.pri==='P1'?'pill-warn':'pill-info')}">${esc(ft.pri)}</span><span class="pill pill-muted">${ft.stories.length} stories · ${fPts} pts</span>${SVG_CHEV}</span></summary>
+              <div class="pi-feat-body">
+                <p class="dlg-prose" style="font-size:12px;">${esc(ft.gap)}</p>
+                <table class="pi-table">
+                  <thead><tr><th>Story</th><th>Title</th><th>Track</th><th>Pts</th><th>Pri</th><th>Acceptance Criteria</th><th>Dep.</th></tr></thead>
+                  <tbody>${ft.stories.map(s => `<tr>
+                    <td class="mono">${esc(s[0])}</td>
+                    <td><strong>${esc(s[1])}</strong></td>
+                    <td>${esc(s[2])}</td>
+                    <td class="tabular">${s[3]}</td>
+                    <td><span class="pill ${s[4]==='P0'?'pill-hi':(s[4]==='P1'?'pill-warn':'pill-info')}">${esc(s[4])}</span></td>
+                    <td class="muted">${esc(s[5])}</td>
+                    <td class="muted">${esc(s[6])}</td>
+                  </tr>`).join('')}</tbody>
+                </table>
+              </div>
+            </details>`;
+          }).join('');
+          return `<details class="pi-epic"${ei === 0 ? ' open' : ''}>
+            <summary><span>${esc(ep.title)}</span><span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill pill-muted">${ep.features.length} features · ${eStories} stories · ${ePts} pts</span>${SVG_CHEV}</span></summary>
+            <div class="pi-epic-body">${featHtml}</div>
+          </details>`;
+        }).join('');
+        document.getElementById('piRollup').textContent = `${PI_GAPS.length} Epics · ${totalFeats} Features · ${totalStories} Stories · ${totalPts} Story Points`;
+        document.getElementById('piExpandAll').addEventListener('click', () => piContainer.querySelectorAll('details').forEach(d => d.open = true));
+        document.getElementById('piCollapseAll').addEventListener('click', () => piContainer.querySelectorAll('details').forEach(d => d.open = false));
+        document.getElementById('piExportCsv').addEventListener('click', () => downloadCsv('pi_planning_backlog.csv', ['Epic','FeatureID','Feature','StoryID','Title','Track','Points','Priority','AcceptanceCriteria','Dependency'], flatCsvRows));
+        document.getElementById('openPiBtn').addEventListener('click', () => piDlg.showModal());
+        document.getElementById('closePiBtn').addEventListener('click', () => piDlg.close());
+        piDlg.addEventListener('click', e => { if (e.target === piDlg) piDlg.close(); });
+
+        // Canvas pan / zoom / mouseleave
+        canvas.addEventListener('mousedown', e => { core.dragging = true; core.dragMoved = false; core.dragX = e.clientX; core.dragY = e.clientY; });
+        canvas.addEventListener('mouseleave', () => { tooltipEl.style.display = 'none'; canvas.classList.remove('is-hovering'); if (typeof onCanvasLeave === 'function') onCanvasLeave(); });
+        window.addEventListener('mousemove', e => {
+          if (core.dragging) {
+            const dx = e.clientX - core.dragX, dy = e.clientY - core.dragY;
+            if (Math.abs(dx) + Math.abs(dy) > 3) core.dragMoved = true;
+            core.camX -= dx / core.camScale; core.camY -= dy / core.camScale;
+            core.dragX = e.clientX; core.dragY = e.clientY; renderAll(); return;
+          }
+          if (typeof onCanvasHover === 'function') {
+            const r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+            if (sx >= 0 && sy >= 0 && sx <= viewW && sy <= viewH) onCanvasHover(sx, sy);
+          }
+        });
+        window.addEventListener('mouseup', e => {
+          if (!core.dragging) return; core.dragging = false;
+          if (core.dragMoved) return;
+          const r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+          if (sx >= 0 && sy >= 0 && sx <= viewW && sy <= viewH && typeof onCanvasClick === 'function') onCanvasClick(sx, sy);
+        });
+        canvas.addEventListener('wheel', e => {
+          e.preventDefault();
+          const r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+          const bx = (sx - viewW * 0.5) / core.camScale + core.camX, by = (sy - viewH * 0.5) / core.camScale + core.camY;
+          core.camScale = Math.max(core.minScale, Math.min(core.maxScale, core.camScale * (e.deltaY < 0 ? 1.22 : 1 / 1.22)));
+          core.camX = bx - (sx - viewW * 0.5) / core.camScale; core.camY = by - (sy - viewH * 0.5) / core.camScale;
+          renderAll();
+        }, { passive: false });
+
+        // Keyboard Shortcuts
+        window.addEventListener('keydown', e => {
+          const tag = (e.target && e.target.tagName) || '';
+          const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+          if (e.key === 'Escape') {
+            if (helpDlg.open) { helpDlg.close(); return; }
+            if (piDlg.open) { piDlg.close(); return; }
+            if (typeof onEscape === 'function') onEscape();
+            return;
+          }
+          if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.key === 'f' || e.key === 'F') { e.preventDefault(); if (typeof fitView === 'function') fitView(false); }
+          else if (e.key === '+' || e.key === '=') animateTo(core.camX, core.camY, Math.min(core.maxScale, core.camScale * 1.4));
+          else if (e.key === '-') animateTo(core.camX, core.camY, Math.max(core.minScale, core.camScale / 1.4));
+          else if (e.key === '[') { core.railCollapsed = !core.railCollapsed; writePref('rail', core.railCollapsed ? '1' : '0'); applyChrome(); setTimeout(() => resize(false), 260); }
+          else if (e.key === 'i' || e.key === 'I') { core.drawerOpen = !core.drawerOpen; applyChrome(); if (core.viewMode === 'nomap' && typeof renderNoMap === 'function') renderNoMap(); else renderAll(); }
+          else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); setViewMode(core.viewMode === 'nomap' ? 'map' : 'nomap', true); toast(core.viewMode === 'nomap' ? 'Switched to Variant B (No Map)' : 'Switched to Variant A (Map)'); }
+          else if (e.key === '?') { e.preventDefault(); helpDlg.showModal(); }
+          else if (e.key === '/') {
+            const s = document.querySelector('input[type="search"]');
+            if (s) { e.preventDefault(); s.focus(); }
+          } else if (typeof onKeyDown === 'function') onKeyDown(e);
+        });
+
+        window.addEventListener('resize', () => resize(false));
+      }
+
+      let lastWasNarrow = false;
+      function resize(instantFit = false) {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = stage.getBoundingClientRect();
+        viewW = Math.max(320, Math.floor(r.width)); viewH = Math.max(240, Math.floor(r.height));
+        const isNarrow = window.innerWidth < 720;
+        if (isNarrow && !lastWasNarrow) {
+          core.drawerOpen = false;
+          applyChrome();
+        }
+        lastWasNarrow = isNarrow;
+        syncDrawerOcc();
+        syncBottomBarOffsets();
+        canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
+        canvas.style.width = viewW + 'px'; canvas.style.height = viewH + 'px';
+        if (core.viewMode === 'nomap') {
+          if (typeof renderNoMap === 'function') renderNoMap();
+        } else {
+          if (instantFit && typeof fitView === 'function') fitView(true);
+          else renderAll();
+        }
+      }
+      function showMissingDataError(label) {
+        toast('Dataset missing: ' + label + ' (keep _shared_data/ beside this tab folder)');
+        document.getElementById('drawerBody').innerHTML = `<div class="empty-state"><strong>Missing dataset: ${esc(label)}</strong><span>Ensure <code>../_shared_data/</code> sits next to this standalone folder and reload.</span></div>`;
+      }
+    
+      
+      const CDATA = STORE.corridors;
+      if (!CDATA) { initChrome(); resize(true); showMissingDataError('corridors.data.js'); return; }
+      setBrandAsOf(CDATA.as_of_utc);
+      const st = { key: CDATA.corridors[0]?.key || null, hoverKey: null, sortBy: 'voyages', separate: true, pairOnly: false };
+      document.getElementById('corListTitle').textContent = `Active Lanes (${CDATA.corridors.length})`;
+      document.getElementById('btnExportCor').textContent = `Export ${CDATA.corridors.length} Lanes CSV`;
+
+      // Canonical sorted port-pair key so A→B and B→A share a distinct hue family while fanning apart
+      const PAIR_PAL_DARK = ['#38bdf8','#f5b963','#a78bfa','#34d399','#fb7185','#2dd4bf','#f97316','#60a5fa','#facc15'];
+      const PAIR_PAL_DAY  = ['#0369a1','#b45309','#6d28d9','#047857','#be123c','#0f766e','#c2410c','#1d4ed8','#a16207'];
+      function pairKey(c) { return [c.origin_id, c.dest_id].sort().join('|'); }
+      const pairKeys = Array.from(new Set(CDATA.corridors.map(pairKey))).sort();
+      const pairSlotMap = new Map();
+      pairKeys.forEach((pk, idx) => pairSlotMap.set(pk, idx));
+      function laneColor(c) {
+        const pal = core.theme === 'chart' ? PAIR_PAL_DAY : PAIR_PAL_DARK;
+        return pal[pairSlotMap.get(pairKey(c)) % pal.length];
+      }
+      function fanSlot(c) {
+        const idx = pairSlotMap.get(pairKey(c)) || 0;
+        const mid = (pairKeys.length - 1) * 0.5;
+        return (idx - mid) * 0.45;
+      }
+      function maxVoy() { return Math.max(1, ...CDATA.corridors.map(c => c.voyage_count)); }
+      // Exaggerated power-curve volume width: 2.2 px (1 voyage) -> 16.2 px (max volume)
+      function laneWidth(c, mx) {
+        return 2.2 + Math.pow(c.voyage_count / mx, 0.72) * 14.0;
+      }
+      // Screen-space starboard TSS offset + multi-trunk fan separation (tapers smoothly to ports at ends)
+      function buildOffsetScreenPts(c, w, fSlot) {
+        const raw = c.pts.map(p => [projX(lonToX(p[1])), projY(latToY(p[0]))]);
+        if (!st.separate || raw.length < 2) return raw;
+        const n = raw.length;
+        const out = new Array(n);
+        for (let i = 0; i < n; i++) {
+          const pPrev = raw[Math.max(0, i - 1)];
+          const pNext = raw[Math.min(n - 1, i + 1)];
+          const dx = pNext[0] - pPrev[0], dy = pNext[1] - pPrev[1];
+          const len = Math.hypot(dx, dy) || 1;
+          // Starboard normal (+90 deg to forward motion vector in screen coords)
+          const nx = -dy / len, ny = dx / len;
+          const t = i / (n - 1);
+          const taper = Math.sin(Math.PI * t);
+          const off = (7.5 + w * 0.46 + fSlot * 5.2) * taper;
+          out[i] = [raw[i][0] + nx * off, raw[i][1] + ny * off];
+        }
+        return out;
+      }
+      function drawChevronAt(pts, frac, size, fillCol, casingCol) {
+        if (pts.length < 2) return;
+        const idx = Math.max(1, Math.min(pts.length - 1, Math.round(frac * (pts.length - 1))));
+        const p0 = pts[idx - 1], p1 = pts[idx];
+        const ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+        ctx.save(); ctx.translate(p1[0], p1[1]); ctx.rotate(ang);
+        ctx.beginPath(); ctx.moveTo(size * 1.1, 0); ctx.lineTo(-size * 0.75, -size * 0.72); ctx.lineTo(-size * 0.3, 0); ctx.lineTo(-size * 0.75, size * 0.72); ctx.closePath();
+        ctx.fillStyle = fillCol; ctx.strokeStyle = casingCol; ctx.lineWidth = 1.6; ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      function visibleCorridors() {
+        const sel = CDATA.corridors.find(c => c.key === st.key);
+        if (st.pairOnly && sel) {
+          const pk = pairKey(sel);
+          return CDATA.corridors.filter(c => pairKey(c) === pk);
+        }
+        return CDATA.corridors;
+      }
+      function sorted() {
+        const arr = CDATA.corridors.slice();
+        if (st.sortBy === 'nm') arr.sort((a,b) => b.avg_nm - a.avg_nm);
+        else if (st.sortBy === 'sog') arr.sort((a,b) => b.avg_sog - a.avg_sog);
+        else if (st.sortBy === 'dwell') arr.sort((a,b) => b.avg_dwell_h - a.avg_dwell_h);
+        else arr.sort((a,b) => b.voyage_count - a.voyage_count);
+        return arr;
+      }
+      function patchUI() {
+        const sel = CDATA.corridors.find(c => c.key === st.key) || CDATA.corridors[0];
+        if (sel) st.key = sel.key;
+        document.getElementById('drawerTitle').textContent = sel ? sel.label : 'Corridors';
+        document.getElementById('drawerSub').textContent = sel ? `${sel.unique_vessels} hull(s) · ${sel.total_nm.toLocaleString()} NM total` : '';
+        document.getElementById('kCnt').textContent = sel ? String(sel.voyage_count) : '--';
+        document.getElementById('kSpd').textContent = sel ? `${sel.avg_sog} kt` : '--';
+        document.getElementById('kDist').textContent = sel ? `${sel.avg_nm} NM` : '--';
+        document.getElementById('kDwell').textContent = sel ? `${sel.avg_dwell_h} h` : '--';
+        document.getElementById('btnSepLanes').classList.toggle('active', st.separate);
+        document.getElementById('btnSepLanes').setAttribute('aria-pressed', String(st.separate));
+        document.getElementById('btnPairOnly').classList.toggle('active', st.pairOnly);
+        document.getElementById('btnPairOnly').setAttribute('aria-pressed', String(st.pairOnly));
+
+        const matchKey = sel ? `${sel.origin_id}->${sel.dest_id}` : '';
+        const exact = CDATA.sampled_voyage_map && CDATA.sampled_voyage_map[matchKey];
+        const jBtn = document.getElementById('btnJumpVoy'), jNote = document.getElementById('jumpNote');
+        if (exact) {
+          jBtn.disabled = false;
+          jBtn.dataset.href = `../03_voyage_history/index.html?imo=${encodeURIComponent(exact.imo)}&gvid=${encodeURIComponent(exact.gvid)}&from=corridors`;
+          jBtn.textContent = `Inspect ${exact.voyage_id} on This Lane`;
+          if (sel && (sel.quarantined_pings || 0) > 0) {
+            jNote.style.display = 'block';
+            jNote.textContent = `Clean NM · ${sel.quarantined_pings.toLocaleString()} ghost/spoof pings quarantined from lane rollups.`;
+          } else {
+            jNote.style.display = 'none';
+          }
+        } else {
+          jBtn.disabled = true;
+          jBtn.dataset.href = '';
+          jBtn.textContent = 'No completed leg available';
+          jNote.style.display = 'block'; jNote.textContent = 'No completed leg matches this lane up to current time.';
+        }
+
+        const mx = maxVoy();
+        const listEl = document.getElementById('corList'); listEl.innerHTML = '';
+        sorted().forEach(c => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'row-btn' + (c.key === st.key ? ' active' : '');
+          b.dataset.key = c.key; b.setAttribute('aria-pressed', String(c.key === st.key));
+          const pct = Math.max(6, Math.round((c.voyage_count / mx) * 100));
+          const col = laneColor(c);
+          b.innerHTML = `<div class="cor-row-inner"><div class="cor-row-top"><span class="row-main"><span class="row-name"><i class="swatch" style="background:${col};margin-right:6px;"></i>${esc(c.origin)} → ${esc(c.dest)}</span><span class="row-sub">${c.avg_nm} NM avg · ${c.avg_sog} kt</span></span><span class="pill pill-ok">${c.voyage_count}</span></div><div class="cor-vol-track"><div class="cor-vol-fill" style="width:${pct}%;background:${col};"></div></div></div>`;
+          b.addEventListener('click', () => {
+            st.key = c.key; patchUI();
+            if (core.viewMode !== 'nomap' && c.pts.length >= 2) {
+              let mnLa = 90, mxLa = -90, mnLo = 180, mxLo = -180;
+              for (const [la, lo] of c.pts) { mnLa = Math.min(mnLa, la); mxLa = Math.max(mxLa, la); mnLo = Math.min(mnLo, lo); mxLo = Math.max(mxLo, lo); }
+              const cam = cameraForBounds(mnLa - 0.2, mxLa + 0.2, mnLo - 0.25, mxLo + 0.25, 0.12);
+              animateTo(cam.x, cam.y, cam.scale, false);
+            } else renderAll();
+          });
+          listEl.appendChild(b);
+        });
+        if (core.viewMode === 'nomap') renderNoMap();
+      }
+
+      // Variant B (No Map): Interactive Origin × Destination Heatmap Matrix + Ranked Volume Bars
+      let odMetric = 'voyages';
+      function renderNoMap() {
+        const el = document.getElementById('abStage'); if (!el) return;
+        const ports = Array.from(new Set(CDATA.corridors.flatMap(c => [c.origin, c.dest])));
+        const portTot = p => CDATA.corridors.reduce((a, c) => a + (c.origin === p || c.dest === p ? c.voyage_count : 0), 0);
+        ports.sort((a, b) => portTot(b) - portTot(a));
+        const byPair = new Map(CDATA.corridors.map(c => [c.origin + '|' + c.dest, c]));
+        const getV = c => odMetric === 'nm' ? c.total_nm : (odMetric === 'sog' ? c.avg_sog : c.voyage_count);
+        const mxV = Math.max(1, ...CDATA.corridors.map(getV));
+        const isDay = core.theme === 'chart';
+        const shortN = n => n.replace('Port of ', '').replace('Offshore Stop ', 'Off. ');
+        const hdr = ports.map(p => `<th style="text-align:center;">${esc(shortN(p))}</th>`).join('');
+        const bodyRows = ports.map(orig => {
+          const cells = ports.map(dest => {
+            const c = byPair.get(orig + '|' + dest);
+            if (!c) return `<td style="text-align:center;" class="muted">—</td>`;
+            const v = getV(c), r = Math.min(1, v / mxV), act = c.key === st.key;
+            // Opaque 4-step WCAG AA+ (>=5.4:1) color ramp across Dark & Daylight
+            const bg = isDay
+              ? (r > 0.72 ? '#0c4a6e' : (r > 0.42 ? '#0369a1' : (r > 0.18 ? '#bae6fd' : '#e0f2fe')))
+              : (r > 0.72 ? '#38bdf8' : (r > 0.42 ? '#0369a1' : (r > 0.18 ? '#1e3a5f' : '#17253d')));
+            const fg = isDay
+              ? (r > 0.42 ? '#ffffff' : '#0c4a6e')
+              : (r > 0.72 ? '#0a1220' : '#f1f5f9');
+            const txt = odMetric === 'nm' ? Math.round(v).toLocaleString() : (odMetric === 'sog' ? v.toFixed(1) : String(v));
+            return `<td style="padding:4px;"><button type="button" class="od-cell-btn${act?' active':''}" data-key="${esc(c.key)}" aria-pressed="${act}" style="background:${bg};color:${fg};" title="${esc(c.label)}: ${c.voyage_count} voy · ${c.total_nm.toLocaleString()} NM · ${c.avg_sog} kt">${txt}</button></td>`;
+          }).join('');
+          return `<tr><th style="white-space:nowrap;text-align:left;padding:6px 10px;background:var(--bg-toolbar);color:var(--text-primary);">${esc(shortN(orig))}</th>${cells}</tr>`;
+        }).join('');
+        const totVoy = CDATA.corridors.reduce((a, c) => a + c.voyage_count, 0);
+        const mxBar = Math.max(1, ...sorted().map(getV));
+        const rankHtml = sorted().map(c => {
+          const v = getV(c), pct = Math.max(4, Math.round((v / mxBar) * 100));
+          const txt = odMetric === 'nm' ? `${Math.round(v).toLocaleString()} NM` : (odMetric === 'sog' ? `${v.toFixed(1)} kt` : `${v} voy`);
+          return `<button type="button" class="rank-row${c.key===st.key?' active':''}" data-key="${esc(c.key)}" aria-pressed="${c.key===st.key}"><span class="rank-lbl">${esc(c.origin)} → ${esc(c.dest)}</span><div class="ab-bar-track"><div class="ab-bar-fill" style="width:${pct}%;background:${laneColor(c)};"></div></div><span class="rank-val">${txt}</span></button>`;
+        }).join('');
+        const nmNote = (odMetric === 'nm' && (CDATA.quarantined_pings || 0) > 0)
+          ? `<span class="pill pill-ok" title="Ghost and spoofed pings were quarantined before computing corridor nautical miles">Clean NM · ${CDATA.quarantined_pings.toLocaleString()} pings quarantined</span>`
+          : '';
+        el.innerHTML = `<div class="ab-subbar">
+            <div class="ab-sub-left"><span class="ab-summary-txt">Origin × Destination Matrix</span><span class="pill pill-info">${CDATA.corridors.length} Lanes · ${totVoy} Voyages</span>${nmNote}</div>
+            <div class="ab-sub-right" role="group" aria-label="Matrix metric">
+              <button type="button" class="chip-btn${odMetric==='voyages'?' active':''}" data-odm="voyages" aria-pressed="${odMetric==='voyages'}">Voyages</button>
+              <button type="button" class="chip-btn${odMetric==='nm'?' active':''}" data-odm="nm" aria-pressed="${odMetric==='nm'}">Total NM</button>
+              <button type="button" class="chip-btn${odMetric==='sog'?' active':''}" data-odm="sog" aria-pressed="${odMetric==='sog'}">Avg Speed</button>
+            </div>
+          </div>
+          <div class="ab-scroll">
+            <div class="ab-table-wrap"><table class="ab-table"><thead><tr><th>Origin \\ Dest</th>${hdr}</tr></thead><tbody>${bodyRows}</tbody></table></div>
+            <div class="ab-surface"><div class="ab-sec-head"><h3 class="ab-sec-title">Ranked Lane Comparison</h3><span class="muted" style="font-size:12px;">Click any cell or bar to inspect</span></div><div style="display:flex;flex-direction:column;gap:3px;padding-top:6px;">${rankHtml}</div></div>
+          </div>`;
+        el.querySelectorAll('[data-odm]').forEach(b => b.addEventListener('click', () => { odMetric = b.dataset.odm; renderNoMap(); }));
+        el.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => {
+          st.key = b.dataset.key; patchUI();
+          const rn = document.querySelector(`#corList .row-btn[data-key="${CSS.escape(st.key)}"]`);
+          if (rn) rn.scrollIntoView({ block: 'nearest' });
+        }));
+      }
+      function updateLegend() {
+        const isDay = core.theme === 'chart';
+        legendEl.innerHTML = [
+          `<span class="lg-item"><i class="lg-dot" style="background:var(--brand-primary);height:3px;width:14px;"></i>1–3 voy</span>`,
+          `<span class="lg-item"><i class="lg-dot" style="background:var(--brand-primary);height:7px;width:14px;"></i>10+ voy</span>`,
+          `<span class="lg-item"><i class="lg-dot" style="background:var(--brand-primary);height:12px;width:14px;"></i>25+ voy</span>`,
+          `<span class="lg-item"><i class="lg-dot" style="background:${isDay?'#15803d':'#22c55e'};border-radius:50%"></i>Origin</span>`,
+          `<span class="lg-item"><i class="lg-dot" style="background:${isDay?'#b91c1c':'#ef4444'};border-radius:50%"></i>Dest</span>`,
+        ].join('');
+        legendEl.classList.remove('hidden');
+      }
+      function fitView(instant = false) { const c = cameraForBounds(33.15, 35.65, 126.2, 135.8, 0.08); animateTo(c.x, c.y, c.scale, instant); }
+      function segDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
+        const t = len2 > 0 ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2)) : 0;
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+      function hitCorridor(sx, sy) {
+        const mx = maxVoy(), vis = visibleCorridors();
+        let best = null, bd = 12;
+        for (const c of vis) {
+          if (c.pts.length < 2) continue;
+          const w = laneWidth(c, mx);
+          const pts = buildOffsetScreenPts(c, w, fanSlot(c));
+          const tol = Math.max(10, w * 0.65);
+          for (let i = 1; i < pts.length; i++) {
+            const d = segDist(sx, sy, pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1]);
+            if (d < tol && d < bd) { bd = d; best = c; }
+          }
+        }
+        return best;
+      }
+      function renderAll() {
+        const _rt0 = performance.now();
+        ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const place = createLabelPlacer();
+        drawBaseMap({ placeLabel: place });
+        const mx = maxVoy(), sea = cssVar('--map-sea'), isDay = core.theme === 'chart';
+        const vis = visibleCorridors();
+        const focusActive = !!st.hoverKey || st.pairOnly;
+        // Draw heaviest unselected lanes FIRST so smaller lanes render cleanly on top
+        const unselected = vis.filter(c => c.key !== st.key && c.pts.length >= 2).sort((a, b) => b.voyage_count - a.voyage_count);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const c of unselected) {
+          const hov = c.key === st.hoverKey;
+          const w = laneWidth(c, mx);
+          const pts = buildOffsetScreenPts(c, w, fanSlot(c));
+          const col = laneColor(c);
+          ctx.globalAlpha = hov ? 0.98 : (focusActive ? 0.28 : 0.72);
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.strokeStyle = sea; ctx.lineWidth = w + 2.6; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.strokeStyle = hov ? cssVar('--brand-primary') : col; ctx.lineWidth = w; ctx.stroke();
+          drawChevronAt(pts, 0.35, Math.max(5, Math.min(10, w * 0.65)), hov ? cssVar('--brand-primary') : col, sea);
+          drawChevronAt(pts, 0.68, Math.max(5, Math.min(10, w * 0.65)), hov ? cssVar('--brand-primary') : col, sea);
+        }
+        ctx.globalAlpha = 1;
+        const sel = vis.find(c => c.key === st.key);
+        if (sel && sel.pts.length >= 2) {
+          const w = laneWidth(sel, mx);
+          const pts = buildOffsetScreenPts(sel, w, fanSlot(sel));
+          const col = laneColor(sel);
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.strokeStyle = sea; ctx.lineWidth = w + 4.4; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+          // Crisp highlight centerline on selected corridor
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.strokeStyle = cssVar('--canvas-ring'); ctx.lineWidth = Math.max(1.4, w * 0.14); ctx.stroke();
+          drawChevronAt(pts, 0.33, Math.max(7, Math.min(12, w * 0.72)), cssVar('--canvas-ring'), col);
+          drawChevronAt(pts, 0.66, Math.max(7, Math.min(12, w * 0.72)), cssVar('--canvas-ring'), col);
+          const mp = pts[Math.floor(pts.length / 2)];
+          place(`${sel.voyage_count} voy`, mp[0] + 10, mp[1] - 10, cssVar('--text-primary'), '700 12px ui-sans-serif, system-ui, sans-serif');
+          const op = pts[0], dp = pts[pts.length - 1];
+          ctx.beginPath(); ctx.arc(op[0], op[1], 7, 0, Math.PI * 2); ctx.fillStyle = isDay ? '#15803d' : '#22c55e'; ctx.strokeStyle = sea; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(dp[0], dp[1], 7, 0, Math.PI * 2); ctx.fillStyle = isDay ? '#b91c1c' : '#ef4444'; ctx.strokeStyle = sea; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+        finishRenderPerf(_rt0);
+      }
+      function onCanvasHover(sx, sy) {
+        const hit = hitCorridor(sx, sy);
+        canvas.classList.toggle('is-hovering', !!hit);
+        if (!hit) { tooltipEl.style.display = 'none'; if (st.hoverKey) { st.hoverKey = null; renderAll(); } return; }
+        tooltipEl.style.display = 'block';
+        tooltipEl.style.left = Math.max(8, Math.min(viewW - drawerOcc() - 224, sx + 14)) + 'px';
+        tooltipEl.style.top = Math.max(8, Math.min(viewH - 110, sy - 10)) + 'px';
+        tooltipEl.innerHTML = `<div style="font-weight:700;">${esc(hit.label)}</div><div class="muted">${hit.voyage_count} voyages · ${hit.avg_nm} NM avg · ${hit.avg_sog} kt</div>`;
+        if (st.hoverKey !== hit.key) { st.hoverKey = hit.key; renderAll(); }
+      }
+      function onCanvasClick(sx, sy) {
+        const hit = hitCorridor(sx, sy);
+        if (hit) {
+          st.key = hit.key; core.drawerOpen = true; applyChrome(); patchUI(); renderAll();
+          const rn = document.querySelector(`#corList .row-btn[data-key="${CSS.escape(hit.key)}"]`);
+          if (rn) rn.scrollIntoView({ block: 'nearest' });
+        }
+      }
+      function onCanvasLeave() { if (st.hoverKey) { st.hoverKey = null; renderAll(); } }
+      document.getElementById('btnSepLanes').addEventListener('click', () => { st.separate = !st.separate; patchUI(); renderAll(); });
+      document.getElementById('btnPairOnly').addEventListener('click', () => { st.pairOnly = !st.pairOnly; patchUI(); renderAll(); });
+      document.getElementById('btnJumpVoy').addEventListener('click', e => {
+        const href = e.currentTarget.dataset.href;
+        if (href) location.href = href;
+      });
+      document.getElementById('sortSel').addEventListener('change', e => { st.sortBy = e.target.value; patchUI(); });
+      document.getElementById('btnExportCor').addEventListener('click', () => {
+        downloadCsv('corridor_summary.csv', ['Origin','Destination','Voyages','UniqueHulls','TotalNM','AvgNM','AvgSpeed_kt','AvgPriorDwell_h'],
+          sorted().map(c => [c.origin, c.dest, c.voyage_count, c.unique_vessels, c.total_nm, c.avg_nm, c.avg_sog, c.avg_dwell_h]));
+      });
+      initChrome(); updateLegend(); patchUI(); resize(true);
+    
+    })();
+  </script>
+</body>
+</html>
