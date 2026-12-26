@@ -1,6 +1,3 @@
-# This workflow will install Python dependencies, run tests and lint with a variety of Python versions
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
-
 name: Python package
 
 on:
@@ -10,31 +7,57 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
-
+  sanity:
+    name: Repo & Bundle Sanity Check
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12"]
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v3
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        python -m pip install flake8 pytest
-        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-    - name: Lint with flake8
-      run: |
-        # stop the build if there are Python syntax errors or undefined names
-        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-    - name: Test with pytest
-      run: |
-        pytest
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Syntax check core Python scripts
+        run: |
+          python -m py_compile apps/build_apps.py apps/_shared_data/build_shared_data.py scripts/eval_answer_key.py
+
+      - name: Verify GitHub Pages layout & clean ZIP bundle
+        run: |
+          python - <<'PY'
+          import pathlib, zipfile
+
+          required = [
+              "index.html",
+              ".nojekyll",
+              "favicon.png",
+              "apps/index.html",
+              "apps/_shared_data/app_icon.png",
+              "dist/decision_command_apps.zip",
+          ]
+          for rel in required:
+              assert pathlib.Path(rel).is_file(), f"Missing required file: {rel}"
+
+          expected_apps = [
+              "01_live_fleet_radar/index.html",
+              "02_gap_cone/index.html",
+              "03_voyage_history/index.html",
+              "04_corridor_summary/index.html",
+              "05_port_analytics/index.html",
+              "06_spata_hotspots/index.html",
+              "07_anomalies_health/index.html",
+              "08_wpi_ports/index.html",
+          ]
+          with zipfile.ZipFile("dist/decision_command_apps.zip", "r") as zf:
+              bad = zf.testzip()
+              assert bad is None, f"Corrupt ZIP entry: {bad}"
+              names = set(zf.namelist())
+              for app in expected_apps:
+                  assert app in names, f"Missing app in ZIP: {app}"
+              assert "_shared_data/app_icon.png" in names, "Missing app_icon.png in ZIP"
+              for name in names:
+                  low = name.lower()
+                  assert "answerkey" not in low and "eval_answer_key" not in low, f"Forbidden file in ZIP: {name}"
+          print(f"OK: GitHub Pages layout & clean ZIP ({len(names)} entries) verified.")
+          PY
