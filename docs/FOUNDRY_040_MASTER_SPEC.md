@@ -19,7 +19,7 @@ TASK_1_UNIFIED_LEFT_SIDEBAR_SHELL (REPLACES WORKSHOP HORIZONTAL TABS):
 - Build single unified full-bleed Workshop Custom Widget `DecisionCommandShell` (register in `widgets/src/main.config.ts`, ALL param labels <=100ch, ZERO `react-router` imports).
 - Grounded solid left sidebar (flush left, height 100%, border-radius 0, width ~236px expanded / ~64px collapsed via `[` or hamburger button):
   - Surface: `#0e1626` (dark) / Daylight parchment surface (`#f3ecda` light); `border-right: 1px solid rgba(255,255,255,0.12)`.
-  - Header: `Decision Command` + `As of <UTC>` + hamburger rail toggle.
+  - Header: Brand app icon (`assets/decision_command_icon.png` master 1024×1024 / `apps/_shared_data/app_icon.png` 128×128 on light `#f8fafc` rounded badge so dark-navy globe + orange alert triangle pop on Dark ECDIS) + `Decision Command` + `As of <UTC>` + hamburger rail toggle.
   - Group 1 `Live & Prediction`:
     - `Live Fleet Radar` ("Where is every ship now?", accent `#22d3ee`)
     - `3-Tier Gap Cone` ("If silent, where is it?", accent `#f5b963`)

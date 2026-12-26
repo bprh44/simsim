@@ -340,6 +340,14 @@ SHARED_CSS = r"""
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       min-height: 60px;
     }
+    .brand-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-logo {
+      flex: 0 0 34px; width: 34px; height: 34px; border-radius: 9px;
+      padding: 2px; background: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+      object-fit: contain;
+    }
     .brand-wrap { min-width: 0; }
     .side-title {
       margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.02em;
@@ -350,6 +358,7 @@ SHARED_CSS = r"""
       margin: 2px 0 0; font-size: 12px; color: var(--text-muted);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    body.rail-collapsed .brand-row,
     body.rail-collapsed .brand-wrap { display: none; }
     .rail-toggle {
       flex: 0 0 30px; width: 30px; height: 30px; border-radius: 6px;
@@ -1924,6 +1933,7 @@ def wrap_page(tab: Dict, toolbar_extra: str, stage_extra: str, drawer_html: str,
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/png" href="../_shared_data/app_icon.png" />
   <title>{tab["title"]} — Maritime Radar</title>
   <style>{SHARED_CSS}</style>
 </head>
@@ -1934,9 +1944,12 @@ def wrap_page(tab: Dict, toolbar_extra: str, stage_extra: str, drawer_html: str,
   <div class="app-shell">
     <aside class="sidebar" aria-label="Maritime decision apps">
       <div class="side-head">
-        <div class="brand-wrap">
-          <div class="side-title">Decision Command</div>
-          <p class="side-sub" id="brandSub">Korea Strait &amp; East Asia</p>
+        <div class="brand-row">
+          <img class="brand-logo" src="../_shared_data/app_icon.png" alt="Decision Command icon" width="34" height="34" />
+          <div class="brand-wrap">
+            <div class="side-title">Decision Command</div>
+            <p class="side-sub" id="brandSub">Korea Strait &amp; East Asia</p>
+          </div>
         </div>
         <button type="button" class="rail-toggle" id="railToggleBtn" aria-expanded="true" aria-controls="sideNav" title="Toggle compact rail ([)" aria-label="Toggle compact sidebar rail">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -5524,6 +5537,7 @@ def main() -> None:
     launcher.write_text(
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>'
         '<meta http-equiv="refresh" content="0; url=./01_live_fleet_radar/index.html"/>'
+        '<link rel="icon" type="image/png" href="./_shared_data/app_icon.png"/>'
         '<title>Maritime Radar — Launching</title></head>'
         '<body style="background:#0a1220;color:#f1f5f9;font-family:system-ui,sans-serif;padding:40px;">'
         '<p>Opening <a href="./01_live_fleet_radar/index.html" style="color:#f5b963;">Live Fleet Radar</a>…</p>'
