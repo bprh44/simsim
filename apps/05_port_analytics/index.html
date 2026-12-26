@@ -887,6 +887,7 @@
         <div class="tb-right">
           <button type="button" class="tb-btn map-only-ctrl" id="btnBathy" aria-pressed="false" title="Toggle 200m / 1,000m / 2,000m depth contours">Depths</button>
           <button type="button" class="tb-btn map-only-ctrl" id="btnLanes" aria-pressed="false" title="Toggle shipping fairways">Lanes</button>
+          <button type="button" class="tb-btn map-only-ctrl" id="btnH3Grid" aria-pressed="false" title="Toggle adaptive H3 hex grid overlay (auto-enables on super-zoom up to Res 12)">H3 Grid</button>
           <button type="button" class="tb-btn active map-only-ctrl" id="btnPorts" aria-pressed="true" title="Toggle reference port labels">Ports</button>
           
           <span class="tb-divider map-only-ctrl" aria-hidden="true"></span>
@@ -1075,7 +1076,8 @@
       }
 
       function toMercBoxed(r) {
-        const a = new Float32Array(r.length * 2);
+        // Float64Array preserves sub-pixel precision up to H3 Res-12 super-zoom (camScale = 300M)
+        const a = new Float64Array(r.length * 2);
         let mnX = Infinity, mnY = Infinity, mxX = -Infinity, mxY = -Infinity;
         for (let i = 0; i < r.length; i++) {
           const x = lonToX(r[i][1]), y = latToY(r[i][0]);
@@ -1129,10 +1131,11 @@
         showLanes: readPref('lanes', '0') === '1',
         showPorts: readPref('ports', '1') === '1',
         showTrails: readPref('trails', '1') === '1',
+        showH3Grid: readPref('h3grid', '0') === '1',
         drawerOpen: true,
         camX: 0, camY: 0, camScale: 10000, animId: 0,
         dragging: false, dragMoved: false, dragX: 0, dragY: 0,
-        minScale: 260, maxScale: 220000,
+        minScale: 260, maxScale: 300000000,
       };
 
       const canvas = document.getElementById('mapCanvas');
@@ -1269,6 +1272,8 @@
       const globalLandXY = (OV && OV.global_land ? OV.global_land : []).map(toMercBoxed);
       const landXY = (OV && OV.land_rings ? OV.land_rings : []).map(toMercBoxed);
       const landCoastSegs = OV && OV.land_rings ? buildClipFreeCoastSegs(OV.land_rings, OV.land_bbox) : [];
+      const coreLandXY = (OV && OV.core_land_rings ? OV.core_land_rings : []).map(toMercBoxed);
+      const coreCoastSegs = OV && OV.core_land_rings ? buildClipFreeCoastSegs(OV.core_land_rings, OV.core_bbox) : [];
       const bathy200XY = (OV && OV.bathy_200 ? OV.bathy_200 : []).map(toMercBoxed);
       const bathy1kXY = (OV && OV.bathy_1000 ? OV.bathy_1000 : []).map(toMercBoxed);
       const bathy2kXY = (OV && OV.bathy_2000 ? OV.bathy_2000 : []).map(toMercBoxed);
@@ -1345,8 +1350,9 @@
           }
         }
 
-        // 2. Adaptive degree graticule (labels avoid toolbar, sidebar, drawer & bottom bars)
-        const gStep = core.camScale < 1200 ? 30 : (core.camScale < 4000 ? 10 : (core.camScale < 9500 ? 5 : (core.camScale < 35000 ? 1 : 0.5)));
+        // 2. Adaptive degree graticule down to sub-arcsecond super-zoom (labels avoid chrome)
+        const gStep = core.camScale < 1200 ? 30 : (core.camScale < 4000 ? 10 : (core.camScale < 9500 ? 5 : (core.camScale < 35000 ? 1 : (core.camScale < 140000 ? 0.5 : (core.camScale < 600000 ? 0.1 : (core.camScale < 2400000 ? 0.02 : (core.camScale < 10000000 ? 0.005 : (core.camScale < 40000000 ? 0.001 : 0.0002))))))));
+        const gDec = gStep < 0.002 ? 4 : (gStep < 0.02 ? 3 : (gStep < 0.2 ? 2 : (gStep < 1 ? 1 : 0)));
         ctx.strokeStyle = grid; ctx.lineWidth = 1;
         ctx.font = '600 12px ui-monospace, Consolas, monospace'; ctx.fillStyle = tick;
         const minLon = Math.max(-180, Math.floor(xToLon(core.camX - viewW * 0.5 / core.camScale) / gStep) * gStep);
@@ -1355,63 +1361,208 @@
         const maxLat = Math.min(80, Math.ceil(yToLat(core.camY - viewH * 0.5 / core.camScale) / gStep) * gStep);
         const bOcc = bottomOcc();
         const lonTickY = TAB_ID === 'radar' ? viewH - 64 : (TAB_ID === 'voyage' ? viewH - bOcc - 6 : viewH - 6);
-        for (let lon = minLon; lon <= maxLon + 1e-6; lon += gStep) {
+        for (let lon = minLon; lon <= maxLon + 1e-9; lon += gStep) {
           const sx = projX(lonToX(lon));
           if (sx > 48 && sx < viewW - drawerOcc() - 40) {
             ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, viewH); ctx.stroke();
             if (TAB_ID !== 'radar') {
-              const lbl = lon === 0 ? '0°' : (lon > 0 ? lon + '°E' : Math.abs(lon) + '°W');
+              const absL = Math.abs(lon) < 1e-9 ? 0 : Math.abs(lon);
+              const lbl = absL === 0 ? '0°' : (lon > 0 ? absL.toFixed(gDec) + '°E' : absL.toFixed(gDec) + '°W');
               ctx.fillText(lbl, sx + 4, lonTickY);
             }
           }
         }
-        for (let lat = minLat; lat <= maxLat + 1e-6; lat += gStep) {
+        for (let lat = minLat; lat <= maxLat + 1e-9; lat += gStep) {
           const sy = projY(latToY(lat));
           if (sy > 24 && sy < viewH - bOcc - 16) {
             ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(viewW, sy); ctx.stroke();
-            const lbl = lat === 0 ? '0°' : (lat > 0 ? lat + '°N' : Math.abs(lat) + '°S');
+            const absL = Math.abs(lat) < 1e-9 ? 0 : Math.abs(lat);
+            const lbl = absL === 0 ? '0°' : (lat > 0 ? absL.toFixed(gDec) + '°N' : absL.toFixed(gDec) + '°S');
             ctx.fillText(lbl, 10, sy - 4);
           }
         }
 
-        // 3. Seamless Global Landmass + High-Res East Asia GSHHG (ZERO East Asian box stroke!)
+        // 3. Strict Non-Overlapping 3-Tier Multi-Resolution Landmass — ZERO overlap, ZERO box seams!
+        //    Tier 1: Global NE 10m (tol 0.06°) | Tier 2: Wide EA GSHHG-h (0.005°) | Tier 3: Core Corridor GSHHG-f (0.0006°)
+        //    Strictly ONE resolution ever renders at any pixel; bbox walls never stroked.
         ctx.fillStyle = land; ctx.strokeStyle = coast; ctx.lineWidth = isDay ? 1.15 : 0.9;
-        if (globalLandXY.length) {
+        const drawFilledRings = (arr, countPerf) => {
           ctx.beginPath();
-          for (const o of globalLandXY) {
+          for (const o of arr) {
             if (o.xy.length < 6) continue;
-            if (!inView(o)) { culledRings++; continue; }
-            drawnRings++; drawnVerts += o.xy.length >> 1;
-            const a = o.xy;
-            ctx.moveTo(projX(a[0]), projY(a[1]));
-            for (let k = 2; k < a.length; k += 2) ctx.lineTo(projX(a[k]), projY(a[k + 1]));
-            ctx.closePath();
-          }
-          ctx.fill(); ctx.stroke();
-        }
-        if (core.camScale >= 3200 && landXY.length) {
-          // Fill clipped high-res polygons cleanly (NO outer box stroke!)
-          ctx.beginPath();
-          for (const o of landXY) {
-            if (o.xy.length < 6) continue;
-            if (!inView(o)) { culledRings++; continue; }
-            drawnRings++; drawnVerts += o.xy.length >> 1;
+            if (!inView(o)) { if (countPerf) culledRings++; continue; }
+            if (countPerf) { drawnRings++; drawnVerts += o.xy.length >> 1; }
             const a = o.xy;
             ctx.moveTo(projX(a[0]), projY(a[1]));
             for (let k = 2; k < a.length; k += 2) ctx.lineTo(projX(a[k]), projY(a[k + 1]));
             ctx.closePath();
           }
           ctx.fill();
-          // Stroke ONLY true coastline edges (artificial bbox clip walls excluded!)
+        };
+        const strokeClosedRings = (arr) => {
           ctx.beginPath();
-          for (const o of landCoastSegs) {
+          for (const o of arr) {
+            if (o.xy.length < 6) continue;
+            if (!inView(o)) continue;
+            const a = o.xy;
+            ctx.moveTo(projX(a[0]), projY(a[1]));
+            for (let k = 2; k < a.length; k += 2) ctx.lineTo(projX(a[k]), projY(a[k + 1]));
+            ctx.closePath();
+          }
+          ctx.stroke();
+        };
+        const strokeCoastSegs = (arr, countPerf) => {
+          ctx.beginPath();
+          for (const o of arr) {
             if (o.xy.length < 4) continue;
-            if (!inView(o)) { culledRings++; continue; }
+            if (!inView(o)) { if (countPerf) culledRings++; continue; }
             const a = o.xy;
             ctx.moveTo(projX(a[0]), projY(a[1]));
             for (let k = 2; k < a.length; k += 2) ctx.lineTo(projX(a[k]), projY(a[k + 1]));
           }
           ctx.stroke();
+        };
+        const bbRect = (b) => {
+          const x0 = Math.round(projX(lonToX(b[0]))), x1 = Math.round(projX(lonToX(b[2])));
+          const y0 = Math.round(projY(latToY(b[3]))), y1 = Math.round(projY(latToY(b[1])));
+          return [x0, y0, x1 - x0, y1 - y0];
+        };
+
+        const bb = OV && OV.land_bbox && OV.land_bbox.length === 4 ? OV.land_bbox : null;
+        const cb = OV && OV.core_bbox && OV.core_bbox.length === 4 ? OV.core_bbox : null;
+        const hasHiRes = core.camScale >= 3200 && landXY.length && bb !== null;
+        const hasCore = hasHiRes && core.camScale >= 22000 && coreLandXY.length && cb !== null;
+
+        if (hasHiRes) {
+          const [bx0, by0, bw, bh] = bbRect(bb);
+          // Tier 1 strictly OUTSIDE wide EA land_bbox (1px fill overlap under Tier 2 kills AA seam)
+          if (globalLandXY.length) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, viewW, viewH);
+            ctx.rect(bx0 + 1, by0 + 1, Math.max(0, bw - 2), Math.max(0, bh - 2));
+            ctx.clip('evenodd');
+            drawFilledRings(globalLandXY, true);
+            ctx.restore();
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, viewW, viewH);
+            ctx.rect(bx0, by0, bw, bh);
+            ctx.clip('evenodd');
+            strokeClosedRings(globalLandXY);
+            ctx.restore();
+          }
+
+          if (hasCore) {
+            const [cx0, cy0, cw, ch] = bbRect(cb);
+            // Tier 2 strictly INSIDE wide EA land_bbox AND OUTSIDE core_bbox (1px fill overlap under Tier 3)
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(bx0 - 1, by0 - 1, bw + 2, bh + 2);
+            ctx.clip();
+            ctx.beginPath();
+            ctx.rect(bx0 - 1, by0 - 1, bw + 2, bh + 2);
+            ctx.rect(cx0 + 1, cy0 + 1, Math.max(0, cw - 2), Math.max(0, ch - 2));
+            ctx.clip('evenodd');
+            drawFilledRings(landXY, true);
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(bx0 - 1, by0 - 1, bw + 2, bh + 2);
+            ctx.clip();
+            ctx.beginPath();
+            ctx.rect(bx0 - 1, by0 - 1, bw + 2, bh + 2);
+            ctx.rect(cx0, cy0, cw, ch);
+            ctx.clip('evenodd');
+            strokeCoastSegs(landCoastSegs, true);
+            ctx.restore();
+
+            // Tier 3 Full-Res GSHHG-f strictly INSIDE core_bbox (ZERO bbox border stroke!)
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(cx0 - 1, cy0 - 1, cw + 2, ch + 2);
+            ctx.clip();
+            drawFilledRings(coreLandXY, true);
+            strokeCoastSegs(coreCoastSegs, true);
+            ctx.restore();
+          } else {
+            // Tier 2 covers entire wide EA land_bbox cleanly (ZERO bbox border stroke!)
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(bx0 - 1, by0 - 1, bw + 2, bh + 2);
+            ctx.clip();
+            drawFilledRings(landXY, true);
+            strokeCoastSegs(landCoastSegs, true);
+            ctx.restore();
+          }
+        } else if (globalLandXY.length) {
+          drawFilledRings(globalLandXY, true);
+          strokeClosedRings(globalLandXY);
+        }
+
+        // 3b. Adaptive Geodesic H3 Hex Grid (toggleable OR auto-active on super-zoom up to Res 12 ~9.4m edge)
+        if (core.showH3Grid || core.camScale >= 1200000) {
+          const cLat = Math.max(-80, Math.min(80, yToLat(core.camY)));
+          const cosL = Math.max(0.15, Math.cos(cLat * Math.PI / 180));
+          const mPerWorld = 40075016.686 * cosL;
+          const h3Specs = [
+            [3, 59810], [4, 22606], [5, 8544], [6, 3229], [7, 1220],
+            [8, 461.35], [9, 174.38], [10, 65.91], [11, 24.91], [12, 9.415],
+          ];
+          let chosen = h3Specs[h3Specs.length - 1];
+          for (const sp of h3Specs) {
+            const pxE = (sp[1] / mPerWorld) * core.camScale;
+            chosen = sp;
+            if (pxE >= 18 && pxE <= 95) break;
+          }
+          const resNum = chosen[0], edgeM = chosen[1];
+          const pxR = (edgeM / mPerWorld) * core.camScale;
+          if (pxR >= 6) {
+            const uxR = pxR / core.camScale;
+            const colStep = uxR * 1.5;
+            const rowStep = uxR * Math.sqrt(3);
+            const effMinX = core.camX - (viewW * 0.52) / core.camScale;
+            const effMaxX = core.camX + (viewW * 0.52) / core.camScale;
+            const effMinY = core.camY - (viewH * 0.52) / core.camScale;
+            const effMaxY = core.camY + (viewH * 0.52) / core.camScale;
+            const c0 = Math.floor(effMinX / colStep) - 1, c1 = Math.ceil(effMaxX / colStep) + 1;
+            const r0 = Math.floor(effMinY / rowStep) - 1, r1 = Math.ceil(effMaxY / rowStep) + 1;
+            const maxHex = 550;
+            if ((c1 - c0 + 1) * (r1 - r0 + 1) <= maxHex) {
+              ctx.save();
+              ctx.strokeStyle = isDay ? 'rgba(15,41,66,0.22)' : 'rgba(56,189,248,0.22)';
+              ctx.lineWidth = resNum >= 11 ? 1.0 : 0.75;
+              ctx.beginPath();
+              for (let col = c0; col <= c1; col++) {
+                const cx = col * colStep;
+                const yOff = (col & 1) ? rowStep * 0.5 : 0;
+                for (let row = r0; row <= r1; row++) {
+                  const cy = row * rowStep + yOff;
+                  const sx = projX(cx), sy = projY(cy);
+                  if (sx < -pxR || sx > viewW - drawerOcc() + pxR || sy < -pxR || sy > viewH + pxR) continue;
+                  for (let k = 0; k < 6; k++) {
+                    const ang = (Math.PI / 3) * k;
+                    const vx = sx + Math.cos(ang) * pxR, vy = sy + Math.sin(ang) * pxR;
+                    if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+                  }
+                  ctx.closePath();
+                }
+              }
+              ctx.stroke();
+              const tag = 'H3 Res ' + resNum + ' · ' + (edgeM >= 1000 ? (edgeM / 1000).toFixed(2) + ' km' : (edgeM >= 100 ? Math.round(edgeM) + ' m' : edgeM.toFixed(1) + ' m')) + ' edge';
+              ctx.font = '600 11px ui-monospace, Consolas, monospace';
+              const tw = ctx.measureText(tag).width + 14;
+              ctx.fillStyle = isDay ? 'rgba(247,242,228,0.88)' : 'rgba(14,22,38,0.86)';
+              ctx.strokeStyle = isDay ? 'rgba(15,41,66,0.25)' : 'rgba(56,189,248,0.35)';
+              ctx.lineWidth = 1;
+              ctx.fillRect(12, 12, tw, 22);
+              ctx.strokeRect(12, 12, tw, 22);
+              ctx.fillStyle = isDay ? '#0f2942' : '#7dd3fc';
+              ctx.fillText(tag, 19, 27);
+              ctx.restore();
+            }
+          }
         }
 
         // 4. Shipping Fairways (frustum culled)
@@ -1477,6 +1628,7 @@
         const bl = document.getElementById('btnLanes'); if (bl) { bl.classList.toggle('active', core.showLanes); bl.setAttribute('aria-pressed', String(core.showLanes)); }
         const bp = document.getElementById('btnPorts'); if (bp) { bp.classList.toggle('active', core.showPorts); bp.setAttribute('aria-pressed', String(core.showPorts)); }
         const br = document.getElementById('btnTrails'); if (br) { br.classList.toggle('active', core.showTrails); br.setAttribute('aria-pressed', String(core.showTrails)); }
+        const bh = document.getElementById('btnH3Grid'); if (bh) { bh.classList.toggle('active', core.showH3Grid); bh.setAttribute('aria-pressed', String(core.showH3Grid)); }
         syncDrawerOcc();
         syncBottomBarOffsets();
       }
@@ -1532,6 +1684,10 @@
         });
         const br = document.getElementById('btnTrails'); if (br) br.addEventListener('click', () => {
           core.showTrails = !core.showTrails; writePref('trails', core.showTrails ? '1' : '0');
+          applyChrome(); renderAll();
+        });
+        const bh = document.getElementById('btnH3Grid'); if (bh) bh.addEventListener('click', () => {
+          core.showH3Grid = !core.showH3Grid; writePref('h3grid', core.showH3Grid ? '1' : '0');
           applyChrome(); renderAll();
         });
         document.getElementById('btnFit').addEventListener('click', () => { if (typeof fitView === 'function') fitView(false); });

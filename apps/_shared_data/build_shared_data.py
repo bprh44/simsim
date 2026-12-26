@@ -40,10 +40,14 @@ SIMSIM_DIR = Path(r"D:\Vibe\simsim")
 LAKE_DIR = SIMSIM_DIR / "data" / "lake"
 RAW_DIR = SIMSIM_DIR / "data" / "raw"
 GSHHG_H_PATH = SIMSIM_DIR / "vector_globe" / "gshhg_highres" / "gshhs_h_L1_global.geojson"
+GSHHG_F_EA_PATH = SIMSIM_DIR / "vector_globe" / "gshhg_highres" / "gshhs_f_L1_east_asia.geojson"
 OSM_ANCHORAGES_PATH = SIMSIM_DIR / "reference" / "east_asia_osm_ports_anchorages.json"
 
-# Wide regional coastline box covering Incheon/Gyeongin, Jeju, Busan, Tsushima, Kyushu, Seto, Osaka & Tokyo
-REGIONAL_COAST_BBOX = (118.0, 27.0, 145.5, 44.0)  # (min_lon, min_lat, max_lon, max_lat)
+# Tier 2 wide East Asia box covering Hong Kong, Taiwan, Bohai/Tianjin, Korea, all Japan, Okinawa & Sakhalin
+REGIONAL_COAST_BBOX = (105.0, 18.0, 148.0, 46.0)  # (min_lon, min_lat, max_lon, max_lat)
+
+# Tier 3 full-resolution GSHHG-f core operational corridor (Incheon/Seoul, Jeju, Yeosu, Busan, Tsushima, Hakata, Seto, Osaka)
+CORE_COAST_BBOX = (125.0, 32.5, 136.5, 38.2)  # (min_lon, min_lat, max_lon, max_lat)
 
 # Widened Gap Cone water grid covering Jeju & SOUTHERN STAR 7's western corridor -> Osaka Bay
 GAP_BBOX = (32.2, 36.2, 125.6, 136.2)  # (lat_min, lat_max, lon_min, lon_max)
@@ -67,11 +71,11 @@ def _sql_ts(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def _has_antimeridian_jump(ring: List[tuple]) -> bool:
+def _has_antimeridian_jump(ring: List[tuple], max_dlon: float = 100.0) -> bool:
     for i in range(1, len(ring)):
-        if abs(ring[i][0] - ring[i - 1][0]) > 180.0:
+        if abs(ring[i][0] - ring[i - 1][0]) > max_dlon:
             return True
-    return abs(ring[0][0] - ring[-1][0]) > 180.0
+    return abs(ring[0][0] - ring[-1][0]) > max_dlon
 
 
 def write_data_js(filename: str, key: str, payload: Any, out_dir: Path = OUT_DIR) -> int:
@@ -105,15 +109,15 @@ def load_global_land() -> List[List[List[float]]]:
         for poly in polys:
             if not poly or not poly[0]:
                 continue
-            raw_ring = [(float(pt[0]), float(pt[1])) for pt in poly[0]]
+            raw_ring = [(float(pt[0]), max(-85.0, min(85.0, float(pt[1])))) for pt in poly[0]]
             if len(raw_ring) < 4 or _has_antimeridian_jump(raw_ring):
                 continue
-            if bmr._ring_area_deg2(raw_ring) < 0.15:
+            if bmr._ring_area_deg2(raw_ring) < 0.08:
                 continue
-            simp = bmr._dp_simplify(raw_ring, 0.20)
-            if len(simp) >= 4:
-                rings.append([[round(pt[1], 2), round(pt[0], 2)] for pt in simp])
-    print(f"  Global NE land: {len(rings)} rings, {sum(len(r) for r in rings):,} verts")
+            simp = bmr._dp_simplify(raw_ring, 0.06)
+            if len(simp) >= 4 and not _has_antimeridian_jump(simp):
+                rings.append([[round(pt[1], 3), round(pt[0], 3)] for pt in simp])
+    print(f"  Global NE land (Tier 1): {len(rings)} rings, {sum(len(r) for r in rings):,} verts")
     return rings
 
 
@@ -135,13 +139,13 @@ def load_global_bathy_and_lanes() -> Dict[str, Any]:
             for poly in polys:
                 if not poly or not poly[0]:
                     continue
-                raw_ring = [(float(pt[0]), float(pt[1])) for pt in poly[0]]
+                raw_ring = [(float(pt[0]), max(-85.0, min(85.0, float(pt[1])))) for pt in poly[0]]
                 if len(raw_ring) < 4 or _has_antimeridian_jump(raw_ring):
                     continue
                 if bmr._ring_area_deg2(raw_ring) < min_area:
                     continue
                 simp = bmr._dp_simplify(raw_ring, tol)
-                if len(simp) >= 3:
+                if len(simp) >= 3 and not _has_antimeridian_jump(simp):
                     out.append([[round(pt[1], 2), round(pt[0], 2)] for pt in simp])
         print(f"  Global {filename}: {len(out)} rings, {sum(len(r) for r in out):,} verts")
         return out
@@ -181,8 +185,8 @@ def load_global_bathy_and_lanes() -> Dict[str, Any]:
     }
 
 
-def load_gshhg_coastlines() -> Tuple[List[List[List[float]]], List[List[Tuple[float, float]]]]:
-    """Single GSHHG parse returning wide regional render rings ([lat,lon]) and Gap Cone mask rings ((lon,lat))."""
+def load_gshhg_coastlines() -> Tuple[List[List[List[float]]], List[List[List[float]]], List[List[Tuple[float, float]]]]:
+    """Parse GSHHG-h (Tier 2 wide EA + Gap Cone land mask) and GSHHG-f (Tier 3 full-res core corridor)."""
     gj = json.loads(GSHHG_H_PATH.read_text(encoding="utf-8"))
     wide_rings: List[List[List[float]]] = []
     mask_rings: List[List[Tuple[float, float]]] = []
@@ -196,9 +200,9 @@ def load_gshhg_coastlines() -> Tuple[List[List[List[float]]], List[List[Tuple[fl
                 continue
             raw_ring = [(float(pt[0]), float(pt[1])) for pt in poly[0]]
             clipped_wide = bmr._clip_ring_lonlat(raw_ring, REGIONAL_COAST_BBOX)
-            if clipped_wide and bmr._ring_area_deg2(clipped_wide) >= 0.0012:
-                simp = bmr._dp_simplify(clipped_wide, 0.006)
-                if len(simp) >= 3:
+            if clipped_wide and bmr._ring_area_deg2(clipped_wide) >= 0.001:
+                simp = bmr._dp_simplify(clipped_wide, 0.005)
+                if len(simp) >= 3 and not _has_antimeridian_jump(simp):
                     wide_rings.append([[round(pt[1], 3), round(pt[0], 3)] for pt in simp])
             clipped_gap = bmr._clip_ring_lonlat(raw_ring, GAP_MASK_BBOX)
             if clipped_gap and bmr._ring_area_deg2(clipped_gap) >= 0.0005:
@@ -206,9 +210,29 @@ def load_gshhg_coastlines() -> Tuple[List[List[List[float]]], List[List[Tuple[fl
                 if len(simp_g) >= 3:
                     # LandMask expects (lon, lat) tuples!
                     mask_rings.append([(float(pt[0]), float(pt[1])) for pt in simp_g])
-    print(f"  Wide GSHHG regional coastlines: {len(wide_rings)} rings, {sum(len(r) for r in wide_rings):,} verts")
+
+    core_rings: List[List[List[float]]] = []
+    if GSHHG_F_EA_PATH.exists():
+        gj_f = json.loads(GSHHG_F_EA_PATH.read_text(encoding="utf-8"))
+        for feat in gj_f.get("features", []):
+            geom = feat.get("geometry") or {}
+            gtype = geom.get("type")
+            coords = geom.get("coordinates") or []
+            polys = [coords] if gtype == "Polygon" else (coords if gtype == "MultiPolygon" else [])
+            for poly in polys:
+                if not poly or not poly[0]:
+                    continue
+                raw_ring = [(float(pt[0]), float(pt[1])) for pt in poly[0]]
+                clipped_core = bmr._clip_ring_lonlat(raw_ring, CORE_COAST_BBOX)
+                if clipped_core and bmr._ring_area_deg2(clipped_core) >= 0.00004:
+                    simp_c = bmr._dp_simplify(clipped_core, 0.0006)
+                    if len(simp_c) >= 3 and not _has_antimeridian_jump(simp_c):
+                        core_rings.append([[round(pt[1], 4), round(pt[0], 4)] for pt in simp_c])
+
+    print(f"  Wide EA GSHHG-h coastlines (Tier 2): {len(wide_rings)} rings, {sum(len(r) for r in wide_rings):,} verts")
+    print(f"  Core Corridor GSHHG-f coastlines (Tier 3): {len(core_rings)} rings, {sum(len(r) for r in core_rings):,} verts")
     print(f"  Gap Cone GSHHG land mask rings: {len(mask_rings)} rings, {sum(len(r) for r in mask_rings):,} verts")
-    return wide_rings, mask_rings
+    return wide_rings, core_rings, mask_rings
 
 
 def build_fleet_as_of(con: duckdb.DuckDBPyConnection, p_kin: str, p_vessels: str, as_of_dt: datetime) -> Dict[str, Any]:
@@ -2269,12 +2293,14 @@ def main() -> None:
     # 2. Global land/bathymetry/lanes + wide high-res GSHHG East Asia coastlines + Gap Cone land mask
     ref_ports = bgc.load_reference_ports()
     global_land = load_global_land()
-    wide_rings, mask_rings = load_gshhg_coastlines()
+    wide_rings, core_rings, mask_rings = load_gshhg_coastlines()
     ov = load_global_bathy_and_lanes()
     overlays_payload = {
         "global_land": global_land,
         "land_rings": wide_rings,
         "land_bbox": list(REGIONAL_COAST_BBOX),
+        "core_land_rings": core_rings,
+        "core_bbox": list(CORE_COAST_BBOX),
         "bathy_200": ov["bathy_200"],
         "bathy_1000": ov["bathy_1000"],
         "bathy_2000": ov["bathy_2000"],

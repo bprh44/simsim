@@ -4,7 +4,7 @@ Living retrospective for replicating `d:\Vibe\simsim\apps\` (source of truth) in
 
 ## Context
 - **AI FDE session:** `4bd5dae2-8f73-41aa-a311-9b0d659fec32` (branch `feat/handoff-1226-standalone-tabs`)
-- **Workshop module:** `ri.workshop.main.module.a6d5681d-ba38-4d42-815d-a850cb5bef91` (currently widget `0.2.1`)
+- **Workshop module:** `ri.workshop.main.module.a6d5681d-ba38-4d42-815d-a850cb5bef91` (**`0.3.0` live**, commit `edeb4ae` on `feat/handoff-1226-standalone-tabs`; `pnpm test` passes: 285 app / 6 functions / 3 ontology, typecheck/lint/app+widget builds clean, repo-wide no-`react-router` & no-`<Router>` mount guards)
 - **SuperRepo:** `gitupload` (`ri.stemma.main.repository.0da388c9-58d4-4ae6-a3f3-90472beecf53`, `com.jinx.vessels`)
 - **Local source of truth snapshot:** `2026-12-26T15:21:46Z` (`26` days)
 
@@ -13,23 +13,43 @@ Living retrospective for replicating `d:\Vibe\simsim\apps\` (source of truth) in
 - **Direct AI FDE conversation for repo context:** Reading the AI FDE thread and `Vessels` Compass folder quickly reveals exact RIDs, branch name, widget version, and open caveats.
 - **Local Python inventory before browsing:** Summarizing `apps/01..08` and `_shared_data/*.data.js` locally costs zero browser tokens and yields exact parity targets (`as_of_utc`, row/vessel/port counts).
 - **Live Workshop View verification:** Checking the actual rendered Workshop iframe catches runtime crashes (`useLocation()` outside `<Router>`) that Foundry CI builds and static design reviews miss.
+- **Single-tab prompt + exact runtime error + explicit stop gate:** Giving AI FDE the exact Workshop error message, a 3-item scope for one tab, and "stop before tagging/updating Workshop" produced a clean fix (`808f4fe`), a static guard test banning `react-router` imports in Tab 1, and respected the human approval gate with minimal tokens.
+- **Leverage token asymmetry (orchestrator vs. AI FDE):** When the local orchestrator is low on context (~16%) while AI FDE still has ~750K/1M tokens and direct repo access (`docs/handoff/`), batch all remaining cross-tab parity fixes, guard tests, and `0.3.0` release into ONE structured master prompt to AI FDE, confirm it started, and avoid long browser polling loops.
+- **Terse agent-to-agent spec syntax:** Using `MODE:AGENT_SPEC|REPLY:TERSE_TABLE` structured specs between orchestrator and AI FDE cuts token spend on both sides sharply. Self-contained exact specs (palette, math, component names) also bypass Foundry's lack of automatable binary uploads in Code Viewer / VS Code iframes.
+- **Local Blind Forensic Red-Team + `eval_answer_key.py`:** Running an isolated `research` subagent against `full62_data` (strictly forbidden from reading `data/answerkey.txt` or `scripts/eval_answer_key.py`) proved `9/9` deceptive (`LAKE-001`–`LAKE-009`) + `2/2` benign decoys (`OPS-001`/`OPS-002`) + clean hygiene (`Busan->Shimonoseki` `118.3 NM`, `max_hex_avg_sog` `33.4 kt`, `0` hits for phantom `8730cec2`).
+- **Pixel-level local verification before Foundry sync (3-tier vector upgrade):** Full automated vector audit caught giant `0.25°–1.28°` NE 10m chords cutting across Busan–Yeosu (2), Incheon–Seoul (2), Seto–Osaka (10), Shimonoseki–Hakata (3), Shandong–Bohai (20), and Taiwan–HK (43 — outside old bbox!), plus 360° antimeridian wraps in `global_land` / `bathy_2000` and `Float32Array` precision limits. Upgraded to strict non-overlapping **3-tier** (`NE 0.06°` → `GSHHG-h 0.005°` `105..148°E, 18..46°N` → `GSHHG-f 0.0006°` `125..136.5°E, 32.5..38.2°N`) with `Float64Array`, integer-snapped `evenodd` clipping, zero antimeridian jumps, zero cross-wall diagonals, `0` segments `> 0.05°` across all 6 core spots, and `H3 Res 12 · 9.4 m edge` super-zoom (`overlays.data.js` = `2,136 KB`; `decision_command_apps.zip` = `2.71 MB`; cold single-frame `r95`: Seto `12.4 ms`, Shimonoseki `7.8 ms`, Taiwan–HK `7.3 ms`, Res-12 `8.0 ms`, Incheon `18.6 ms`, EA T08 `17.5 ms`).
+- **Reactive `schedule` timers (`5–10m`) instead of browser polling loops:** Letting AI FDE run autonomously while waiting on one-shot timers eliminates wasted browser tokens during parallel sub-agent edits and Foundry CI.
+- **4-way parallel sub-agents inside AI FDE:** A single `MODE:AGENT_SPEC` batch fanned out across 4 sub-agents (`01–02`, `03–04`, `05–06`, `07–08`), merged cleanly onto `edeb4ae`, passed `noRouter.test.tsx` (`19/19`) + CI + install, and upgraded all 8 Workshop tabs to `0.3.0` in one cycle.
+- **Lean 3-pass Workshop View verification:** Pass 1 (Tab 1 deep check), Pass 2 (Tabs 2, 3, 6), Pass 3 (Tabs 4, 5, 7, 8) caught every runtime/visual detail while keeping context light and verifying host screenshots (`final_step_190.png`, `final_step_213.png`, `final_step_233.png`).
 
 ## What Doesn't / Pitfalls
-- **Multi-tab browser sweeps burn tokens fast:** Auditing all 8 tabs + standalone URL in one pass consumed heavy context. **Rule:** strictly **1 tab at a time** (fix -> verify -> move on).
+- **Multi-tab browser sweeps burn tokens fast & hide screenshots:** Auditing all 8 tabs in one pass consumed heavy context and only returned the **final** screenshot in `BROWSER_HOST_FACTS`, leaving Tabs 2/3/4/5/7 uninspected on the first `0.3.0` pass. **Rule:** capture individual per-view screenshots and inspect **every** screenshot side-by-side against rendered local screenshots.
+- **Foundry file-upload friction:** AI FDE's hidden `<input type="file">` opens a **Media Set** uploader (not chat file attach), Code Viewer (`/workspace/code/repos/...`) is read-only, and VS Code Code Workspace (`mixite-containers.palantirfoundry.com`) cross-origin iframe has zero `<input type="file">` controls and blocks right-click/drag-and-drop. Use self-contained `MODE:AGENT_SPEC` prompts directly in AI FDE chat (or user manual OS drag-and-drop if transferring binaries).
+- **Local `data/lake` vs Foundry snapshot lag + minor forensic polish notes:** Blind Forensic Analyst flagged a 4-ping delta on `LAKE-004` (`442` in `anomalies` vs `446` in `voyages`/`corridors`), internal `UNRESOLVED_...` key prefixes kept on OSM-resolved ports (`Port of Hitakatsu`, `Port of Jeju`), and 2 `HORIZON MIRACLE` `Busan → Busan` loop voyages (`_0016`, `_0039`) where Osaka dwell didn't split.
 - **Workshop Custom Widget lacks `<Router>` context:** `01_live_fleet_radar` passed CI (`0.2.1`) and design review, yet crashes on mount inside Workshop sandbox iframes because `useLocation()` requires an outer `<Router>`. Add no-router mount tests for every standalone tab widget.
 - **Widget parameter labels > 100 chars break CI:** Tag `0.2.0` failed CI until `widgets/src/main.config.ts` labels were shortened (`0.2.1`).
 - **Standalone Developer Console URL reset:** `vessels-nav-ekrlwinfnr3usygv.apps.usw-22.palantirfoundry.com` failed with `net::ERR_CONNECTION_RESET`, whereas Workshop View sandboxes (`sandboxes-mixite.palantirfoundry.com`) rendered cleanly.
 - **Silent static snapshot drift:** Foundry Tabs 2–7 serve `2026-12-26 12:33Z` and Tab 8 serves `12:07Z`, while local `_shared_data` is `2026-12-26T15:21:46Z`. Always compare `as_of_utc` and entity counts (e.g., Tab 4 `16` vs `15` lanes; Tab 6 `93,137` vs `92,792` pings; Tab 8 `292/1,289` vs `3,804/1,665`).
 - **Unmerged feature branch:** Repo edits stay on `feat/handoff-1226-standalone-tabs` (not merged to `master`).
+- **Hidden `react-router` `<Link>` imports in other tabs:** Fixed in `0.3.0` (`edeb4ae`) — repo-wide static check + no-`<Router>` mount tests now enforce zero `react-router` imports across `app/src/tabs/**`.
+- **`docs/handoff/` snapshot lag vs. local `apps/01..08`:** Local HTML apps were updated at `2026-12-27 01:15` (`dist/decision_command_apps.zip` rebuilt `01:20`) with the `A · Map | B · ... (No Map)` toggle across all 8 apps, which Foundry's `docs/handoff/` copy does not yet contain. Always check `mtime` / feature parity between local `apps/` and Foundry `docs/handoff/` before dispatching parity batches.
+- **Standalone Developer Console URL still needs manual check:** AI FDE cannot sign in to `vessels-nav-ekrlwinfnr3usygv.apps.usw-22.palantirfoundry.com` from its container; suggested checking `"Deploy to production"` in the app's Assets in Developer Console after four tag reinstalls (`0.2.0` failed, `0.2.1`, `0.2.2`, `0.3.0`).
 
-## Tab-by-Tab Parity Tracker
-| Tab | Module | Foundry Status (`0.2.1`) | Local Target (`15:21:46Z`) | Next Action |
+## Tab-by-Tab Parity Tracker (`0.3.0` Live — Commit `edeb4ae`)
+All 8 Workshop tabs verified in View mode with **zero console errors** and **zero `react-router` crashes** (full parity with Foundry's `docs/handoff/` snapshot; paused live-feed lag `12:33Z` vs. `15:21:46Z` intentionally ignored).
+
+| Tab | Module | Foundry `0.3.0` Verified State | Missing Local `2026-12-27 01:15` B-View | Minor Polish Notes |
 |---|---|---|---|---|
-| 1 | `Live Fleet Radar` | **Crashed** (`useLocation()` outside `<Router>`) | 6 vessels, 1,816 H3 pool, 3,694 frames, 197 voyages | Fixing via AI FDE (pause before `0.2.2` release) |
-| 2 | `Gap Cone` | Loaded (`12:33Z`, target dropdown slightly truncated at 1280px) | 7 scenarios, 4,228 res-8 cells | Queued |
-| 3 | `Voyage History` | Loaded (`12:33Z`, Vessel combobox scrolled offscreen in inspector) | 197 voyages, 6 vessels | Queued |
-| 4 | `Corridors` | Loaded (`12:33Z`, 16 lanes) | 15 corridors | Queued |
-| 5 | `Port Analytics` | Loaded (`12:33Z`, 8 active ports) | 8 active ports | Queued |
-| 6 | `Density & Hotspots` | Loaded (`12:33Z`, 93,137 pings; markers 1 & 3 overlap Izuhara) | 92,792 pings, 11,322 rows | Queued |
-| 7 | `Anomalies` | Loaded (`12:33Z`, 2 alerts + 86 archived) | 2 `anoms_62d`, 2 `op_notices`, 86 legacy | Queued |
-| 8 | `Ports & Anchorages` | Loaded (`12:07Z`, 292 NGA / 1,289 small sites) | 3,804 WPI ports, 1,665 OSM sites | Queued |
+| 1 | `Live Fleet Radar` | Pass: Dark ECDIS + Daylight toggle work, 4 KPIs, `H3 Res-8` & `Pings`, 6-vessel roster (no subtitle truncation), playback bar, 14 port labels | `B · Fleet Board (No Map)` | Busan selection ring slightly overlaps `"Busan"` label |
+| 2 | `Gap Cone` | Pass: no `Link` crash, `Target Vessel` dropdown `300px` (full name, no truncation), Probability Mix, Layers, S1–S7, Play horizons (`T+60m`). Verified local `02_gap_cone` also has no `Tier Blend`. | `B · Confidence Matrix (No Map)` | Toolbar button reads `"Backlog"` (vs. `"PI Planning 4 Epics"`); subagent saw no visible widget back-link hint |
+| 3 | `Voyage History` | Pass: `Vessel` combobox pinned at top (`y = 285px` before/after scroll), `VOY-20` shows `7880.6 NM` flagged **`Suspect`** with `~219 NM` track / `500 kt` artifact warning, Key Waypoints, newest-first list | `B · Risk & Ledger (No Map)` | — |
+| 4 | `Corridors` | Pass: 16 lanes / 201 voyages, human-readable unresolved berths (e.g., `"Unmapped berth 28 NM NNE of Izuhara"`) with raw IDs in hover title, `Busan → Shimonoseki` flagged `Avg distance Suspect 428.7 NM` | `B · O-D Matrix (No Map)` | — |
+| 5 | `Port Analytics` | Pass: no duplicate sidebar, 8 Active Ports scrollable compact list, open-visit pills (`"In Port · 2.69h"` / `4.44h` / `11.2h`), Recent Port Calls & Busan KPIs | `B · Flow Chord (No Map)` | — |
+| 6 | `Density & Hotspots` | Pass: markers `#1`–`#4` unobstructed (no `Izuhara` overlap), `Mon–Fri` filter yields exactly `71,249` Active pings (`809` H3 Res-7 cells, 4 hotspots) | `B · Diurnal Matrix (No Map)` | — |
+| 7 | `Anomalies` | Pass: `2` active (`LAKE-001`, `LAKE-002`) + `86` archived, type chips, `Pipeline Health, Identity & Predictability` accordion | `B · Triage Timeline (No Map)` | Toolbar button reads `"PI Planning 4"` (missing `"Epics"`) |
+| 8 | `Ports & Anchorages` | Pass: `"East Asia · 292 of 3,804 NGA ports · 1,289 of 1,665 OSM sites"` (`376` Marinas off by default); `Global` filter expands to `3,804 of 3,804 NGA ports`; Size/Category chips verified | `B · Port Directory (No Map)` | — |
+
+## Open Follow-Ups (Awaiting User Approval)
+1. **Sync `2026-12-27 01:15` A/B views (`0.4.0`):** Upload updated [decision_command_apps.zip](file:///d:/Vibe/simsim/dist/decision_command_apps.zip) (or specs from `apps/01..08`) so AI FDE can build all 8 `B · ... (No Map)` views plus the minor toolbar/label polish above.
+2. **Standalone Developer Console URL:** Check `"Deploy to production"` in the Developer Console app's Assets tab (`vessels-nav-ekrlwinfnr3usygv.apps.usw-22.palantirfoundry.com`).
+3. **Merge branch:** Merge `feat/handoff-1226-standalone-tabs` → `master` (explicit user approval required).
