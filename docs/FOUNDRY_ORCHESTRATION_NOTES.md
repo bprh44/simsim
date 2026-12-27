@@ -4,7 +4,7 @@ Living retrospective for replicating `d:\Vibe\simsim\apps\` (source of truth) in
 
 ## Context
 - **AI FDE session:** `4bd5dae2-8f73-41aa-a311-9b0d659fec32` (branch `feat/handoff-1226-standalone-tabs`)
-- **Workshop module:** `ri.workshop.main.module.a6d5681d-ba38-4d42-815d-a850cb5bef91` (**`0.4.0` LIVE & VERIFIED — `97.0 / 100`**, commit `d63b118` on `feat/handoff-1226-standalone-tabs`; single full-bleed `DecisionCommandShell` replacing Workshop horizontal tabs & header; `457/457` tests passing; `cssCodeSplit: false` eager CSS; `h3-js@4.3.0` Res-12 super-zoom; 3-tier `Float64Array` coastlines; see [FOUNDRY_AUDIT_SCORECARD.md](FOUNDRY_AUDIT_SCORECARD.md))
+- **Workshop module:** `ri.workshop.main.module.a6d5681d-ba38-4d42-815d-a850cb5bef91` (**`0.4.1` LIVE & VERIFIED** — commit `2a1e43a` on `feat/handoff-1226-standalone-tabs`; builds on `0.4.0` **`97.0 / 100`** (`d63b118`); all 5 polish items verified live @1280×800 with real GPU `canvas[data-perf]`: V01 `r95 10.8 ms`, V02 `r95 25.2 ms`, V03 `r95 17.1 ms`, V04 `r95 0.7 ms`, zero console errors; CI `2m 54.9s` green; see [FOUNDRY_AUDIT_SCORECARD.md](FOUNDRY_AUDIT_SCORECARD.md))
 - **SuperRepo:** `gitupload` (`ri.stemma.main.repository.0da388c9-58d4-4ae6-a3f3-90472beecf53`, `com.jinx.vessels`)
 - **Local source of truth snapshot:** `2026-12-26T15:21:46Z` (`26` days)
 

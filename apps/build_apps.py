@@ -343,9 +343,9 @@ SHARED_CSS = r"""
     .brand-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .brand-logo {
       flex: 0 0 34px; width: 34px; height: 34px; border-radius: 9px;
-      padding: 2px; background: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+      padding: 3px; background: #121c2e;
+      border: 1px solid rgba(245, 185, 99, 0.34);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
       object-fit: contain;
     }
     .brand-wrap { min-width: 0; }
@@ -520,6 +520,31 @@ SHARED_CSS = r"""
     canvas#mapCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
     canvas#mapCanvas:active { cursor: grabbing; }
     canvas#mapCanvas.is-hovering { cursor: pointer; }
+    canvas#mapCanvas.is-picking { cursor: crosshair; }
+    canvas#mapCanvas.is-pin-hover { cursor: grab; }
+    canvas#mapCanvas.is-pin-drag { cursor: grabbing; }
+
+    /* Inline Port Editor (Tab 08) */
+    .port-edit-form { display: flex; flex-direction: column; gap: 8px; }
+    .pe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pe-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pe-field.span2 { grid-column: 1 / -1; }
+    .pe-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .pe-input, .pe-select {
+      width: 100%; padding: 4px 7px; border-radius: 6px;
+      border: 1px solid var(--border-strong); background: var(--bg-input);
+      color: var(--text-primary); font-family: var(--font-sans); font-size: 12px;
+      box-sizing: border-box;
+    }
+    .pe-input.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .pe-actions { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .pe-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .pe-danger { color: var(--hi-fg); border-color: var(--hi-bd); background: var(--hi-bg); }
+    .pe-danger:hover { border-color: var(--hi-fg); color: var(--hi-fg); }
+    .pe-err { font-size: 11.5px; color: var(--hi-fg); font-weight: 600; }
+    .pe-status { font-size: 11.5px; color: var(--ok-fg); }
+    .pe-hint { font-size: 11.5px; color: var(--brand-primary); line-height: 1.35; }
+    .pill-edited { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-bd); }
 
     /* Right Inspector Drawer (single elevation = soft shadow only, zero ghost-card border) */
     .context-drawer {
@@ -1195,7 +1220,7 @@ def build_common_js(tab: Dict) -> str:
         showH3Grid: readPref('h3grid', '0') === '1',
         drawerOpen: true,
         camX: 0, camY: 0, camScale: 10000, animId: 0,
-        dragging: false, dragMoved: false, dragX: 0, dragY: 0,
+        dragging: false, customDrag: false, dragMoved: false, dragX: 0, dragY: 0,
         minScale: 260, maxScale: 300000000,
       }};
 
@@ -1807,10 +1832,22 @@ def build_common_js(tab: Dict) -> str:
         document.getElementById('closePiBtn').addEventListener('click', () => piDlg.close());
         piDlg.addEventListener('click', e => {{ if (e.target === piDlg) piDlg.close(); }});
 
-        // Canvas pan / zoom / mouseleave
-        canvas.addEventListener('mousedown', e => {{ core.dragging = true; core.dragMoved = false; core.dragX = e.clientX; core.dragY = e.clientY; }});
+        // Canvas pan / zoom / mouseleave (with optional custom drag hook for pin relocation)
+        canvas.addEventListener('mousedown', e => {{
+          const r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+          if (typeof onCanvasDragStart === 'function' && onCanvasDragStart(sx, sy)) {{
+            core.customDrag = true; core.dragging = false; core.dragMoved = false;
+            return;
+          }}
+          core.dragging = true; core.dragMoved = false; core.dragX = e.clientX; core.dragY = e.clientY;
+        }});
         canvas.addEventListener('mouseleave', () => {{ tooltipEl.style.display = 'none'; canvas.classList.remove('is-hovering'); if (typeof onCanvasLeave === 'function') onCanvasLeave(); }});
         window.addEventListener('mousemove', e => {{
+          if (core.customDrag) {{
+            const r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+            if (typeof onCanvasDragMove === 'function') onCanvasDragMove(sx, sy);
+            return;
+          }}
           if (core.dragging) {{
             const dx = e.clientX - core.dragX, dy = e.clientY - core.dragY;
             if (Math.abs(dx) + Math.abs(dy) > 3) core.dragMoved = true;
@@ -1823,6 +1860,12 @@ def build_common_js(tab: Dict) -> str:
           }}
         }});
         window.addEventListener('mouseup', e => {{
+          if (core.customDrag) {{
+            core.customDrag = false;
+            const r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+            if (typeof onCanvasDragEnd === 'function') onCanvasDragEnd(sx, sy);
+            return;
+          }}
           if (!core.dragging) return; core.dragging = false;
           if (core.dragMoved) return;
           const r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
@@ -5088,7 +5131,8 @@ def build_tab_07() -> str:
 # ---------------------------------------------------------------------------
 def build_tab_08() -> str:
     tb = """<span class="tb-divider" aria-hidden="true"></span>
-          <input type="search" class="tb-search" style="width:248px;" id="wpiSearch" placeholder="Search port, site, UNLOCODE…" aria-label="Search ports and small sites" />"""
+          <input type="search" class="tb-search" style="width:230px;" id="wpiSearch" placeholder="Search port, site, UNLOCODE…" aria-label="Search ports and small sites" />
+          <button type="button" class="tb-btn" id="btnAddPort" title="Add a new NGA port or OSM small site">+ Add Port</button>"""
     drawer = """<section class="sec">
               <div class="seg-group" role="group" aria-label="Reference region filter">
                 <button type="button" class="seg-btn active" data-reg="ea">East Asia</button>
@@ -5118,6 +5162,20 @@ def build_tab_08() -> str:
               <button type="button" class="cta-btn cta-secondary" id="btnShowMore" style="display:none;">Show 50 more</button>
               </div>
             </section>
+            <details class="adv-sec" id="portEditsSec">
+              <summary><span id="portEditsTitle">Port Edits &amp; Import/Export</span><span class="chev-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+              <div class="adv-body">
+                <div class="meta-line muted" id="portEditsSummary">No local overrides yet. Edits persist in browser storage and optionally sync to <code>reference/port_overrides.json</code>.</div>
+                <div class="pe-status" id="portSyncStatus"></div>
+                <div class="pe-bar">
+                  <button type="button" class="chip-btn" id="btnPeExport">Export JSON</button>
+                  <button type="button" class="chip-btn" id="btnPeImport">Import JSON</button>
+                  <button type="button" class="chip-btn" id="btnPeServerSave">Save to Repo</button>
+                  <button type="button" class="chip-btn pe-danger" id="btnPeReset">Reset All</button>
+                  <input type="file" id="peImportFile" accept=".json,application/json" style="display:none;" />
+                </div>
+              </div>
+            </details>
             <details class="adv-sec">
               <summary><span id="osmSummaryTitle">Small Site Layers (OSM)</span><span class="chev-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
               <div class="adv-body">
@@ -5139,9 +5197,204 @@ def build_tab_08() -> str:
       const OSM_COLORS_DAY  = { anchorage:'#c2410c', harbour:'#0f766e', ferry_terminal:'#0369a1', marina:'#6d28d9' };
       function osmColor(cat) { return (core.theme === 'chart' ? OSM_COLORS_DAY : OSM_COLORS_DARK)[cat] || (core.theme === 'chart' ? '#0f766e' : '#14b8a6'); }
       const OSM_LABELS = { anchorage:'Anchorage', harbour:'Small Harbor', ferry_terminal:'Ferry Terminal', marina:'Marina' };
-      const osmSites = WPI.osm_sites || [];
-      const st = { q:'', reg:'ea', size:'ALL', listTab:'wpi', h3:'off', limit: 60, selIdx: -1, selOsm: -1, filtered: [], osmFiltered: [], showAnch:true, showHarb:true, showFerry:true, showMar:false };
 
+      // Immutable built-in snapshots so Edits / Reverts / Resets are always deterministic
+      const OVERRIDES_KEY = 'simsim_port_overrides_v1';
+      const origWpiList = (WPI.ports || []).map(p => p.slice());
+      const origWpiMap = new Map(origWpiList.map(p => [String(p[0]), p]));
+      function osmSiteKey(s) { return `${String(s[0]).trim()}|${Number(s[2]).toFixed(4)}|${Number(s[3]).toFixed(4)}`; }
+      const origOsmList = (WPI.osm_sites || []).map(s => s.slice());
+      const origOsmMap = new Map(origOsmList.map(s => [osmSiteKey(s), s]));
+
+      function emptyOverrides() { return { version: 1, updated_utc: '', wpi_edits: {}, wpi_added: [], osm_edits: {}, osm_added: [] }; }
+      function normalizeOverrides(raw) {
+        if (!raw || typeof raw !== 'object') return emptyOverrides();
+        return {
+          version: 1,
+          updated_utc: typeof raw.updated_utc === 'string' ? raw.updated_utc : '',
+          wpi_edits: (raw.wpi_edits && typeof raw.wpi_edits === 'object' && !Array.isArray(raw.wpi_edits)) ? raw.wpi_edits : {},
+          wpi_added: Array.isArray(raw.wpi_added) ? raw.wpi_added : [],
+          osm_edits: (raw.osm_edits && typeof raw.osm_edits === 'object' && !Array.isArray(raw.osm_edits)) ? raw.osm_edits : {},
+          osm_added: Array.isArray(raw.osm_added) ? raw.osm_added : [],
+        };
+      }
+      function loadLocalOverrides() {
+        try {
+          const s = localStorage.getItem(OVERRIDES_KEY);
+          return s ? normalizeOverrides(JSON.parse(s)) : emptyOverrides();
+        } catch { return emptyOverrides(); }
+      }
+      function overrideCount(ov) {
+        return Object.keys(ov.wpi_edits).length + ov.wpi_added.length + Object.keys(ov.osm_edits).length + ov.osm_added.length;
+      }
+
+      let portOverrides = loadLocalOverrides();
+      let osmSites = [];
+      let wpiMeta = [];   // parallel to WPI.ports: { id, origin: 'builtin'|'added', addedIdx, edited }
+      let osmMeta = [];   // parallel to osmSites:  { key, origin: 'builtin'|'added', addedIdx, edited }
+      const editedWpiIds = new Set();
+      const customWpiIds = new Set();
+      const editedOsmKeys = new Set();
+      const customOsmIdxs = new Set();
+
+      function applyOverridesToCatalog() {
+        editedWpiIds.clear(); customWpiIds.clear(); editedOsmKeys.clear(); customOsmIdxs.clear();
+        const nextWpi = []; wpiMeta = [];
+        for (const base of origWpiList) {
+          const wid = String(base[0]);
+          const ed = portOverrides.wpi_edits[wid];
+          if (ed && ed.deleted) continue;
+          if (ed && typeof ed === 'object') {
+            editedWpiIds.add(wid);
+            nextWpi.push([
+              wid,
+              String(ed.name ?? base[1]),
+              String(ed.country ?? base[2]),
+              String(ed.unlocode ?? base[3]),
+              String(ed.size ?? base[4]),
+              Number.isFinite(Number(ed.lat)) ? Number(Number(ed.lat).toFixed(4)) : base[5],
+              Number.isFinite(Number(ed.lon)) ? Number(Number(ed.lon).toFixed(4)) : base[6],
+              Number.isFinite(Number(ed.radius_nm)) ? Number(Number(ed.radius_nm).toFixed(2)) : base[7],
+              String(ed.shelter ?? base[8]),
+              String(ed.swell ?? base[9]),
+              String(ed.tide ?? base[10]),
+              String(ed.pilotage ?? base[11]),
+              String(ed.tugs ?? base[12]),
+            ]);
+            wpiMeta.push({ id: wid, origin: 'builtin', addedIdx: -1, edited: true });
+          } else {
+            nextWpi.push(base.slice());
+            wpiMeta.push({ id: wid, origin: 'builtin', addedIdx: -1, edited: false });
+          }
+        }
+        portOverrides.wpi_added.forEach((add, idx) => {
+          if (!add || add.deleted) return;
+          const wid = String(add.wpi_num || add.id || `CUSTOM-${idx + 1}`);
+          customWpiIds.add(wid);
+          nextWpi.push([
+            wid,
+            String(add.name || 'Unnamed Port'),
+            String(add.country || ''),
+            String(add.unlocode || ''),
+            String(add.size || 'Small'),
+            Number(Number(add.lat || 0).toFixed(4)),
+            Number(Number(add.lon || 0).toFixed(4)),
+            Number(Number(add.radius_nm || 1.5).toFixed(2)),
+            String(add.shelter || '—'),
+            String(add.swell || '—'),
+            String(add.tide || '—'),
+            String(add.pilotage || '—'),
+            String(add.tugs || '—'),
+          ]);
+          wpiMeta.push({ id: wid, origin: 'added', addedIdx: idx, edited: true });
+        });
+        WPI.ports = nextWpi;
+
+        const nextOsm = []; osmMeta = [];
+        for (const base of origOsmList) {
+          const key = osmSiteKey(base);
+          const ed = portOverrides.osm_edits[key];
+          if (ed && ed.deleted) continue;
+          if (ed && typeof ed === 'object') {
+            editedOsmKeys.add(key);
+            nextOsm.push([
+              String(ed.name ?? base[0]),
+              String(ed.category ?? base[1]),
+              Number.isFinite(Number(ed.lat)) ? Number(Number(ed.lat).toFixed(4)) : base[2],
+              Number.isFinite(Number(ed.lon)) ? Number(Number(ed.lon).toFixed(4)) : base[3],
+              String(ed.alt_name ?? (base[4] || '')),
+            ]);
+            osmMeta.push({ key, origin: 'builtin', addedIdx: -1, edited: true });
+          } else {
+            nextOsm.push(base.slice());
+            osmMeta.push({ key, origin: 'builtin', addedIdx: -1, edited: false });
+          }
+        }
+        portOverrides.osm_added.forEach((add, idx) => {
+          if (!add || add.deleted) return;
+          customOsmIdxs.add(idx);
+          nextOsm.push([
+            String(add.name || 'Unnamed Site'),
+            String(add.category || 'harbour'),
+            Number(Number(add.lat || 0).toFixed(4)),
+            Number(Number(add.lon || 0).toFixed(4)),
+            String(add.alt_name || ''),
+          ]);
+          osmMeta.push({ key: `CUSTOM_OSM_${idx}`, origin: 'added', addedIdx: idx, edited: true });
+        });
+        osmSites = nextOsm;
+        WPI.osm_sites = nextOsm;
+      }
+
+      const st = {
+        q:'', reg:'ea', size:'ALL', listTab:'wpi', h3:'off', limit: 60,
+        selIdx: -1, selOsm: -1, filtered: [], osmFiltered: [],
+        showAnch:true, showHarb:true, showFerry:true, showMar:false,
+        editMode: false, isAdd: false, editKind: 'wpi', editOrigin: 'builtin', editKey: '', editAddedIdx: -1,
+        draft: null, pickMode: false, pinDragging: false, formErr: '', confirmDelete: false, confirmReset: false, syncMsg: ''
+      };
+
+      async function persistOverrides(syncServer = true) {
+        portOverrides.updated_utc = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+        try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(portOverrides)); } catch {}
+        st.syncMsg = 'Saved locally in browser';
+        updateEditsPanel();
+        if (syncServer && location.protocol.startsWith('http')) {
+          try {
+            const resp = await fetch('/api/ports/overrides', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(portOverrides),
+            });
+            if (resp.ok) {
+              st.syncMsg = 'Saved to reference/port_overrides.json';
+              updateEditsPanel();
+            }
+          } catch {}
+        }
+      }
+      async function fetchServerOverrides() {
+        if (!location.protocol.startsWith('http')) return;
+        try {
+          const resp = await fetch('/api/ports/overrides');
+          if (!resp.ok) return;
+          const srv = normalizeOverrides(await resp.json());
+          const srvCnt = overrideCount(srv), locCnt = overrideCount(portOverrides);
+          if (srvCnt > 0 && (locCnt === 0 || (srv.updated_utc && srv.updated_utc > (portOverrides.updated_utc || '')))) {
+            portOverrides = srv;
+            try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(portOverrides)); } catch {}
+            applyOverridesToCatalog();
+            st.syncMsg = 'Loaded from reference/port_overrides.json';
+            runFilter(); patchUI(); renderAll();
+          }
+        } catch {}
+      }
+
+      function updateEditsPanel() {
+        const cnt = overrideCount(portOverrides);
+        const delWpi = Object.values(portOverrides.wpi_edits).filter(x => x && x.deleted).length;
+        const delOsm = Object.values(portOverrides.osm_edits).filter(x => x && x.deleted).length;
+        const titleEl = document.getElementById('portEditsTitle');
+        const sumEl = document.getElementById('portEditsSummary');
+        const stEl = document.getElementById('portSyncStatus');
+        const resetBtn = document.getElementById('btnPeReset');
+        if (titleEl) titleEl.textContent = cnt > 0 ? `Port Edits (${cnt} change${cnt === 1 ? '' : 's'})` : 'Port Edits & Import/Export';
+        if (sumEl) {
+          if (cnt === 0) {
+            sumEl.innerHTML = 'No overrides yet. Edits persist in browser storage and sync to <code>reference/port_overrides.json</code> when served locally.';
+          } else {
+            const parts = [];
+            if (Object.keys(portOverrides.wpi_edits).length) parts.push(`${Object.keys(portOverrides.wpi_edits).length} NGA edited${delWpi ? ` (${delWpi} deleted)` : ''}`);
+            if (portOverrides.wpi_added.length) parts.push(`${portOverrides.wpi_added.length} NGA added`);
+            if (Object.keys(portOverrides.osm_edits).length) parts.push(`${Object.keys(portOverrides.osm_edits).length} OSM edited${delOsm ? ` (${delOsm} deleted)` : ''}`);
+            if (portOverrides.osm_added.length) parts.push(`${portOverrides.osm_added.length} OSM added`);
+            sumEl.textContent = parts.join(' · ') + (portOverrides.updated_utc ? ` · ${portOverrides.updated_utc.slice(0,16).replace('T',' ')}Z` : '');
+          }
+        }
+        if (stEl) stEl.textContent = st.syncMsg || '';
+        if (resetBtn) resetBtn.textContent = st.confirmReset ? 'Confirm Reset' : 'Reset All';
+      }
+
+      applyOverridesToCatalog();
       document.getElementById('osmAttr').textContent = `${(WPI.osm_meta&&WPI.osm_meta.license)||'© OpenStreetMap contributors (ODbL)'} · ${((WPI.osm_meta&&WPI.osm_meta.incheon_gyeongin_count)||0)} sites in Incheon / Gyeongin`;
 
       const packH3 = list => (list || []).map(([cid, cnt, v]) => { const a = new Float32Array(v.length); for (let k = 0; k < v.length; k += 2) { a[k] = lonToX(v[k+1]/WPI.h3_scale); a[k+1] = latToY(v[k]/WPI.h3_scale); } return { cid, cnt, xy: a }; });
@@ -5181,7 +5434,7 @@ def build_tab_08() -> str:
           out.push(i);
         }
         st.filtered = out;
-        if (!out.includes(st.selIdx)) st.selIdx = out.length ? out[0] : -1;
+        if (!st.editMode && !out.includes(st.selIdx)) st.selIdx = out.length ? out[0] : -1;
 
         const osmOut = [], rc = { anchorage:0, harbour:0, ferry_terminal:0, marina:0 };
         for (let i = 0; i < osmSites.length; i++) {
@@ -5199,6 +5452,261 @@ def build_tab_08() -> str:
         const zoomHint = (st.reg !== 'incheon' && core.camScale < 3200) ? ' · zoom in to show markers' : '';
         document.getElementById('osmSummaryTitle').textContent = `Small Site Layers (${osmOut.length.toLocaleString()} shown · ${totRegOsm.toLocaleString()} in region${zoomHint})`;
       }
+
+      function badgeForWpi(wi) {
+        const m = wpiMeta[wi];
+        if (!m || !m.edited) return '';
+        return m.origin === 'added' ? ' <span class="pill pill-edited">Custom</span>' : ' <span class="pill pill-edited">Edited</span>';
+      }
+      function badgeForOsm(oi) {
+        const m = osmMeta[oi];
+        if (!m || !m.edited) return '';
+        return m.origin === 'added' ? ' <span class="pill pill-edited">Custom</span>' : ' <span class="pill pill-edited">Edited</span>';
+      }
+
+      function syncCanvasCursor() {
+        canvas.classList.toggle('is-picking', !!st.pickMode);
+        canvas.classList.toggle('is-pin-drag', !!st.pinDragging);
+      }
+
+      function enterEditCurrent(startPick = false) {
+        st.formErr = ''; st.confirmDelete = false; st.isAdd = false;
+        if (st.selOsm >= 0 && osmSites[st.selOsm]) {
+          const s = osmSites[st.selOsm], m = osmMeta[st.selOsm];
+          st.editMode = true; st.editKind = 'osm'; st.editOrigin = m.origin; st.editKey = m.key; st.editAddedIdx = m.addedIdx;
+          st.draft = { name: s[0], alt_name: s[4] || '', category: s[1], lat: s[2], lon: s[3] };
+        } else if (st.selIdx >= 0 && WPI.ports[st.selIdx]) {
+          const p = WPI.ports[st.selIdx], m = wpiMeta[st.selIdx];
+          st.editMode = true; st.editKind = 'wpi'; st.editOrigin = m.origin; st.editKey = m.id; st.editAddedIdx = m.addedIdx;
+          st.draft = {
+            wpi_num: p[0], name: p[1], country: p[2], unlocode: p[3], size: p[4] || 'Unknown',
+            lat: p[5], lon: p[6], radius_nm: p[7] || 1.5,
+            shelter: p[8] || '—', swell: p[9] || '—', tide: p[10] || '—', pilotage: p[11] || '—', tugs: p[12] || '—'
+          };
+        } else { return; }
+        st.pickMode = !!startPick;
+        core.drawerOpen = true;
+        applyChrome(); syncCanvasCursor(); patchUI(); renderAll();
+        if (st.pickMode) toast('Click map to set location (or drag the amber pin) — Esc cancels');
+      }
+
+      function enterAddMode(kind) {
+        const k = kind || st.listTab || 'wpi';
+        const ctr = screenToLatLon((viewW - drawerOcc()) * 0.5, viewH * 0.5);
+        const lat = Number(Math.max(-85, Math.min(85, ctr[0])).toFixed(4));
+        const lon = Number(Math.max(-180, Math.min(180, ctr[1])).toFixed(4));
+        st.editMode = true; st.isAdd = true; st.editKind = k; st.editOrigin = 'added'; st.editKey = ''; st.editAddedIdx = -1;
+        st.formErr = ''; st.confirmDelete = false; st.pickMode = true;
+        if (k === 'osm') {
+          st.draft = { name: '', alt_name: '', category: 'harbour', lat, lon };
+        } else {
+          st.draft = {
+            wpi_num: `CUST-${Date.now().toString(36).toUpperCase().slice(-5)}`,
+            name: '', country: '', unlocode: '', size: 'Small',
+            lat, lon, radius_nm: 1.5,
+            shelter: '—', swell: '—', tide: '—', pilotage: '—', tugs: '—'
+          };
+        }
+        core.drawerOpen = true;
+        applyChrome(); syncCanvasCursor(); patchUI(); renderAll();
+        toast('Drag the amber pin or click the map to place the new port');
+      }
+
+      function exitEditMode() {
+        st.editMode = false; st.isAdd = false; st.draft = null;
+        st.pickMode = false; st.pinDragging = false; st.formErr = ''; st.confirmDelete = false;
+        canvas.classList.remove('is-picking', 'is-pin-hover', 'is-pin-drag');
+        patchUI(); renderAll();
+      }
+
+      function syncDraftInputsToDom() {
+        const laEl = document.getElementById('peLat');
+        const loEl = document.getElementById('peLon');
+        if (laEl && st.draft) laEl.value = Number(st.draft.lat).toFixed(4);
+        if (loEl && st.draft) loEl.value = Number(st.draft.lon).toFixed(4);
+      }
+
+      function saveDraft() {
+        if (!st.draft) return;
+        const d = st.draft;
+        const name = String(d.name || '').trim();
+        const lat = Number(d.lat), lon = Number(d.lon);
+        if (!name) { st.formErr = 'Port name is required.'; patchUI(); return; }
+        if (!Number.isFinite(lat) || lat < -85 || lat > 85) { st.formErr = 'Latitude must be between -85 and 85.'; patchUI(); return; }
+        if (!Number.isFinite(lon) || lon < -180 || lon > 180) { st.formErr = 'Longitude must be between -180 and 180.'; patchUI(); return; }
+
+        const latR = Number(lat.toFixed(4)), lonR = Number(lon.toFixed(4));
+        if (st.editKind === 'osm') {
+          const rec = { name, category: String(d.category || 'harbour'), lat: latR, lon: lonR, alt_name: String(d.alt_name || '').trim() };
+          if (st.isAdd) {
+            portOverrides.osm_added.push(rec);
+            applyOverridesToCatalog();
+            st.listTab = 'osm'; st.selOsm = osmSites.length - 1;
+          } else if (st.editOrigin === 'added') {
+            portOverrides.osm_added[st.editAddedIdx] = rec;
+            applyOverridesToCatalog();
+            st.selOsm = osmMeta.findIndex(m => m.origin === 'added' && m.addedIdx === st.editAddedIdx);
+          } else {
+            portOverrides.osm_edits[st.editKey] = rec;
+            applyOverridesToCatalog();
+            st.selOsm = osmMeta.findIndex(m => m.key === st.editKey);
+          }
+        } else {
+          const rad = Number(d.radius_nm);
+          if (!Number.isFinite(rad) || rad <= 0) { st.formErr = 'Radius (NM) must be greater than 0.'; patchUI(); return; }
+          const rec = {
+            wpi_num: String(d.wpi_num || `CUST-${Date.now().toString(36).toUpperCase().slice(-5)}`).trim(),
+            name, country: String(d.country || '').trim(), unlocode: String(d.unlocode || '').trim(),
+            size: String(d.size || 'Unknown'), lat: latR, lon: lonR, radius_nm: Number(rad.toFixed(2)),
+            shelter: String(d.shelter || '—').trim(), swell: String(d.swell || '—').trim(),
+            tide: String(d.tide || '—').trim(), pilotage: String(d.pilotage || '—').trim(), tugs: String(d.tugs || '—').trim(),
+          };
+          if (st.isAdd) {
+            portOverrides.wpi_added.push(rec);
+            applyOverridesToCatalog();
+            st.listTab = 'wpi'; st.selOsm = -1; st.selIdx = WPI.ports.length - 1;
+          } else if (st.editOrigin === 'added') {
+            portOverrides.wpi_added[st.editAddedIdx] = rec;
+            applyOverridesToCatalog();
+            st.selOsm = -1; st.selIdx = wpiMeta.findIndex(m => m.origin === 'added' && m.addedIdx === st.editAddedIdx);
+          } else {
+            const { wpi_num: _ignore, ...editObj } = rec;
+            portOverrides.wpi_edits[st.editKey] = editObj;
+            applyOverridesToCatalog();
+            st.selOsm = -1; st.selIdx = wpiMeta.findIndex(m => m.id === st.editKey);
+          }
+        }
+        persistOverrides(true);
+        st.editMode = false; st.isAdd = false; st.draft = null; st.pickMode = false; st.pinDragging = false; st.formErr = ''; st.confirmDelete = false;
+        canvas.classList.remove('is-picking', 'is-pin-hover', 'is-pin-drag');
+        runFilter(); patchUI(); renderAll();
+        toast(`Saved "${name}" (${latR.toFixed(4)}°, ${lonR.toFixed(4)}°)`);
+      }
+
+      function revertCurrent() {
+        if (st.selOsm >= 0 && osmMeta[st.selOsm]) {
+          const m = osmMeta[st.selOsm];
+          if (m.origin === 'builtin' && portOverrides.osm_edits[m.key]) {
+            delete portOverrides.osm_edits[m.key];
+            applyOverridesToCatalog();
+            persistOverrides(true);
+            st.selOsm = osmMeta.findIndex(x => x.key === m.key);
+            exitEditMode(); runFilter(); patchUI(); renderAll();
+            toast('Reverted site to built-in default');
+          }
+        } else if (st.selIdx >= 0 && wpiMeta[st.selIdx]) {
+          const m = wpiMeta[st.selIdx];
+          if (m.origin === 'builtin' && portOverrides.wpi_edits[m.id]) {
+            delete portOverrides.wpi_edits[m.id];
+            applyOverridesToCatalog();
+            persistOverrides(true);
+            st.selIdx = wpiMeta.findIndex(x => x.id === m.id);
+            exitEditMode(); runFilter(); patchUI(); renderAll();
+            toast('Reverted port to built-in default');
+          }
+        }
+      }
+
+      function deleteCurrent() {
+        if (st.isAdd) { exitEditMode(); return; }
+        if (!st.confirmDelete) { st.confirmDelete = true; patchUI(); return; }
+        const label = (st.draft && st.draft.name) || 'port';
+        if (st.editKind === 'osm') {
+          if (st.editOrigin === 'added') portOverrides.osm_added.splice(st.editAddedIdx, 1);
+          else portOverrides.osm_edits[st.editKey] = { deleted: true };
+          st.selOsm = -1;
+        } else {
+          if (st.editOrigin === 'added') portOverrides.wpi_added.splice(st.editAddedIdx, 1);
+          else portOverrides.wpi_edits[st.editKey] = { deleted: true };
+          st.selIdx = -1;
+        }
+        applyOverridesToCatalog();
+        persistOverrides(true);
+        st.editMode = false; st.isAdd = false; st.draft = null; st.pickMode = false; st.pinDragging = false; st.confirmDelete = false;
+        canvas.classList.remove('is-picking', 'is-pin-hover', 'is-pin-drag');
+        runFilter(); patchUI(); renderAll();
+        toast(`Removed "${label}"`);
+      }
+
+      function renderPortEditForm(sp) {
+        const d = st.draft;
+        document.getElementById('drawerTitle').textContent = st.isAdd ? 'Add New Port' : `Edit ${d.name || 'Port'}`;
+        document.getElementById('drawerSub').textContent = st.editKind === 'osm' ? 'OSM Small Site · Edit metadata & location' : 'NGA WPI Port · Edit metadata & location';
+        const kindSwitch = st.isAdd ? `<div class="seg-group" role="group" aria-label="New site catalog">
+            <button type="button" class="seg-btn${st.editKind==='wpi'?' active':''}" data-addkind="wpi">NGA Port</button>
+            <button type="button" class="seg-btn${st.editKind==='osm'?' active':''}" data-addkind="osm">Small Site</button>
+          </div>` : '';
+        const isEditedBuiltin = !st.isAdd && st.editOrigin === 'builtin' && (st.editKind === 'osm' ? !!portOverrides.osm_edits[st.editKey] : !!portOverrides.wpi_edits[st.editKey]);
+        let fields = '';
+        if (st.editKind === 'osm') {
+          const catOpts = ['harbour','ferry_terminal','anchorage','marina'].map(c => `<option value="${c}"${d.category===c?' selected':''}>${OSM_LABELS[c]}</option>`).join('');
+          fields = `<div class="pe-grid">
+            <label class="pe-field span2"><span class="pe-label">Site Name</span><input class="pe-input" id="peName" value="${esc(d.name)}" placeholder="e.g. Songdo Ferry Pier" /></label>
+            <label class="pe-field span2"><span class="pe-label">Local / Alt Name</span><input class="pe-input" id="peAlt" value="${esc(d.alt_name)}" placeholder="Optional" /></label>
+            <label class="pe-field span2"><span class="pe-label">Category</span><select class="pe-select" id="peCat">${catOpts}</select></label>
+            <label class="pe-field"><span class="pe-label">Latitude (°)</span><input class="pe-input mono" id="peLat" type="number" step="0.0001" min="-85" max="85" value="${Number(d.lat).toFixed(4)}" /></label>
+            <label class="pe-field"><span class="pe-label">Longitude (°)</span><input class="pe-input mono" id="peLon" type="number" step="0.0001" min="-180" max="180" value="${Number(d.lon).toFixed(4)}" /></label>
+          </div>`;
+        } else {
+          const szOpts = ['Large','Medium','Small','Very Small','Unknown'].map(sz => `<option value="${sz}"${d.size===sz?' selected':''}>${sz}</option>`).join('');
+          fields = `<div class="pe-grid">
+            <label class="pe-field span2"><span class="pe-label">Port Name</span><input class="pe-input" id="peName" value="${esc(d.name)}" placeholder="e.g. Busan New Port" /></label>
+            <label class="pe-field"><span class="pe-label">Country</span><input class="pe-input" id="peCountry" value="${esc(d.country)}" placeholder="South Korea" /></label>
+            <label class="pe-field"><span class="pe-label">UN/LOCODE</span><input class="pe-input mono" id="peUnlo" value="${esc(d.unlocode)}" placeholder="KR PUS" /></label>
+            <label class="pe-field"><span class="pe-label">Harbor Size</span><select class="pe-select" id="peSize">${szOpts}</select></label>
+            <label class="pe-field"><span class="pe-label">Radius (NM)</span><input class="pe-input mono" id="peRad" type="number" step="0.1" min="0.1" value="${Number(d.radius_nm)}" /></label>
+            <label class="pe-field"><span class="pe-label">Latitude (°)</span><input class="pe-input mono" id="peLat" type="number" step="0.0001" min="-85" max="85" value="${Number(d.lat).toFixed(4)}" /></label>
+            <label class="pe-field"><span class="pe-label">Longitude (°)</span><input class="pe-input mono" id="peLon" type="number" step="0.0001" min="-180" max="180" value="${Number(d.lon).toFixed(4)}" /></label>
+            <label class="pe-field"><span class="pe-label">Shelter</span><input class="pe-input" id="peShelter" value="${esc(d.shelter)}" /></label>
+            <label class="pe-field"><span class="pe-label">Swell</span><input class="pe-input" id="peSwell" value="${esc(d.swell)}" /></label>
+            <label class="pe-field"><span class="pe-label">Tide</span><input class="pe-input" id="peTide" value="${esc(d.tide)}" /></label>
+            <label class="pe-field"><span class="pe-label">Pilotage</span><input class="pe-input" id="pePilot" value="${esc(d.pilotage)}" /></label>
+            <label class="pe-field span2"><span class="pe-label">Tugs</span><input class="pe-input" id="peTugs" value="${esc(d.tugs)}" /></label>
+          </div>`;
+        }
+        sp.innerHTML = `<div class="port-edit-form">
+          ${kindSwitch}
+          <div class="pe-hint">${st.pickMode ? 'Map pick active: click anywhere on the chart or drag the amber pin.' : 'Drag the amber pin on the map, edit coordinates below, or toggle Pick on Map.'}</div>
+          ${fields}
+          ${st.formErr ? `<div class="pe-err">${esc(st.formErr)}</div>` : ''}
+          <div class="pe-actions">
+            <button type="button" class="chip-btn${st.pickMode?' active':''}" id="btnPePick">${st.pickMode ? 'Picking on Map…' : 'Pick on Map'}</button>
+            <button type="button" class="chip-btn active" id="btnPeSave">Save</button>
+            <button type="button" class="chip-btn" id="btnPeCancel">Cancel</button>
+            ${isEditedBuiltin ? `<button type="button" class="chip-btn" id="btnPeRevert">Revert</button>` : ''}
+            ${!st.isAdd ? `<button type="button" class="chip-btn pe-danger" id="btnPeDelete">${st.confirmDelete ? 'Confirm Delete' : 'Delete'}</button>` : ''}
+          </div>
+        </div>`;
+
+        sp.querySelectorAll('[data-addkind]').forEach(b => b.addEventListener('click', () => enterAddMode(b.dataset.addkind)));
+        const bind = (id, key, isNum = false, reRender = false) => {
+          const el = document.getElementById(id); if (!el) return;
+          el.addEventListener('input', () => {
+            if (isNum) { const v = parseFloat(el.value); if (Number.isFinite(v)) d[key] = v; }
+            else d[key] = el.value;
+            if (reRender) renderAll();
+          });
+        };
+        bind('peName', 'name');
+        bind('peLat', 'lat', true, true);
+        bind('peLon', 'lon', true, true);
+        if (st.editKind === 'osm') {
+          bind('peAlt', 'alt_name'); bind('peCat', 'category');
+        } else {
+          bind('peCountry', 'country'); bind('peUnlo', 'unlocode'); bind('peSize', 'size');
+          bind('peRad', 'radius_nm', true, true); bind('peShelter', 'shelter'); bind('peSwell', 'swell');
+          bind('peTide', 'tide'); bind('pePilot', 'pilotage'); bind('peTugs', 'tugs');
+        }
+        document.getElementById('btnPePick').addEventListener('click', () => {
+          st.pickMode = !st.pickMode; syncCanvasCursor(); patchUI();
+          if (st.pickMode) toast('Click map to move pin — Esc cancels');
+        });
+        document.getElementById('btnPeSave').addEventListener('click', saveDraft);
+        document.getElementById('btnPeCancel').addEventListener('click', exitEditMode);
+        const rev = document.getElementById('btnPeRevert'); if (rev) rev.addEventListener('click', revertCurrent);
+        const del = document.getElementById('btnPeDelete'); if (del) del.addEventListener('click', deleteCurrent);
+      }
+
       function patchUI() {
         syncPressed('[data-reg]', b => b.dataset.reg === st.reg);
         syncPressed('[data-sz]', b => b.dataset.sz === st.size);
@@ -5217,21 +5725,37 @@ def build_tab_08() -> str:
         if (lPanel) lPanel.setAttribute('aria-labelledby', st.listTab === 'osm' ? 'tabOsm' : 'tabWpi');
         document.getElementById('tabWpi').textContent = `NGA Ports (${st.filtered.length.toLocaleString()})`;
         document.getElementById('tabOsm').textContent = `Small Sites (${st.osmFiltered.length.toLocaleString()})`;
+        updateEditsPanel();
 
         const sp = document.getElementById('selPortSec');
-        if (st.selOsm >= 0 && osmSites[st.selOsm]) {
-          const s = osmSites[st.selOsm];
+        if (st.editMode && st.draft) {
+          renderPortEditForm(sp);
+        } else if (st.selOsm >= 0 && osmSites[st.selOsm]) {
+          const s = osmSites[st.selOsm], m = osmMeta[st.selOsm];
           document.getElementById('drawerTitle').textContent = s[0];
           document.getElementById('drawerSub').textContent = `OpenSeaMap / OSM · ${OSM_LABELS[s[1]] || s[1]}`;
-          sp.innerHTML = `<div class="meta-line">${s[4] ? `Local name: <strong>${esc(s[4])}</strong><br/>` : ''}Coordinates: <span class="mono">${s[2].toFixed(4)}°N, ${s[3].toFixed(4)}°E</span></div><div class="meta-line muted">Source: © OpenStreetMap contributors (ODbL)</div>`;
+          const canRev = m && m.origin === 'builtin' && !!portOverrides.osm_edits[m.key];
+          sp.innerHTML = `<div class="meta-line">${badgeForOsm(st.selOsm)}${s[4] ? ` Local name: <strong>${esc(s[4])}</strong><br/>` : ''}Coordinates: <span class="mono">${s[2].toFixed(4)}°N, ${s[3].toFixed(4)}°E</span></div>
+            <div class="meta-line muted">Source: © OpenStreetMap contributors (ODbL)</div>
+            <div class="pe-actions"><button type="button" class="chip-btn active" id="btnEditPort">Edit</button><button type="button" class="chip-btn" id="btnQuickMove">Relocate on Map</button>${canRev ? `<button type="button" class="chip-btn" id="btnQuickRevert">Revert</button>` : ''}</div>`;
+          document.getElementById('btnEditPort').addEventListener('click', () => enterEditCurrent(false));
+          document.getElementById('btnQuickMove').addEventListener('click', () => enterEditCurrent(true));
+          const qr = document.getElementById('btnQuickRevert'); if (qr) qr.addEventListener('click', revertCurrent);
         } else if (st.selIdx >= 0 && WPI.ports[st.selIdx]) {
-          const p = WPI.ports[st.selIdx];
+          const p = WPI.ports[st.selIdx], m = wpiMeta[st.selIdx];
           document.getElementById('drawerTitle').textContent = p[1];
           document.getElementById('drawerSub').textContent = `NGA WPI ${p[0]} · ${p[2]} (${p[3] || '—'})`;
+          const canRev = m && m.origin === 'builtin' && !!portOverrides.wpi_edits[m.id];
           sp.innerHTML = `<div class="metric-grid">
             <div class="metric"><div class="metric-v">${p[7]} NM</div><div class="metric-l">Geodesic radius</div></div>
             <div class="metric"><div class="metric-v">${esc(p[4])}</div><div class="metric-l">Shelter: ${esc(p[8])}</div></div>
-          </div><div class="meta-line muted">Swell: ${esc(p[9])} · Tide: ${esc(p[10])} · Pilotage: ${esc(p[11])} · Tugs: ${esc(p[12])}</div>`;
+          </div>
+          <div class="meta-line">${badgeForWpi(st.selIdx)}Coords: <span class="mono">${p[5].toFixed(4)}°N, ${p[6].toFixed(4)}°E</span></div>
+          <div class="meta-line muted">Swell: ${esc(p[9])} · Tide: ${esc(p[10])} · Pilotage: ${esc(p[11])} · Tugs: ${esc(p[12])}</div>
+          <div class="pe-actions"><button type="button" class="chip-btn active" id="btnEditPort">Edit</button><button type="button" class="chip-btn" id="btnQuickMove">Relocate on Map</button>${canRev ? `<button type="button" class="chip-btn" id="btnQuickRevert">Revert</button>` : ''}</div>`;
+          document.getElementById('btnEditPort').addEventListener('click', () => enterEditCurrent(false));
+          document.getElementById('btnQuickMove').addEventListener('click', () => enterEditCurrent(true));
+          const qr = document.getElementById('btnQuickRevert'); if (qr) qr.addEventListener('click', revertCurrent);
         } else {
           document.getElementById('drawerTitle').textContent = 'No Site Selected';
           document.getElementById('drawerSub').textContent = `${st.filtered.length} NGA · ${st.osmFiltered.length} OSM matched`;
@@ -5253,9 +5777,10 @@ def build_tab_08() -> str:
               b.type = 'button'; b.className = 'row-btn' + (wi === st.selIdx && st.selOsm < 0 ? ' active' : '');
               b.dataset.wi = String(wi); b.setAttribute('aria-pressed', String(wi === st.selIdx && st.selOsm < 0));
               const pCls = p[4] === 'Large' ? 'pill-warn' : (p[4] === 'Medium' ? 'pill-info' : 'pill-muted');
-              b.innerHTML = `<span class="row-main"><span class="row-name">${esc(p[1])}</span><span class="row-sub">${esc(p[2])} · ${esc(p[3] || p[0])}</span></span><span class="pill ${pCls}">${esc(p[4])}</span>`;
+              b.innerHTML = `<span class="row-main"><span class="row-name">${esc(p[1])}${badgeForWpi(wi)}</span><span class="row-sub">${esc(p[2])} · ${esc(p[3] || p[0])}</span></span><span class="pill ${pCls}">${esc(p[4])}</span>`;
               b.addEventListener('click', () => {
-                st.selOsm = -1; st.selIdx = wi; patchUI();
+                st.editMode = false; st.isAdd = false; st.draft = null; st.pickMode = false; st.pinDragging = false;
+                st.selOsm = -1; st.selIdx = wi; syncCanvasCursor(); patchUI();
                 const c = cameraForBounds(p[5] - 0.16, p[5] + 0.16, p[6] - 0.22, p[6] + 0.22, 0.14);
                 animateTo(c.x, c.y, c.scale, false);
               });
@@ -5283,9 +5808,10 @@ def build_tab_08() -> str:
               b.type = 'button'; b.className = 'row-btn' + (oi === st.selOsm ? ' active' : '');
               b.dataset.oi = String(oi); b.setAttribute('aria-pressed', String(oi === st.selOsm));
               const lbl = OSM_LABELS[s[1]] || s[1];
-              b.innerHTML = `<span class="row-main"><span class="row-name">${esc(s[0])}</span><span class="row-sub">${s[4] ? esc(s[4]) + ' · ' : ''}${s[2].toFixed(3)}°N, ${s[3].toFixed(3)}°E</span></span><span class="pill pill-muted">${esc(lbl)}</span>`;
+              b.innerHTML = `<span class="row-main"><span class="row-name">${esc(s[0])}${badgeForOsm(oi)}</span><span class="row-sub">${s[4] ? esc(s[4]) + ' · ' : ''}${s[2].toFixed(3)}°N, ${s[3].toFixed(3)}°E</span></span><span class="pill pill-muted">${esc(lbl)}</span>`;
               b.addEventListener('click', () => {
-                st.selOsm = oi; patchUI();
+                st.editMode = false; st.isAdd = false; st.draft = null; st.pickMode = false; st.pinDragging = false;
+                st.selOsm = oi; syncCanvasCursor(); patchUI();
                 const c = cameraForBounds(s[2] - 0.04, s[2] + 0.04, s[3] - 0.06, s[3] + 0.06, 0.16);
                 animateTo(c.x, c.y, c.scale, false);
               });
@@ -5315,11 +5841,11 @@ def build_tab_08() -> str:
           const rows = st.filtered.slice(0, 120).map(wi => {
             const p = WPI.ports[wi];
             const sel = wi === st.selIdx && st.selOsm < 0;
-            return `<tr class="is-click${sel?' active':''}" data-wi="${wi}"><td><button type="button" class="ping-time-btn" aria-pressed="${sel}"><strong>${esc(p[1])}</strong></button></td><td>${esc(p[2])}</td><td class="mono">${esc(p[3]||'—')}</td><td>${esc(p[4])}</td><td class="num mono">${p[7]} NM</td><td>${esc(p[8])}</td><td>${esc(p[11])}</td><td>${esc(p[12])}</td></tr>`;
+            return `<tr class="is-click${sel?' active':''}" data-wi="${wi}"><td><button type="button" class="ping-time-btn" aria-pressed="${sel}"><strong>${esc(p[1])}</strong>${badgeForWpi(wi)}</button></td><td>${esc(p[2])}</td><td class="mono">${esc(p[3]||'—')}</td><td>${esc(p[4])}</td><td class="num mono">${p[7]} NM</td><td>${esc(p[8])}</td><td>${esc(p[11])}</td><td>${esc(p[12])}</td></tr>`;
           }).join('') || `<tr><td colspan="8" style="text-align:center;padding:18px;" class="muted">No NGA ports match the current filter.</td></tr>`;
           el.innerHTML = `<div class="ab-subbar">
               <div class="ab-sub-left"><span class="ab-summary-txt">Reference Port Directory · NGA WPI</span><span class="pill pill-info">${esc(regLbl)} · ${st.filtered.length.toLocaleString()} Ports</span></div>
-              <div class="ab-sub-right"><span class="muted" style="font-size:12px;">Click a size bar to filter · Showing first 120 rows</span></div>
+              <div class="ab-sub-right"><span class="muted" style="font-size:12px;">Click a row to inspect/edit · Showing first 120 rows</span></div>
             </div>
             <div class="ab-scroll">
               <div class="ab-surface"><div class="ab-sec-head"><h3 class="ab-sec-title">Harbor Size Distribution</h3></div><div style="display:flex;flex-direction:column;gap:3px;padding-top:6px;">${szBars}</div></div>
@@ -5327,7 +5853,8 @@ def build_tab_08() -> str:
             </div>`;
           el.querySelectorAll('[data-szpick]').forEach(b => b.addEventListener('click', () => { st.size = st.size === b.dataset.szpick ? 'ALL' : b.dataset.szpick; runFilter(); patchUI(); }));
           el.querySelectorAll('[data-wi]').forEach(tr => tr.addEventListener('click', () => {
-            st.selOsm = -1; st.selIdx = Number(tr.dataset.wi); patchUI();
+            st.editMode = false; st.isAdd = false; st.draft = null; st.pickMode = false;
+            st.selOsm = -1; st.selIdx = Number(tr.dataset.wi); core.drawerOpen = true; applyChrome(); patchUI();
             const rn = document.querySelector(`#wpiList .row-btn[data-wi="${st.selIdx}"]`);
             if (rn) rn.scrollIntoView({ block: 'nearest' });
           }));
@@ -5341,7 +5868,7 @@ def build_tab_08() -> str:
           }).join('');
           const rows = st.osmFiltered.slice(0, 120).map(oi => {
             const s = osmSites[oi], sel = oi === st.selOsm;
-            return `<tr class="is-click${sel?' active':''}" data-oi="${oi}"><td><button type="button" class="ping-time-btn" aria-pressed="${sel}"><strong>${esc(s[0])}</strong></button></td><td>${esc(s[4]||'—')}</td><td>${esc(OSM_LABELS[s[1]]||s[1])}</td><td class="mono">${s[2].toFixed(4)}°N, ${s[3].toFixed(4)}°E</td></tr>`;
+            return `<tr class="is-click${sel?' active':''}" data-oi="${oi}"><td><button type="button" class="ping-time-btn" aria-pressed="${sel}"><strong>${esc(s[0])}</strong>${badgeForOsm(oi)}</button></td><td>${esc(s[4]||'—')}</td><td>${esc(OSM_LABELS[s[1]]||s[1])}</td><td class="mono">${s[2].toFixed(4)}°N, ${s[3].toFixed(4)}°E</td></tr>`;
           }).join('') || `<tr><td colspan="4" style="text-align:center;padding:18px;" class="muted">No small sites match the current filter.</td></tr>`;
           el.innerHTML = `<div class="ab-subbar">
               <div class="ab-sub-left"><span class="ab-summary-txt">Small Harbors &amp; Anchorages · OSM / OpenSeaMap</span><span class="pill pill-info">${esc(regLbl)} · ${st.osmFiltered.length.toLocaleString()} Sites</span></div>
@@ -5352,7 +5879,8 @@ def build_tab_08() -> str:
               <div class="ab-table-wrap"><table class="ab-table"><thead><tr><th>Site Name</th><th>Local Name</th><th>Category</th><th>Coordinates</th></tr></thead><tbody>${rows}</tbody></table></div>
             </div>`;
           el.querySelectorAll('[data-oi]').forEach(tr => tr.addEventListener('click', () => {
-            st.selOsm = Number(tr.dataset.oi); patchUI();
+            st.editMode = false; st.isAdd = false; st.draft = null; st.pickMode = false;
+            st.selOsm = Number(tr.dataset.oi); core.drawerOpen = true; applyChrome(); patchUI();
             const rn = document.querySelector(`#wpiList .row-btn[data-oi="${st.selOsm}"]`);
             if (rn) rn.scrollIntoView({ block: 'nearest' });
           }));
@@ -5431,7 +5959,7 @@ def build_tab_08() -> str:
           ctx.fillStyle = sizeColor(p[4]);
           ctx.beginPath(); ctx.arc(px, py, core.camScale < 1600 ? 2.4 : (p[4] === 'Large' ? 4.4 : 3.2), 0, Math.PI * 2); ctx.fill();
         }
-        if (st.selOsm < 0 && st.selIdx >= 0 && WPI.ports[st.selIdx]) {
+        if (!st.editMode && st.selOsm < 0 && st.selIdx >= 0 && WPI.ports[st.selIdx]) {
           const p = WPI.ports[st.selIdx], px = projX(lonToX(p[6])), py = projY(latToY(p[5]));
           const rPx = Math.max(14, Math.abs(projY(latToY(p[5] - (p[7] || 1.5) / 60)) - py));
           ctx.beginPath(); ctx.arc(px, py, rPx, 0, Math.PI * 2);
@@ -5439,10 +5967,72 @@ def build_tab_08() -> str:
           ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2); ctx.fillStyle = ringCol; ctx.strokeStyle = cssVar('--brand-primary'); ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
           place(`${p[1]} (${p[7]} NM)`, px + 10, py - 8, cssVar('--text-primary'), '700 12px ui-sans-serif, system-ui, sans-serif');
         }
+        // Always draw live editable amber drag-handle pin during Edit / Add mode
+        if (st.editMode && st.draft && Number.isFinite(Number(st.draft.lat)) && Number.isFinite(Number(st.draft.lon))) {
+          const dla = Number(st.draft.lat), dlo = Number(st.draft.lon);
+          const px = projX(lonToX(dlo)), py = projY(latToY(dla));
+          if (st.editKind === 'wpi' && Number(st.draft.radius_nm) > 0) {
+            const rPx = Math.max(14, Math.abs(projY(latToY(dla - Number(st.draft.radius_nm) / 60)) - py));
+            ctx.beginPath(); ctx.arc(px, py, rPx, 0, Math.PI * 2);
+            ctx.fillStyle = isDay ? 'rgba(154,52,18,0.16)' : 'rgba(245,185,99,0.18)';
+            ctx.strokeStyle = cssVar('--brand-primary'); ctx.lineWidth = 2; ctx.setLineDash([5,4]); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+          }
+          // Outer dashed move handle ring + crosshair
+          ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2);
+          ctx.strokeStyle = '#f5b963'; ctx.lineWidth = 2; ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.moveTo(px - 22, py); ctx.lineTo(px + 22, py); ctx.moveTo(px, py - 22); ctx.lineTo(px, py + 22);
+          ctx.strokeStyle = isDay ? 'rgba(154,52,18,0.85)' : 'rgba(245,185,99,0.9)'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#f5b963'; ctx.strokeStyle = '#0a1220'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+          place(`${st.draft.name || (st.isAdd ? 'New Port' : 'Edit Pin')} · ${dla.toFixed(4)}°, ${dlo.toFixed(4)}°`, px + 18, py - 12, cssVar('--brand-primary'), '700 12px ui-sans-serif, system-ui, sans-serif');
+        }
         ctx.restore();
         finishRenderPerf(_rt0);
       }
+
+      function nearDraftPin(sx, sy) {
+        if (!st.editMode || !st.draft) return false;
+        const px = projX(lonToX(Number(st.draft.lon))), py = projY(latToY(Number(st.draft.lat)));
+        return Math.hypot(px - sx, py - sy) <= 16;
+      }
+      function onCanvasDragStart(sx, sy) {
+        if (nearDraftPin(sx, sy)) {
+          st.pinDragging = true;
+          canvas.classList.add('is-pin-drag');
+          canvas.classList.remove('is-pin-hover');
+          tooltipEl.style.display = 'none';
+          return true;
+        }
+        return false;
+      }
+      function onCanvasDragMove(sx, sy) {
+        if (!st.pinDragging || !st.draft) return;
+        const [la, lo] = screenToLatLon(sx, sy);
+        st.draft.lat = Number(Math.max(-85, Math.min(85, la)).toFixed(4));
+        st.draft.lon = Number(Math.max(-180, Math.min(180, lo)).toFixed(4));
+        syncDraftInputsToDom();
+        renderAll();
+      }
+      function onCanvasDragEnd() {
+        st.pinDragging = false;
+        canvas.classList.remove('is-pin-drag');
+        syncCanvasCursor();
+        if (st.draft) toast(`Pin moved to ${st.draft.lat.toFixed(4)}°N, ${st.draft.lon.toFixed(4)}°E — click Save`);
+      }
+
       function onCanvasHover(sx, sy) {
+        if (st.editMode && nearDraftPin(sx, sy)) {
+          canvas.classList.add('is-pin-hover');
+          canvas.classList.remove('is-hovering');
+          tooltipEl.style.display = 'block';
+          tooltipEl.style.left = Math.max(8, Math.min(viewW - drawerOcc() - 224, sx + 14)) + 'px';
+          tooltipEl.style.top = Math.max(8, Math.min(viewH - 110, sy - 10)) + 'px';
+          tooltipEl.innerHTML = `<div style="font-weight:700;">Drag to relocate</div><div class="muted">${Number(st.draft.lat).toFixed(4)}°N, ${Number(st.draft.lon).toFixed(4)}°E</div>`;
+          return;
+        }
+        canvas.classList.remove('is-pin-hover');
+        if (st.pickMode) { tooltipEl.style.display = 'none'; return; }
+
         let hit = null, bd = 11;
         if (st.reg === 'incheon' || core.camScale >= 3200) {
           for (let i = 0; i < osmSites.length; i++) {
@@ -5463,6 +6053,15 @@ def build_tab_08() -> str:
         tooltipEl.innerHTML = `<div style="font-weight:700;">${esc(hit.name)}</div><div class="muted">${esc(hit.sub)}</div>`;
       }
       function onCanvasClick(sx, sy) {
+        if (st.editMode && st.pickMode && st.draft) {
+          const [la, lo] = screenToLatLon(sx, sy);
+          st.draft.lat = Number(Math.max(-85, Math.min(85, la)).toFixed(4));
+          st.draft.lon = Number(Math.max(-180, Math.min(180, lo)).toFixed(4));
+          st.pickMode = false;
+          syncCanvasCursor(); syncDraftInputsToDom(); patchUI(); renderAll();
+          toast(`Location set to ${st.draft.lat.toFixed(4)}°N, ${st.draft.lon.toFixed(4)}°E — click Save`);
+          return;
+        }
         let hit = null, bd = 12;
         if (st.reg === 'incheon' || core.camScale >= 3200) {
           for (let i = 0; i < osmSites.length; i++) {
@@ -5476,12 +6075,15 @@ def build_tab_08() -> str:
           if (d < bd) { bd = d; hit = { kind:'wpi', idx:wi }; }
         }
         if (!hit) return;
+        st.editMode = false; st.isAdd = false; st.draft = null; st.pickMode = false; st.pinDragging = false;
         if (hit.kind === 'osm') { st.selOsm = hit.idx; st.listTab = 'osm'; } else { st.selOsm = -1; st.selIdx = hit.idx; st.listTab = 'wpi'; }
-        core.drawerOpen = true; applyChrome(); patchUI(); renderAll();
+        core.drawerOpen = true; applyChrome(); syncCanvasCursor(); patchUI(); renderAll();
         const selQ = hit.kind === 'osm' ? `#wpiList .row-btn[data-oi="${hit.idx}"]` : `#wpiList .row-btn[data-wi="${hit.idx}"]`;
         const rn = document.querySelector(selQ); if (rn) rn.scrollIntoView({ block: 'nearest' });
       }
       function onEscape() {
+        if (st.pickMode) { st.pickMode = false; syncCanvasCursor(); patchUI(); toast('Pick on map cancelled'); return; }
+        if (st.editMode) { exitEditMode(); toast('Port edit cancelled'); return; }
         if (st.q || st.size !== 'ALL') {
           st.q = ''; st.size = 'ALL'; st.limit = 60;
           document.getElementById('wpiSearch').value = '';
@@ -5489,6 +6091,7 @@ def build_tab_08() -> str:
         }
       }
 
+      document.getElementById('btnAddPort').addEventListener('click', () => enterAddMode(st.listTab));
       document.getElementById('wpiSearch').addEventListener('input', e => { st.q = e.target.value; st.limit = 60; runFilter(); patchUI(); renderAll(); });
       document.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', () => { st.reg = b.dataset.reg; st.limit = 60; st.selOsm = -1; runFilter(); patchUI(); fitView(false); }));
       const lTabBtns = Array.from(document.querySelectorAll('[data-ltab]'));
@@ -5516,7 +6119,67 @@ def build_tab_08() -> str:
             st.filtered.map(i => { const p = WPI.ports[i]; return [p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7]]; }));
         }
       });
+
+      // Port Overrides JSON Import / Export / Repo Save / Reset
+      document.getElementById('btnPeExport').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(portOverrides, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'port_overrides.json'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+        toast('Exported port_overrides.json');
+      });
+      document.getElementById('btnPeImport').addEventListener('click', () => document.getElementById('peImportFile').click());
+      document.getElementById('peImportFile').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = normalizeOverrides(JSON.parse(String(reader.result || '{}')));
+            portOverrides = parsed;
+            applyOverridesToCatalog();
+            persistOverrides(true);
+            runFilter(); patchUI(); renderAll();
+            toast(`Imported ${overrideCount(portOverrides)} port override(s)`);
+          } catch { toast('Invalid port_overrides.json file'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btnPeServerSave').addEventListener('click', async () => {
+        if (!location.protocol.startsWith('http')) {
+          st.syncMsg = 'Offline mode — use Export JSON and place in reference/port_overrides.json';
+          updateEditsPanel(); toast('Run server.py to save directly to repo'); return;
+        }
+        try {
+          const resp = await fetch('/api/ports/overrides', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(portOverrides),
+          });
+          if (resp.ok) {
+            st.syncMsg = 'Saved to reference/port_overrides.json';
+            updateEditsPanel(); toast('Saved port_overrides.json to repo');
+          } else {
+            st.syncMsg = `Repo save unavailable (HTTP ${resp.status}) — use Export JSON`;
+            updateEditsPanel();
+          }
+        } catch {
+          st.syncMsg = 'Server unreachable — use Export JSON';
+          updateEditsPanel();
+        }
+      });
+      document.getElementById('btnPeReset').addEventListener('click', () => {
+        if (!st.confirmReset) { st.confirmReset = true; updateEditsPanel(); return; }
+        st.confirmReset = false;
+        portOverrides = emptyOverrides();
+        applyOverridesToCatalog();
+        try { localStorage.removeItem(OVERRIDES_KEY); } catch {}
+        persistOverrides(true);
+        exitEditMode(); runFilter(); patchUI(); renderAll();
+        toast('All port overrides cleared');
+      });
+
       initChrome(); runFilter(); patchUI(); resize(true);
+      fetchServerOverrides();
     """
     return wrap_page(tab=TABS[7], toolbar_extra=tb, stage_extra="", drawer_html=drawer, tab_js=js, show_ports_btn=False)
 

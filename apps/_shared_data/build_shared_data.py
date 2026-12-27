@@ -42,6 +42,7 @@ RAW_DIR = SIMSIM_DIR / "data" / "raw"
 GSHHG_H_PATH = SIMSIM_DIR / "vector_globe" / "gshhg_highres" / "gshhs_h_L1_global.geojson"
 GSHHG_F_EA_PATH = SIMSIM_DIR / "vector_globe" / "gshhg_highres" / "gshhs_f_L1_east_asia.geojson"
 OSM_ANCHORAGES_PATH = SIMSIM_DIR / "reference" / "east_asia_osm_ports_anchorages.json"
+PORT_OVERRIDES_PATH = SIMSIM_DIR / "reference" / "port_overrides.json"
 
 # Tier 2 wide East Asia box covering Hong Kong, Taiwan, Bohai/Tianjin, Korea, all Japan, Okinawa & Sakhalin
 REGIONAL_COAST_BBOX = (105.0, 18.0, 148.0, 46.0)  # (min_lon, min_lat, max_lon, max_lat)
@@ -764,9 +765,172 @@ def _haversine_nm(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2.0 * r_nm * math.asin(min(1.0, math.sqrt(max(0.0, a))))
 
 
+def _load_port_overrides() -> Dict[str, Any]:
+    """Load user-curated port overrides from reference/port_overrides.json if present."""
+    empty: Dict[str, Any] = {"version": 1, "wpi_edits": {}, "wpi_added": [], "osm_edits": {}, "osm_added": []}
+    if not PORT_OVERRIDES_PATH.exists():
+        return empty
+    try:
+        data = json.loads(PORT_OVERRIDES_PATH.read_text(encoding="utf-8-sig"))
+        if not isinstance(data, dict):
+            return empty
+        return {
+            "version": data.get("version", 1),
+            "wpi_edits": data.get("wpi_edits") if isinstance(data.get("wpi_edits"), dict) else {},
+            "wpi_added": data.get("wpi_added") if isinstance(data.get("wpi_added"), list) else [],
+            "osm_edits": data.get("osm_edits") if isinstance(data.get("osm_edits"), dict) else {},
+            "osm_added": data.get("osm_added") if isinstance(data.get("osm_added"), list) else [],
+        }
+    except Exception as exc:
+        print(f"  WARN: Could not read {PORT_OVERRIDES_PATH}: {exc}")
+        return empty
+
+
+def _osm_site_key(site: List[Any]) -> str:
+    return f"{str(site[0]).strip()}|{float(site[2]):.4f}|{float(site[3]):.4f}"
+
+
+def apply_osm_port_overrides(osm_obj: Dict[str, Any], overrides: Dict[str, Any]) -> Dict[str, Any]:
+    """Apply OSM small-site edits, deletions, and additions before port resolution runs."""
+    osm_edits = overrides.get("osm_edits") or {}
+    osm_added = overrides.get("osm_added") or []
+    if not osm_edits and not osm_added:
+        return osm_obj
+    out_sites: List[List[Any]] = []
+    for raw in osm_obj.get("sites", []):
+        if not isinstance(raw, list) or len(raw) < 4:
+            continue
+        key = _osm_site_key(raw)
+        ed = osm_edits.get(key)
+        if isinstance(ed, dict):
+            if ed.get("deleted"):
+                continue
+            out_sites.append([
+                str(ed.get("name", raw[0])).strip(),
+                str(ed.get("category", raw[1])).strip(),
+                round(float(ed.get("lat", raw[2])), 4),
+                round(float(ed.get("lon", raw[3])), 4),
+                str(ed.get("alt_name", raw[4] if len(raw) > 4 else "")).strip(),
+            ])
+        else:
+            out_sites.append(list(raw))
+    for add in osm_added:
+        if not isinstance(add, dict) or add.get("deleted"):
+            continue
+        out_sites.append([
+            str(add.get("name", "")).strip(),
+            str(add.get("category", "harbour")).strip(),
+            round(float(add.get("lat", 0.0)), 4),
+            round(float(add.get("lon", 0.0)), 4),
+            str(add.get("alt_name", "")).strip(),
+        ])
+    counts: Dict[str, int] = {}
+    for s in out_sites:
+        counts[s[1]] = counts.get(s[1], 0) + 1
+    osm_obj = dict(osm_obj)
+    osm_obj["sites"] = out_sites
+    osm_obj["counts"] = counts
+    osm_obj["total"] = len(out_sites)
+    print(f"  Applied OSM port overrides: {len(osm_edits)} edit(s), {len(osm_added)} addition(s) -> {len(out_sites)} sites")
+    return osm_obj
+
+
+def _rebuild_wpi_h3_density(ports: List[List[Any]], res: int, scale: int = 1000) -> List[List[Any]]:
+    counts: Dict[str, int] = {}
+    for p in ports:
+        cid = h3.latlng_to_cell(float(p[5]), float(p[6]), res)
+        counts[cid] = counts.get(cid, 0) + 1
+    out: List[List[Any]] = []
+    for cid, cnt in counts.items():
+        bnd = h3.cell_to_boundary(cid)
+        lons = [pt[1] for pt in bnd]
+        if (max(lons) - min(lons)) > 180.0:
+            continue
+        verts: List[int] = []
+        for la, lo in bnd:
+            verts.append(int(round(la * scale)))
+            verts.append(int(round(lo * scale)))
+        out.append([cid, cnt, verts])
+    out.sort(key=lambda x: x[1], reverse=True)
+    return out
+
+
+def apply_port_overrides(
+    wpi_data: Dict[str, Any],
+    osm_obj: Dict[str, Any],
+    overrides: Optional[Dict[str, Any]] = None,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Apply user-curated metadata and location overrides to WPI ports and OSM sites.
+
+    Recomputes H3 Res-3/4 density grids when WPI coordinates or counts change.
+    """
+    ov = overrides if overrides is not None else _load_port_overrides()
+    wpi_edits = ov.get("wpi_edits") or {}
+    wpi_added = ov.get("wpi_added") or []
+    coords_changed = False
+
+    if wpi_edits or wpi_added:
+        out_ports: List[List[Any]] = []
+        for raw in wpi_data.get("ports", []):
+            row = list(raw)
+            wid = str(row[0])
+            ed = wpi_edits.get(wid)
+            if isinstance(ed, dict):
+                if ed.get("deleted"):
+                    coords_changed = True
+                    continue
+                new_lat = round(float(ed.get("lat", row[5])), 4)
+                new_lon = round(float(ed.get("lon", row[6])), 4)
+                if new_lat != row[5] or new_lon != row[6]:
+                    coords_changed = True
+                row[1] = str(ed.get("name", row[1])).strip()
+                row[2] = str(ed.get("country", row[2])).strip()
+                row[3] = str(ed.get("unlocode", row[3])).strip()
+                row[4] = str(ed.get("size", row[4])).strip()
+                row[5] = new_lat
+                row[6] = new_lon
+                row[7] = round(float(ed.get("radius_nm", row[7])), 2)
+                row[8] = str(ed.get("shelter", row[8])).strip()
+                row[9] = str(ed.get("swell", row[9])).strip()
+                row[10] = str(ed.get("tide", row[10])).strip()
+                row[11] = str(ed.get("pilotage", row[11])).strip()
+                row[12] = str(ed.get("tugs", row[12])).strip()
+            out_ports.append(row)
+        for add in wpi_added:
+            if not isinstance(add, dict) or add.get("deleted"):
+                continue
+            coords_changed = True
+            out_ports.append([
+                str(add.get("wpi_num", add.get("id", ""))).strip(),
+                str(add.get("name", "")).strip(),
+                str(add.get("country", "")).strip(),
+                str(add.get("unlocode", "")).strip(),
+                str(add.get("size", "Small")).strip(),
+                round(float(add.get("lat", 0.0)), 4),
+                round(float(add.get("lon", 0.0)), 4),
+                round(float(add.get("radius_nm", 1.5)), 2),
+                str(add.get("shelter", "—")).strip(),
+                str(add.get("swell", "—")).strip(),
+                str(add.get("tide", "—")).strip(),
+                str(add.get("pilotage", "—")).strip(),
+                str(add.get("tugs", "—")).strip(),
+            ])
+        wpi_data = dict(wpi_data)
+        wpi_data["ports"] = out_ports
+        if coords_changed:
+            scale = int(wpi_data.get("h3_scale", 1000))
+            wpi_data["h3_r3"] = _rebuild_wpi_h3_density(out_ports, 3, scale)
+            wpi_data["h3_r4"] = _rebuild_wpi_h3_density(out_ports, 4, scale)
+        print(f"  Applied WPI port overrides: {len(wpi_edits)} edit(s), {len(wpi_added)} addition(s) -> {len(out_ports)} ports")
+
+    osm_obj = apply_osm_port_overrides(osm_obj, ov)
+    return wpi_data, osm_obj
+
+
 def build_osm_port_resolver(
     con: duckdb.DuckDBPyConnection,
     p_ports: str,
+    user_overrides: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Dict[str, Dict[str, Any]], Set[str], Dict[str, Any]]:
     """Resolve repeating UNRESOLVED_WPI berths against ODbL OSM harbours & ferry terminals.
 
@@ -778,6 +942,8 @@ def build_osm_port_resolver(
     osm_obj: Dict[str, Any] = {"sites": [], "counts": {}, "license": "", "source": "", "incheon_gyeongin_count": 0}
     if OSM_ANCHORAGES_PATH.exists():
         osm_obj = json.loads(OSM_ANCHORAGES_PATH.read_text(encoding="utf-8-sig"))
+    if user_overrides:
+        osm_obj = apply_osm_port_overrides(osm_obj, user_overrides)
     candidates = [
         s for s in osm_obj.get("sites", [])
         if isinstance(s, list) and len(s) >= 4 and s[1] in ("harbour", "ferry_terminal") and str(s[0]).strip()
@@ -2287,8 +2453,9 @@ def main() -> None:
     as_of_iso = as_of_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     print(f"Building pure _shared_data/*.data.js STRICTLY as-of {as_of_iso} -> {out_dir}...")
 
-    # 1. Resolve repeating UNRESOLVED_WPI berths against ODbL OSM harbours & ferry terminals
-    port_overrides, resolved_osm_ids, osm_obj = build_osm_port_resolver(con, p_ports)
+    # 1. Load optional user port overrides & resolve UNRESOLVED_WPI berths against updated OSM harbours/ferries
+    user_port_overrides = _load_port_overrides()
+    port_overrides, resolved_osm_ids, osm_obj = build_osm_port_resolver(con, p_ports, user_port_overrides)
 
     # 2. Global land/bathymetry/lanes + wide high-res GSHHG East Asia coastlines + Gap Cone land mask
     ref_ports = bgc.load_reference_ports()
@@ -2331,6 +2498,14 @@ def main() -> None:
     )
     wpi_data = bmr.load_wpi_ports_and_global(con, p_wpi)
     con.close()
+    # Apply user-curated WPI edits/additions (rebuilds H3 Res-3/4 density if coords changed); OSM already applied above
+    if user_port_overrides.get("wpi_edits") or user_port_overrides.get("wpi_added"):
+        wpi_data, _ = apply_port_overrides(wpi_data, {"sites": []}, {
+            "wpi_edits": user_port_overrides.get("wpi_edits", {}),
+            "wpi_added": user_port_overrides.get("wpi_added", []),
+            "osm_edits": {},
+            "osm_added": [],
+        })
 
     fleet_totals = {
         "as_of_utc": as_of_iso,

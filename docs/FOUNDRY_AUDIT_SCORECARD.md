@@ -46,9 +46,11 @@
 | **Lazy CSS chunk loading inside sandbox iframe** | Workshop custom widget iframe (`sandboxes-mixite.palantirfoundry.com`) can drop lazy CSS chunk paths under nested routes. | Set `cssCodeSplit: false` in `widgets/vite.config.ts` so ONE single eager stylesheet bundles shell + all 8 views reliably. |
 | **Standalone Developer Console URL reset** | `vessels-nav-ekrlwinfnr3usygv.apps.usw-22.palantirfoundry.com` is outside AI FDE's container auth boundary. | Manually verify **`Deploy to production`** in Developer Console → Assets if you need the standalone URL outside Workshop. |
 
-## Optional Future Polish (`0.4.1`, Not Blocking)
-1. Compact **V03** bottom telemetry table column widths so `Safety (Heuristic)` is never clipped at `1280px` width.
-2. Tighten **V04** top toolbar to 2 rows at `1280px` and remove stale `"if navigation is unavailable"` subtext under `Inspect VOY-51 on This Lane`.
-3. Shorten **V01** search placeholder (`Search vessel/IMO…`) and widen CTA slightly so `Forecast Gap Cone →` stays 1 line.
-4. Deduplicate `"IMO IMO9022611"` in **V02** and tighten `"Median (mean 11.9 h)"` wrapping in **V05**.
-5. Expose `canvas[data-perf]` for live Workshop GPU telemetry.
+## Verified `0.4.1` Polish Pass (`2a1e43a` — Live in Workshop)
+All 5 polish items from `0.4.0` were implemented, passed CI (`foundry-setup → foundry-upgrade → foundry-publish → foundry-install`, `2m 54.9s`), and verified live at `1280×800` in Workshop (`widgetSetVersion: "0.4.1"`, **zero console errors**):
+
+1. **V01 (`final_step_593.png`):** Search placeholder shortened to `"Search vessel/IMO…"` (unclipped), `Forecast Gap Cone →` renders cleanly on 1 line (`36px` height), real GPU `canvas[data-perf]` **`r95: 10.8 ms`** (`n=1`, `scale=19927`).
+2. **V02 (`step_601.png`):** `IMO9022611` deduplicated (`hasImoImo: false`, zero `"IMO IMO"`), real GPU `canvas[data-perf]` **`r95: 25.2 ms`** (`51 fps`, `n=3`, `scale=91356`).
+3. **V03 (`step_603.png`):** `Safety (Heuristic)` column header 100% visible & unclipped @1280px (`right: 891px` vs Inspector `x: 924px`), real GPU `canvas[data-perf]` **`r95: 17.1 ms`** (`n=1`, `scale=106231`).
+4. **V04 (`step_605.png`):** Top toolbar fits cleanly in **2 rows** @1280px (`distinctRowCount: 2`), stale `"if navigation is unavailable"` subtext removed (`Sample leg VOY-51 (IMO9896440)`), real GPU `canvas[data-perf]` **`r95: 0.7 ms`** (`n=2`, `scale=19719`).
+5. **V05 (`final_step_607.png`):** `"Median (mean 11.9 h)"` stacks cleanly with zero lone `"h)"` wrap (`Median` line 1, `(mean 11.9 h)` single-line `72×16px`), `hasImoImo: false`.

@@ -15,9 +15,10 @@ import glob
 import json
 import random
 import csv
+import tempfile
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -82,6 +83,113 @@ def get_corridors():
 def get_vessel_types():
     """Returns historical vessel types and typical dimensional specs."""
     return JSONResponse(content=simulator_engine.VESSEL_SPECS)
+
+
+PORT_OVERRIDES_FILE = os.path.join(BASE_DIR, "reference", "port_overrides.json")
+
+
+def _empty_port_overrides() -> Dict[str, Any]:
+    return {
+        "version": 1,
+        "updated_utc": "",
+        "wpi_edits": {},
+        "wpi_added": [],
+        "osm_edits": {},
+        "osm_added": [],
+    }
+
+
+@app.get("/api/ports/overrides")
+def get_port_overrides():
+    """Returns persisted user-curated port metadata & location overrides."""
+    if not os.path.exists(PORT_OVERRIDES_FILE):
+        return JSONResponse(content=_empty_port_overrides())
+    try:
+        with open(PORT_OVERRIDES_FILE, "r", encoding="utf-8-sig") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            return JSONResponse(content=_empty_port_overrides())
+        return JSONResponse(content={
+            "version": data.get("version", 1),
+            "updated_utc": str(data.get("updated_utc", "")),
+            "wpi_edits": data.get("wpi_edits") if isinstance(data.get("wpi_edits"), dict) else {},
+            "wpi_added": data.get("wpi_added") if isinstance(data.get("wpi_added"), list) else [],
+            "osm_edits": data.get("osm_edits") if isinstance(data.get("osm_edits"), dict) else {},
+            "osm_added": data.get("osm_added") if isinstance(data.get("osm_added"), list) else [],
+        })
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed reading port_overrides.json: {exc}")
+
+
+@app.post("/api/ports/overrides")
+def save_port_overrides(payload: Dict[str, Any] = Body(...)):
+    """Atomically persists user-curated port metadata & location overrides to reference/port_overrides.json."""
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Payload must be a JSON object")
+    wpi_edits = payload.get("wpi_edits", {})
+    wpi_added = payload.get("wpi_added", [])
+    osm_edits = payload.get("osm_edits", {})
+    osm_added = payload.get("osm_added", [])
+    if not (isinstance(wpi_edits, dict) and isinstance(wpi_added, list) and isinstance(osm_edits, dict) and isinstance(osm_added, list)):
+        raise HTTPException(status_code=400, detail="Expected wpi_edits/osm_edits dicts and wpi_added/osm_added lists")
+
+    # Validate coordinates on edited/added entries
+    def _chk_latlon(lat, lon, label):
+        if lat is None or lon is None:
+            return
+        try:
+            la, lo = float(lat), float(lon)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail=f"Invalid coordinates for {label}")
+        if not (-85.0 <= la <= 85.0 and -180.0 <= lo <= 180.0):
+            raise HTTPException(status_code=400, detail=f"Coordinates out of range for {label}")
+
+    for k, ed in wpi_edits.items():
+        if isinstance(ed, dict) and not ed.get("deleted"):
+            _chk_latlon(ed.get("lat"), ed.get("lon"), f"WPI {k}")
+    for i, add in enumerate(wpi_added):
+        if isinstance(add, dict) and not add.get("deleted"):
+            _chk_latlon(add.get("lat"), add.get("lon"), f"WPI added #{i}")
+    for k, ed in osm_edits.items():
+        if isinstance(ed, dict) and not ed.get("deleted"):
+            _chk_latlon(ed.get("lat"), ed.get("lon"), f"OSM {k}")
+    for i, add in enumerate(osm_added):
+        if isinstance(add, dict) and not add.get("deleted"):
+            _chk_latlon(add.get("lat"), add.get("lon"), f"OSM added #{i}")
+
+    record = {
+        "version": 1,
+        "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "wpi_edits": wpi_edits,
+        "wpi_added": wpi_added,
+        "osm_edits": osm_edits,
+        "osm_added": osm_added,
+    }
+    os.makedirs(os.path.dirname(PORT_OVERRIDES_FILE), exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".port_overrides_", suffix=".tmp", dir=os.path.dirname(PORT_OVERRIDES_FILE))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(record, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_path, PORT_OVERRIDES_FILE)
+    except Exception as exc:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        raise HTTPException(status_code=500, detail=f"Failed writing port_overrides.json: {exc}")
+
+    return JSONResponse(content={
+        "status": "ok",
+        "path": "reference/port_overrides.json",
+        "updated_utc": record["updated_utc"],
+        "counts": {
+            "wpi_edits": len(wpi_edits),
+            "wpi_added": len(wpi_added),
+            "osm_edits": len(osm_edits),
+            "osm_added": len(osm_added),
+        },
+    })
 
 
 @app.get("/api/ports")
