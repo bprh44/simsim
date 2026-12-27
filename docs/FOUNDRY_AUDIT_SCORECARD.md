@@ -2,7 +2,7 @@
 
 **Target:** `Decision Command · Maritime AIS` (`ri.workshop.main.module.a6d5681d-ba38-4d42-815d-a850cb5bef91`)
 **Widget:** Single full-bleed `DecisionCommandShell` (`maritimeCockpit`, **`0.4.0`**)
-**Commit:** `d63b118` on `feat/handoff-1226-standalone-tabs` *(NOT merged to `master`)*
+**Commit:** `d63b118` (`0.4.0`), polished to `2a1e43a` (`0.4.1`) — **fast-forward merged into `master`** (`7c8bf43..2a1e43a`, `master` CI green in `1m 40s`)
 **CI & Tests:** `Setup → Upgrade → Publish → Install` **Passed** | **`457 passed, 0 failed`** (`415 app, 26 forensic, 7 geography, 6 functions, 3 ontology`) | Zero console/runtime/CSS/router errors live across all 8 views.
 **Date:** `2026-12-27`
 
@@ -44,7 +44,7 @@
 | **Live Ontology AIS window ends `2026-12-27`** | Foundry's ingested `0_raw_ingest`, `1_bronze_ais_pings`, and `AIS Telemetry Ping` hold 27 days (Dec 1–27, 2026); Dec 28–Jan 31 has not been pushed yet. | Live default stays strictly honest at `2026-12-26 15:21Z` (zero fabricated rows), paired with opt-in **`Audit replay`** (`62d` regenerated simulation covering all `9` deceptive + `2` benign events). Push Dec 28–Jan 31 CSVs via local feed server whenever live 62-day Ontology ingestion is desired. |
 | **Software Chromium benchmark vs GPU Workshop** | Headless Chromium ran software Canvas2D with full `getImageData` readback and H3 active (`EA 39.6 ms`, `Global 46.2 ms`, `Res-12 6.8 ms`). | Expose `canvas[data-perf]` in an optional `0.4.1` polish pass to measure real hardware-GPU Workshop frame times (`r95`). |
 | **Lazy CSS chunk loading inside sandbox iframe** | Workshop custom widget iframe (`sandboxes-mixite.palantirfoundry.com`) can drop lazy CSS chunk paths under nested routes. | Set `cssCodeSplit: false` in `widgets/vite.config.ts` so ONE single eager stylesheet bundles shell + all 8 views reliably. |
-| **Standalone Developer Console URL reset** | `vessels-nav-ekrlwinfnr3usygv.apps.usw-22.palantirfoundry.com` is outside AI FDE's container auth boundary. | Manually verify **`Deploy to production`** in Developer Console → Assets if you need the standalone URL outside Workshop. |
+| **Standalone Developer Console URL reset** | `vessels-nav-ekrlwinfnr3usygv.apps.usw-22.palantirfoundry.com` is outside AI FDE's container auth boundary. | **Closed / not needed** — Workshop View (`Decision Command · Maritime AIS`) is the active deployment target. |
 
 ## Verified `0.4.1` Polish Pass (`2a1e43a` — Live in Workshop)
 All 5 polish items from `0.4.0` were implemented, passed CI (`foundry-setup → foundry-upgrade → foundry-publish → foundry-install`, `2m 54.9s`), and verified live at `1280×800` in Workshop (`widgetSetVersion: "0.4.1"`, **zero console errors**):
@@ -54,3 +54,9 @@ All 5 polish items from `0.4.0` were implemented, passed CI (`foundry-setup → 
 3. **V03 (`step_603.png`):** `Safety (Heuristic)` column header 100% visible & unclipped @1280px (`right: 891px` vs Inspector `x: 924px`), real GPU `canvas[data-perf]` **`r95: 17.1 ms`** (`n=1`, `scale=106231`).
 4. **V04 (`step_605.png`):** Top toolbar fits cleanly in **2 rows** @1280px (`distinctRowCount: 2`), stale `"if navigation is unavailable"` subtext removed (`Sample leg VOY-51 (IMO9896440)`), real GPU `canvas[data-perf]` **`r95: 0.7 ms`** (`n=2`, `scale=19719`).
 5. **V05 (`final_step_607.png`):** `"Median (mean 11.9 h)"` stacks cleanly with zero lone `"h)"` wrap (`Median` line 1, `(mean 11.9 h)` single-line `72×16px`), `hasImoImo: false`.
+
+## Branch Merge Status (`master`)
+- **Merged:** `feat/handoff-1226-standalone-tabs` (`2a1e43a`, tag `0.4.1`) fast-forward merged directly into `master` (`7c8bf43..2a1e43a`, zero conflicts, feature branch kept).
+- **`master` CI:** **Succeeded** in `1m 40.4s` (build `ri.jemma.main.build.00000003-db56-64e0-beb7-5ab85be4237c`).
+- **Workshop module:** Confirmed `maritimeCockpit` stays healthy on `widgetSetVersion: "0.4.1"` (full-bleed, `title: undefined`).
+- **Standalone Developer Console URL:** Closed as not needed.

@@ -3,8 +3,8 @@
 Living retrospective for replicating `d:\Vibe\simsim\apps\` (source of truth) into Palantir Foundry (`Vessels` / `gitupload` / Workshop `Decision Command · Maritime AIS`).
 
 ## Context
-- **AI FDE session:** `4bd5dae2-8f73-41aa-a311-9b0d659fec32` (branch `feat/handoff-1226-standalone-tabs`)
-- **Workshop module:** `ri.workshop.main.module.a6d5681d-ba38-4d42-815d-a850cb5bef91` (**`0.4.1` LIVE & VERIFIED** — commit `2a1e43a` on `feat/handoff-1226-standalone-tabs`; builds on `0.4.0` **`97.0 / 100`** (`d63b118`); all 5 polish items verified live @1280×800 with real GPU `canvas[data-perf]`: V01 `r95 10.8 ms`, V02 `r95 25.2 ms`, V03 `r95 17.1 ms`, V04 `r95 0.7 ms`, zero console errors; CI `2m 54.9s` green; see [FOUNDRY_AUDIT_SCORECARD.md](FOUNDRY_AUDIT_SCORECARD.md))
+- **AI FDE session:** `4bd5dae2-8f73-41aa-a311-9b0d659fec32` (`master` synced at `2a1e43a`, tag `0.4.1`; `feat/handoff-1226-standalone-tabs` kept)
+- **Workshop module:** `ri.workshop.main.module.a6d5681d-ba38-4d42-815d-a850cb5bef91` (**`0.4.1` LIVE, VERIFIED & MERGED TO `master`** — commit `2a1e43a`, direct fast-forward `7c8bf43..2a1e43a`, `master` CI `1m 40.4s` green; builds on `0.4.0` **`97.0 / 100`** (`d63b118`); all 5 polish items verified live @1280×800 with real GPU `canvas[data-perf]`: V01 `r95 10.8 ms`, V02 `r95 25.2 ms`, V03 `r95 17.1 ms`, V04 `r95 0.7 ms`, zero console errors; see [FOUNDRY_AUDIT_SCORECARD.md](FOUNDRY_AUDIT_SCORECARD.md))
 - **SuperRepo:** `gitupload` (`ri.stemma.main.repository.0da388c9-58d4-4ae6-a3f3-90472beecf53`, `com.jinx.vessels`)
 - **Local source of truth snapshot:** `2026-12-26T15:21:46Z` (`26` days)
 
@@ -32,7 +32,7 @@ Living retrospective for replicating `d:\Vibe\simsim\apps\` (source of truth) in
 - **Widget parameter labels > 100 chars break CI:** Tag `0.2.0` failed CI until `widgets/src/main.config.ts` labels were shortened (`0.2.1`).
 - **Standalone Developer Console URL reset:** `vessels-nav-ekrlwinfnr3usygv.apps.usw-22.palantirfoundry.com` failed with `net::ERR_CONNECTION_RESET`, whereas Workshop View sandboxes (`sandboxes-mixite.palantirfoundry.com`) rendered cleanly.
 - **Silent static snapshot drift:** Foundry Tabs 2–7 serve `2026-12-26 12:33Z` and Tab 8 serves `12:07Z`, while local `_shared_data` is `2026-12-26T15:21:46Z`. Always compare `as_of_utc` and entity counts (e.g., Tab 4 `16` vs `15` lanes; Tab 6 `93,137` vs `92,792` pings; Tab 8 `292/1,289` vs `3,804/1,665`).
-- **Unmerged feature branch:** Repo edits stay on `feat/handoff-1226-standalone-tabs` (not merged to `master`).
+- **Feature branch merged:** `feat/handoff-1226-standalone-tabs` (`2a1e43a`, `0.4.1`) was fast-forward merged directly into `master` (`7c8bf43..2a1e43a`, `master` CI green in `1m 40.4s`); feature branch kept.
 - **Hidden `react-router` `<Link>` imports in other tabs:** Fixed in `0.3.0` (`edeb4ae`) — repo-wide static check + no-`<Router>` mount tests now enforce zero `react-router` imports across `app/src/tabs/**`.
 - **`docs/handoff/` snapshot lag vs. local `apps/01..08`:** Local HTML apps were updated at `2026-12-27 01:15` (`dist/decision_command_apps.zip` rebuilt `01:20`) with the `A · Map | B · ... (No Map)` toggle across all 8 apps, which Foundry's `docs/handoff/` copy does not yet contain. Always check `mtime` / feature parity between local `apps/` and Foundry `docs/handoff/` before dispatching parity batches.
 - **Standalone Developer Console URL still needs manual check:** AI FDE cannot sign in to `vessels-nav-ekrlwinfnr3usygv.apps.usw-22.palantirfoundry.com` from its container; suggested checking `"Deploy to production"` in the app's Assets in Developer Console after four tag reinstalls (`0.2.0` failed, `0.2.1`, `0.2.2`, `0.3.0`).
@@ -51,7 +51,10 @@ All 8 Workshop tabs verified in View mode with **zero console errors** and **zer
 | 7 | `Anomalies` | Pass: `2` active (`LAKE-001`, `LAKE-002`) + `86` archived, type chips, `Pipeline Health, Identity & Predictability` accordion | `B · Triage Timeline (No Map)` | Toolbar button reads `"PI Planning 4"` (missing `"Epics"`) |
 | 8 | `Ports & Anchorages` | Pass: `"East Asia · 292 of 3,804 NGA ports · 1,289 of 1,665 OSM sites"` (`376` Marinas off by default); `Global` filter expands to `3,804 of 3,804 NGA ports`; Size/Category chips verified | `B · Port Directory (No Map)` | — |
 
-## Open Follow-Ups (Awaiting User Approval)
-1. **Sync `2026-12-27 01:15` A/B views (`0.4.0`):** Upload updated [decision_command_apps.zip](file:///d:/Vibe/simsim/dist/decision_command_apps.zip) (or specs from `apps/01..08`) so AI FDE can build all 8 `B · ... (No Map)` views plus the minor toolbar/label polish above.
-2. **Standalone Developer Console URL:** Check `"Deploy to production"` in the Developer Console app's Assets tab (`vessels-nav-ekrlwinfnr3usygv.apps.usw-22.palantirfoundry.com`).
-3. **Merge branch:** Merge `feat/handoff-1226-standalone-tabs` → `master` (explicit user approval required).
+## Completed Follow-Ups
+1. **Sync `2026-12-27` A/B views + `0.4.1` polish:** Done (`0.4.0` `97.0/100`, `0.4.1` `2a1e43a` verified live).
+2. **Standalone Developer Console URL:** Closed — not needed per user.
+3. **Merge branch:** Done — `feat/handoff-1226-standalone-tabs` fast-forward merged into `master` (`7c8bf43..2a1e43a`, CI green).
+
+## Optional Next Release (`0.4.2`)
+- Push local Dark ECDIS harmonized app icon + Tab 08 inline Port Editor (metadata + location) from GitHub `main` (`65dcbd4`) / [decision_command_apps.zip](file:///d:/Vibe/simsim/dist/decision_command_apps.zip) into Foundry if desired.
