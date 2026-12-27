@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -55,6 +55,7 @@ jobs:
               names = set(zf.namelist())
               for app in expected_apps:
                   assert app in names, f"Missing app in ZIP: {app}"
+              assert "index.html" in names, "Missing index.html at ZIP root"
               assert "_shared_data/app_icon.png" in names, "Missing app_icon.png in ZIP"
               for name in names:
                   low = name.lower()
